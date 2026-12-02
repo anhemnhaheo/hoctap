@@ -98,8 +98,8 @@
                         <div class="flex items-center gap-1.5">
                             <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800 tracking-tight">HọcTốt<span class="text-teal-600">8</span></span>
                             <span class="hidden xl:inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200/80">GDPT 2018</span>
-                            <span id="github-sync-badge" class="hidden text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200" title="Đã kết nối đồng bộ tự động với GitHub">
-                                ☁️ GitHub
+                            <span id="gdrive-sync-badge" class="hidden text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200" title="Đã kết nối đồng bộ tự động với Google Drive">
+                                📁 Google Drive
                             </span>
                         </div>
                         <p class="text-[11px] text-slate-500 hidden sm:block">Chinh phục kiến thức Lớp 8</p>
@@ -122,7 +122,7 @@
                     <div id="header-search-results" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 max-h-80 overflow-y-auto z-50 divide-y divide-slate-100"></div>
                 </div>
 
-                <!-- BỘ CHỌN 2 HỌC SINH + LOG ĐIỂM + NHẬP XUẤT ĐỀ + CÀI ĐẶT GITHUB -->
+                <!-- BỘ CHỌN 2 HỌC SINH + LOG ĐIỂM + VIDEO + NHẬP XUẤT ĐỀ + GOOGLE DRIVE -->
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <div id="student-switcher-bar" class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90"></div>
 
@@ -146,12 +146,12 @@
                         <span id="header-custom-quiz-badge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold">+0</span>
                     </button>
 
-                    <button onclick="openGitHubConfigModal()"
-                        id="btn-header-github-config"
-                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold shadow-xs transition-all active:scale-95"
-                        title="Cài đặt Token lưu tự động Câu hỏi, Video & Log điểm lên GitHub">
-                        <span>☁️ Đồng bộ GitHub</span>
-                        <span id="gh-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <button onclick="openGDriveConfigModal()"
+                        id="btn-header-gdrive-config"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shadow-xs transition-all active:scale-95"
+                        title="Cài đặt kết nối lưu tự động Câu hỏi, Video & Log điểm lên Google Drive">
+                        <span>📁 Google Drive</span>
+                        <span id="gd-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     </button>
                 </div>
             </div>
@@ -167,102 +167,86 @@
     <!-- ================= TOAST NOTIFICATION ================= -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ================= MODAL CÀI ĐẶT ĐỒNG BỘ GITHUB TỰ ĐỘNG (TOKEN API) ================= -->
-    <div id="github-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
-        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeGitHubConfigModal()"></div>
+    <!-- ================= MODAL CÀI ĐẶT ĐỒNG BỘ GOOGLE DRIVE (APPS SCRIPT URL) ================= -->
+    <div id="gdrive-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeGDriveConfigModal()"></div>
         <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
+            <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-teal-800 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div>
                     <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>☁️ Cài Đặt Lưu Tự Động Lên GitHub (Câu Hỏi, Video &amp; Log Điểm)</span>
+                        <span>📁 Kết Nối Lưu Tự Động Lên Google Drive</span>
                     </h3>
-                    <p class="text-xs text-slate-300 mt-0.5">
-                        Lưu trực tiếp <code>cau_hoi_bo_sung.json</code>, <code>bai_giang_bo_sung.json</code> và <code>nhat_ky_diem.json</code> vào kho code
+                    <p class="text-xs text-blue-100 mt-0.5">
+                        Tự động lưu <code>cau_hoi_bo_sung.json</code>, <code>bai_giang_bo_sung.json</code>, <code>nhat_ky_diem.json</code> &amp; quét thư mục <code>de_thi</code> trên Drive
                     </p>
                 </div>
-                <button onclick="closeGitHubConfigModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
+                <button onclick="closeGDriveConfigModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
                     ✕
                 </button>
             </div>
 
             <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
-                <div id="gh-connection-banner" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
-                    <span>⚠️ Chưa nhập GitHub Token. Hệ thống đang đọc dữ liệu công khai từ GitHub và lưu tạm trên máy.</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Tên tài khoản GitHub (Owner)</label>
-                        <input type="text" id="gh-owner-input" value="anhemnhaheo" placeholder="VD: anhemnhaheo"
-                            class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-teal-500 outline-none font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Tên kho lưu trữ (Repository)</label>
-                        <input type="text" id="gh-repo-input" value="hoctap" placeholder="VD: hoctap"
-                            class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-teal-500 outline-none font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Nhánh (Branch)</label>
-                        <input type="text" id="gh-branch-input" value="main" placeholder="main"
-                            class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-teal-500 outline-none font-mono">
-                    </div>
+                <div id="gd-connection-banner" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+                    <span>⚠️ Chưa dán đường dẫn Google Apps Script Web App. Dữ liệu hiện đang lưu tạm trên trình duyệt máy này.</span>
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="text-xs font-extrabold text-slate-700">GitHub Personal Access Token (Fine-grained / Classic)</label>
-                        <button type="button" onclick="toggleGhTokenVisibility()" class="text-[11px] font-bold text-teal-700 hover:underline">
-                            👁️ Hiện / Ẩn Token
-                        </button>
-                    </div>
-                    <input type="password" id="gh-token-input" placeholder="Dán mã github_pat_... hoặc ghp_... vào đây"
-                        class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-teal-500 outline-none font-mono bg-slate-50 focus:bg-white">
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Đường dẫn Google Apps Script Web App URL</label>
+                    <input type="url" id="gd-webapp-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                        class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none font-mono bg-slate-50 focus:bg-white">
                     <p class="text-[11px] text-slate-500 mt-1">
-                        Token chỉ được lưu trong trình duyệt trên máy của bạn, không bao giờ bị đẩy lên mã nguồn công khai.
+                        Sau khi kết nối, toàn bộ tệp dữ liệu sẽ được tự động tạo và lưu trong thư mục <strong>HocTot8_Data</strong> trên Google Drive của bạn.
                     </p>
                 </div>
 
                 <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <p class="text-xs font-extrabold text-slate-800">⚙️ Chế độ tự động đồng bộ khi đã có Token:</p>
+                    <p class="text-xs font-extrabold text-slate-800">⚙️ Chế độ tự động đồng bộ lên Google Drive:</p>
                     <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="gh-auto-sync-quiz" checked class="accent-teal-600 w-4 h-4">
-                        <span><strong>Tự động lưu câu hỏi mới</strong> lên file <code>cau_hoi_bo_sung.json</code> ngay sau khi nạp từ Excel/JSON.</span>
+                        <input type="checkbox" id="gd-auto-sync-quiz" checked class="accent-teal-600 w-4 h-4">
+                        <span><strong>Tự động lưu câu hỏi mới</strong> lên file <code>cau_hoi_bo_sung.json</code> trên Drive ngay sau khi nạp từ Excel/JSON.</span>
                     </label>
                     <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="gh-auto-sync-videos" checked class="accent-rose-600 w-4 h-4">
-                        <span><strong>Tự động lưu Video bài giảng YouTube mới</strong> lên file <code>bai_giang_bo_sung.json</code> ngay sau khi thêm.</span>
+                        <input type="checkbox" id="gd-auto-sync-videos" checked class="accent-rose-600 w-4 h-4">
+                        <span><strong>Tự động lưu Video bài giảng YouTube mới</strong> lên file <code>bai_giang_bo_sung.json</code> trên Drive.</span>
                     </label>
                     <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="gh-auto-sync-logs" checked class="accent-indigo-600 w-4 h-4">
-                        <span><strong>Tự động lưu Log điểm &amp; tên 2 học sinh</strong> lên file <code>nhat_ky_diem.json</code> ngay sau mỗi lần nộp bài.</span>
+                        <input type="checkbox" id="gd-auto-sync-logs" checked class="accent-indigo-600 w-4 h-4">
+                        <span><strong>Tự động lưu Log điểm &amp; tên 2 học sinh</strong> lên file <code>nhat_ky_diem.json</code> trên Drive ngay sau mỗi lần nộp bài.</span>
                     </label>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="saveAndTestGitHubConfig()"
-                            class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-                            💾 Lưu cấu hình &amp; Kiểm tra kết nối
+                        <button type="button" onclick="saveAndTestGDriveConfig()"
+                            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                            💾 Lưu &amp; Kiểm tra kết nối Drive
                         </button>
-                        <button type="button" onclick="syncAllNowToGitHub()"
-                            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-                            ☁️ Đẩy toàn bộ dữ liệu lên GitHub ngay
+                        <button type="button" onclick="syncAllNowToGDrive()"
+                            class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                            ☁️ Đẩy toàn bộ dữ liệu lên Drive ngay
+                        </button>
+                        <button type="button" onclick="pullAllFromGDrive(true)"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-extrabold transition">
+                            ⬇️ Tải dữ liệu từ Drive về
                         </button>
                     </div>
-                    <button type="button" onclick="clearGitHubConfig()"
+                    <button type="button" onclick="clearGDriveConfig()"
                         class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition">
-                        Xóa Token
+                        Ngắt kết nối
                     </button>
                 </div>
 
                 <details class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-600">
-                    <summary class="font-extrabold text-slate-800 cursor-pointer">📖 Hướng dẫn lấy GitHub Token trong 1 phút (Bấm để xem)</summary>
+                    <summary class="font-extrabold text-slate-800 cursor-pointer">📖 Hướng dẫn lấy link Google Drive Web App trong 2 phút (Bấm để xem)</summary>
                     <ol class="list-decimal pl-5 mt-2 space-y-1.5 leading-relaxed">
-                        <li>Đăng nhập GitHub → truy cập: <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener noreferrer" class="text-teal-700 font-bold underline">github.com/settings/tokens?type=beta</a> → bấm <strong>Generate new token</strong>.</li>
-                        <li>Đặt tên Token (VD: <code>WebHocTap8</code>), chọn thời hạn (Expiration: <em>No expiration</em> hoặc 1 năm).</li>
-                        <li>Ở mục <strong>Repository access</strong>, chọn <strong>Only select repositories</strong> → chọn đúng kho <code>hoctap</code>.</li>
-                        <li>Mở mục <strong>Permissions → Repository permissions</strong> → tìm dòng <strong>Contents</strong> → đổi thành <strong>Read and write</strong>.</li>
-                        <li>Bấm <strong>Generate token</strong>, sao chép mã token bắt đầu bằng <code>github_pat_...</code> dán vào ô phía trên và bấm <strong>Lưu cấu hình</strong>.</li>
+                        <li>Truy cập <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold underline">script.google.com</a> → bấm <strong>Dự án mới (New project)</strong>.</li>
+                        <li>Xóa mã mẫu, dán toàn bộ code trong tệp <code>google_apps_script_drive.gs</code> vào và bấm <strong>Lưu (Ctrl + S)</strong>.</li>
+                        <li>Bấm nút màu xanh <strong>Triển khai (Deploy)</strong> → chọn <strong>Tùy chọn triển khai mới (New deployment)</strong>.</li>
+                        <li>Bấm biểu tượng bánh răng chọn <strong>Ứng dụng web (Web app)</strong>:
+                            <br>• <em>Thực thi dưới dạng (Execute as):</em> chọn <strong>Tôi (Me)</strong>.
+                            <br>• <em>Ai có quyền truy cập (Who has access):</em> chọn <strong>Bất kỳ ai (Anyone)</strong>.
+                        </li>
+                        <li>Bấm <strong>Triển khai</strong> → Cấp quyền truy cập Google Drive → Sao chép <strong>URL ứng dụng web</strong> dán vào ô phía trên và bấm <strong>Lưu &amp; Kiểm tra kết nối</strong>!</li>
                     </ol>
                 </details>
             </div>
@@ -279,7 +263,7 @@
                         <span>🎬 Bổ Sung Video Bài Giảng YouTube Theo Chương</span>
                     </h3>
                     <p class="text-xs text-rose-100 mt-0.5">
-                        Dán link YouTube để thêm vào chương học &amp; tự động lưu lên GitHub (<code>bai_giang_bo_sung.json</code>)
+                        Dán link YouTube để thêm vào chương học &amp; tự động lưu lên Google Drive (<code>bai_giang_bo_sung.json</code>)
                     </p>
                 </div>
                 <button onclick="closeVideoManagerModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -318,7 +302,7 @@
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span id="vm-sync-status-hint" class="text-[11px] text-slate-500">
-                            💡 Cài đặt GitHub Token để tự lưu vĩnh viễn lên kho code
+                            💡 Kết nối Google Drive để tự lưu vĩnh viễn lên đám mây
                         </span>
                         <button type="button" onclick="handleAddVideoToChapter()"
                             class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
@@ -330,9 +314,9 @@
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-extrabold text-slate-700">📋 Danh sách Video hiện có trong chương này:</h4>
-                        <button type="button" onclick="pushVideosToGitHub(true)"
-                            class="text-[11px] font-extrabold text-teal-700 hover:underline">
-                            ☁️ Đồng bộ toàn bộ Video lên GitHub ngay
+                        <button type="button" onclick="pushVideosToGDrive(true)"
+                            class="text-[11px] font-extrabold text-blue-700 hover:underline">
+                            📁 Đồng bộ toàn bộ Video lên Google Drive ngay
                         </button>
                     </div>
                     <div id="vm-existing-list" class="border border-slate-200 rounded-2xl divide-y divide-slate-100 max-h-56 overflow-y-auto bg-white text-xs"></div>
@@ -351,7 +335,7 @@
                         <span>📊 Nhật Ký Điểm Số &amp; Theo Dõi Tiến Bộ (2 Học Sinh)</span>
                     </h3>
                     <p class="text-xs text-indigo-100 mt-0.5">
-                        Tự động ghi nhận mỗi lần nộp bài trắc nghiệm • Đồng bộ qua file <code>nhat_ky_diem.json</code> trên GitHub
+                        Tự động ghi nhận mỗi lần nộp bài trắc nghiệm • Đồng bộ qua file <code>nhat_ky_diem.json</code> trên Google Drive
                     </p>
                 </div>
                 <button onclick="closeScoreLogModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -365,9 +349,9 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <div class="flex flex-wrap items-center gap-1.5" id="log-filter-buttons"></div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="pushScoreLogsToGitHub(true)"
-                            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition">
-                            <span>☁️ Lưu Log lên GitHub</span>
+                        <button onclick="pushScoreLogsToGDrive(true)"
+                            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition">
+                            <span>📁 Lưu Log lên Google Drive</span>
                         </button>
                         <button onclick="exportScoreLogsToCsv()"
                             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition">
@@ -409,17 +393,17 @@
         </div>
     </div>
 
-    <!-- ================= MODAL NHẬP / XUẤT ĐỀ (EXCEL CSV & JSON + ĐỒNG BỘ GITHUB) ================= -->
+    <!-- ================= MODAL NHẬP / XUẤT ĐỀ (EXCEL CSV & JSON + ĐỒNG BỘ GOOGLE DRIVE) ================= -->
     <div id="quiz-manager-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeQuizManagerModal()"></div>
         <div class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
             <div class="bg-gradient-to-r from-teal-700 via-teal-800 to-emerald-800 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div>
                     <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>📥 Bổ Sung &amp; Đồng Bộ Câu Hỏi Trắc Nghiệm (Excel / JSON / GitHub)</span>
+                        <span>📥 Bổ Sung &amp; Đồng Bộ Câu Hỏi Trắc Nghiệm (Excel / JSON / Google Drive)</span>
                     </h3>
                     <p id="qm-subtitle" class="text-xs text-teal-100 mt-0.5">
-                        Tự động đồng bộ với file <code>cau_hoi_bo_sung.json</code> trên GitHub
+                        Tự động đồng bộ với file <code>cau_hoi_bo_sung.json</code> trên Google Drive
                     </p>
                 </div>
                 <button onclick="closeQuizManagerModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -435,7 +419,7 @@
                     </button>
                     <button id="qm-tab-template" onclick="switchQmTab('template')"
                         class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-t border-x border-transparent text-slate-600 hover:text-slate-900">
-                        2. Lưu lên GitHub &amp; File Mẫu
+                        2. Lưu lên Google Drive &amp; File Mẫu
                     </button>
                     <button id="qm-tab-paste" onclick="switchQmTab('paste')"
                         class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-t border-x border-transparent text-slate-600 hover:text-slate-900">
@@ -454,12 +438,12 @@
                 <div id="qm-panel-import" class="space-y-4">
                     <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 text-xs text-sky-950 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <p class="font-extrabold text-sky-900">☁️ Tự động lưu vĩnh viễn lên GitHub:</p>
-                            <p>Nếu bạn đã cài <strong>GitHub Token</strong>, câu hỏi mới sẽ tự động được lưu thẳng vào <code>cau_hoi_bo_sung.json</code> trên GitHub ngay khi bấm xác nhận nạp!</p>
+                            <p class="font-extrabold text-sky-900">📁 Tự động lưu vĩnh viễn lên Google Drive:</p>
+                            <p>Nếu bạn đã kết nối <strong>Google Drive</strong>, câu hỏi mới sẽ tự động được lưu thẳng vào <code>cau_hoi_bo_sung.json</code> trên Drive ngay khi bấm xác nhận nạp!</p>
                         </div>
-                        <button type="button" onclick="closeQuizManagerModal(); openGitHubConfigModal();"
-                            class="px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold text-xs shrink-0 hover:bg-slate-900">
-                            ⚙️ Cài đặt Token
+                        <button type="button" onclick="closeQuizManagerModal(); openGDriveConfigModal();"
+                            class="px-3 py-1.5 rounded-xl bg-blue-700 text-white font-bold text-xs shrink-0 hover:bg-blue-800">
+                            ⚙️ Kết nối Drive
                         </button>
                     </div>
 
@@ -516,31 +500,31 @@
                             </button>
                             <button id="qm-btn-apply" onclick="applyQmImportedQuestions()" disabled
                                 class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
-                                ✅ Xác nhận nạp &amp; Lưu lên GitHub
+                                ✅ Xác nhận nạp &amp; Lưu lên Google Drive
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <div id="qm-panel-template" class="hidden space-y-5">
-                    <div class="rounded-2xl border-2 border-emerald-400 bg-gradient-to-r from-emerald-50 to-teal-50 p-5 space-y-3">
+                    <div class="rounded-2xl border-2 border-blue-400 bg-gradient-to-r from-blue-50 to-teal-50 p-5 space-y-3">
                         <div class="flex items-center justify-between flex-wrap gap-2">
                             <div class="flex items-center gap-2">
-                                <span class="text-xl">☁️</span>
-                                <h4 class="font-display font-extrabold text-sm sm:text-base text-emerald-950">Đồng bộ câu hỏi bổ sung lên GitHub</h4>
+                                <span class="text-xl">📁</span>
+                                <h4 class="font-display font-extrabold text-sm sm:text-base text-blue-950">Đồng bộ câu hỏi bổ sung lên Google Drive</h4>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">1-Click Sync</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">1-Click Sync</span>
                         </div>
                         <p class="text-xs text-slate-700 leading-relaxed">
-                            Bạn có thể bấm nút <strong>Lưu thẳng lên GitHub ngay</strong> (nếu đã nhập Token) hoặc tải tệp <code>cau_hoi_bo_sung.json</code> về máy để tải thủ công lên kho GitHub.
+                            Bạn có thể bấm nút <strong>Lưu thẳng lên Google Drive ngay</strong> (nếu đã kết nối Web App URL) hoặc tải tệp <code>cau_hoi_bo_sung.json</code> về máy để lưu trữ dự phòng.
                         </p>
                         <div class="flex flex-wrap gap-2.5">
-                            <button onclick="pushQuestionsToGitHub(true)"
-                                class="py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
-                                <span>☁️ Lưu thẳng câu hỏi lên GitHub ngay</span>
+                            <button onclick="pushQuestionsToGDrive(true)"
+                                class="py-2.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+                                <span>📁 Lưu thẳng câu hỏi lên Google Drive ngay</span>
                             </button>
-                            <button onclick="exportGitHubSyncJson()"
-                                class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-emerald-900 border border-emerald-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                            <button onclick="exportGDriveSyncJson()"
+                                class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-blue-900 border border-blue-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
                                 <span>⬇️ Tải file cau_hoi_bo_sung.json</span>
                             </button>
                         </div>
@@ -666,7 +650,7 @@
     <!-- ================= JAVASCRIPT DATA & LOGIC ================= -->
     <script>
         // ---------------------------------------------------------------------
-        // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (GDPT 2018) + VIDEO PLAYLIST CÔ VƯƠNG HẠNH
+        // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (GDPT 2018)
         // ---------------------------------------------------------------------
         const SUBJECTS = [
             {
@@ -688,11 +672,11 @@
                         summary: 'Đơn thức, đa thức nhiều biến, các phép cộng, trừ, nhân đa thức và chia đa thức cho đơn thức.',
                         infographicUrl: '',
                         videos: [
-                            { title: 'Bài 1: Đơn thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=TC0pph9uBe4' },
-                            { title: 'Bài 2: Đa thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=Dk1KNo88UHU' },
-                            { title: 'Bài 3: Phép cộng và phép trừ đa thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=BvhCEVdwKZo' },
-                            { title: 'Bài 4: Phép nhân đa thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=A8keWKg7MKE' },
-                            { title: 'Bài 5: Phép chia đa thức cho đơn thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=fIRJTTGyCfQ' }
+                            { title: 'Bài 1: Đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=TC0pph9uBe4' },
+                            { title: 'Bài 2: Đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=Dk1KNo88UHU' },
+                            { title: 'Bài 3: Phép cộng và phép trừ đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=BvhCEVdwKZo' },
+                            { title: 'Bài 4: Phép nhân đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=A8keWKg7MKE' },
+                            { title: 'Bài 5: Phép chia đa thức cho đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=fIRJTTGyCfQ' }
                         ],
                         points: [
                             '<strong>Đơn thức nhiều biến:</strong> Là biểu thức đại số chỉ gồm một số, một biến hoặc một tích giữa các số và các biến. Bậc của đơn thức (khác 0) là tổng số mũ của tất cả các biến.',
@@ -710,10 +694,10 @@
                         summary: 'Bảy hằng đẳng thức cơ bản và các phương pháp phân tích đa thức thành nhân tử.',
                         infographicUrl: '',
                         videos: [
-                            { title: 'Bài 6: Hiệu hai bình phương. Bình phương của một tổng/hiệu – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=54RUmXZ1Whg' },
-                            { title: 'Bài 7: Lập phương của một tổng. Lập phương của một hiệu – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=tltN0TRgiB8' },
-                            { title: 'Bài 8: Tổng và hiệu hai lập phương – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=4B-6j1wfLh4' },
-                            { title: 'Bài 9: Phân tích đa thức thành nhân tử – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=UuA9GzhWmo4' }
+                            { title: 'Bài 6: Hiệu hai bình phương. Bình phương của một tổng/hiệu', url: 'https://www.youtube.com/watch?v=54RUmXZ1Whg' },
+                            { title: 'Bài 7: Lập phương của một tổng. Lập phương của một hiệu', url: 'https://www.youtube.com/watch?v=tltN0TRgiB8' },
+                            { title: 'Bài 8: Tổng và hiệu hai lập phương', url: 'https://www.youtube.com/watch?v=4B-6j1wfLh4' },
+                            { title: 'Bài 9: Phân tích đa thức thành nhân tử', url: 'https://www.youtube.com/watch?v=UuA9GzhWmo4' }
                         ],
                         points: [
                             '<strong>1. Bình phương của một tổng:</strong> <span class="math-formula">(A + B)² = A² + 2AB + B²</span>',
@@ -735,11 +719,11 @@
                         summary: 'Tổng các góc của tứ giác, bảng phân biệt Tính chất và Dấu hiệu nhận biết các tứ giác đặc biệt.',
                         infographicUrl: '',
                         videos: [
-                            { title: 'Bài 10: Tứ giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=ouGQUeExsb0' },
-                            { title: 'Bài 11: Hình thang cân – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=zN-xw_-Ihi0' },
-                            { title: 'Bài 12: Hình bình hành – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=T4xgjV2io7g' },
-                            { title: 'Bài 13: Hình chữ nhật – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=T5XTbRBtHfc' },
-                            { title: 'Bài 14: Hình thoi và hình vuông – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=7ausuuIn-UI' }
+                            { title: 'Bài 10: Tứ giác (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=ouGQUeExsb0' },
+                            { title: 'Bài 11: Hình thang cân (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=zN-xw_-Ihi0' },
+                            { title: 'Bài 12: Hình bình hành (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=T4xgjV2io7g' },
+                            { title: 'Bài 13: Hình chữ nhật (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=T5XTbRBtHfc' },
+                            { title: 'Bài 14: Hình thoi và hình vuông (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=7ausuuIn-UI' }
                         ],
                         points: [
                             '<strong>Định lý tổng các góc tứ giác:</strong> Tổng 4 góc trong bằng <span class="math-formula">360°</span>; tổng 4 góc ngoài (mỗi đỉnh chọn 1 góc ngoài) cũng bằng <span class="math-formula">360°</span>.',
@@ -864,39 +848,37 @@
                         semester: 'HK2',
                         chapter: 'Chương 4 • Hình học phẳng',
                         quizTopicId: 'toan-c4',
-                        title: 'Chương 4: Định lí Thalès, Tam giác đồng dạng & Định lí Pythagore',
-                        summary: 'Tỉ số đoạn thẳng, đường trung bình tam giác, đường phân giác, 3 trường hợp đồng dạng và định lí Pythagore.',
+                        title: 'Chương 4: Định lí Thalès & Tam giác đồng dạng',
+                        summary: 'Tỉ số đoạn thẳng, đường trung bình tam giác, đường phân giác và 3 trường hợp đồng dạng.',
                         infographicUrl: '',
                         videos: [
-                            { title: 'Bài 15: Định lí Thalès trong tam giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=yf8Sy2Uacr8' },
-                            { title: 'Bài 16: Đường trung bình của tam giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=gS54fCk9X0c' },
-                            { title: 'Bài 17: Tính chất đường phân giác của tam giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=RomXaRX1QY8' },
-                            { title: 'Bài 33: Hai tam giác đồng dạng – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=DSaKTM_Kv-0' },
-                            { title: 'Bài 34: Ba trường hợp đồng dạng của hai tam giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=Cg2oc7-0UIw' },
-                            { title: 'Bài 35: Định lí Pythagore và ứng dụng – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=FzEG52BEK8c' }
+                            { title: 'Bài 15: Định lí Thalès trong tam giác', url: 'https://www.youtube.com/watch?v=yf8Sy2Uacr8' },
+                            { title: 'Bài 16: Đường trung bình của tam giác', url: 'https://www.youtube.com/watch?v=gS54fCk9X0c' },
+                            { title: 'Bài 17: Tính chất đường phân giác của tam giác', url: 'https://www.youtube.com/watch?v=RomXaRX1QY8' },
+                            { title: 'Bài 33: Hai tam giác đồng dạng', url: 'https://www.youtube.com/watch?v=DSaKTM_Kv-0' },
+                            { title: 'Bài 34: Ba trường hợp đồng dạng của hai tam giác', url: 'https://www.youtube.com/watch?v=Cg2oc7-0UIw' },
+                            { title: 'Bài 35: Định lí Pythagore và ứng dụng', url: 'https://www.youtube.com/watch?v=FzEG52BEK8c' }
                         ],
                         points: [
                             '<strong>Định lí Thalès:</strong> Đường thẳng song song với một cạnh của tam giác và cắt hai cạnh còn lại định ra trên hai cạnh đó các đoạn thẳng tương ứng tỉ lệ: <span class="math-formula">AD/AB = AE/AC</span>.',
                             '<strong>Đường trung bình của tam giác:</strong> Song song với cạnh thứ ba và bằng nửa cạnh ấy: <span class="math-formula">MN = ½ BC</span>.',
                             '<strong>Tính chất đường phân giác:</strong> Tia phân giác AD chia cạnh đối diện BC theo tỉ lệ: <span class="math-formula">DB/DC = AB/AC</span>.',
-                            '<strong>Ba trường hợp đồng dạng &amp; Định lí Pythagore:</strong> Cạnh - Cạnh - Cạnh (c.c.c), Cạnh - Góc - Cạnh (c.g.c), Góc - Góc (g.g) và <span class="math-formula">BC² = AB² + AC²</span> (vuông tại A).'
+                            '<strong>Ba trường hợp đồng dạng:</strong> Cạnh - Cạnh - Cạnh (c.c.c), Cạnh - Góc - Cạnh (c.g.c), và Góc - Góc (g.g).'
                         ]
                     },
                     {
                         id: 'toan-c5',
                         semester: 'HK2',
-                        chapter: 'Chương 5 • Hàm số & Dữ liệu - Xác suất',
+                        chapter: 'Chương 5 • Hàm số & Xác suất',
                         quizTopicId: 'toan-c5',
                         title: 'Chương 5: Hàm số bậc nhất & Dữ liệu - Xác suất',
-                        summary: 'Tọa độ trong mặt phẳng Oxy, đồ thị hàm số y = ax + b (a ≠ 0), biểu đồ thống kê và xác suất.',
+                        summary: 'Tọa độ trong mặt phẳng Oxy, đồ thị hàm số y = ax + b (a ≠ 0) và xác suất thực nghiệm.',
                         infographicUrl: '',
                         videos: [
-                            { title: 'Bài 18: Thu thập và phân loại dữ liệu – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=ruE5rUdCPWU' },
-                            { title: 'Bài 19: Biểu diễn dữ liệu bằng bảng, biểu đồ – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=YvqPCZdrs4Q' },
-                            { title: 'Bài 27: Khái niệm hàm số và đồ thị của hàm số – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=Po1jmH4dEGc' },
-                            { title: 'Bài 28: Hàm số bậc nhất và đồ thị của hàm số bậc nhất – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=dyczTI2Dy4o' },
-                            { title: 'Bài 29: Hệ số góc của đường thẳng – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=4nKh_at_ccQ' },
-                            { title: 'Bài 30: Kết quả có thể và kết quả thuận lợi – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=LK0A51hTVkY' }
+                            { title: 'Bài 27: Khái niệm hàm số và đồ thị của hàm số', url: 'https://www.youtube.com/watch?v=Po1jmH4dEGc' },
+                            { title: 'Bài 28: Hàm số bậc nhất và đồ thị của hàm số bậc nhất', url: 'https://www.youtube.com/watch?v=dyczTI2Dy4o' },
+                            { title: 'Bài 29: Hệ số góc của đường thẳng', url: 'https://www.youtube.com/watch?v=4nKh_at_ccQ' },
+                            { title: 'Bài 30: Kết quả có thể và kết quả thuận lợi', url: 'https://www.youtube.com/watch?v=LK0A51hTVkY' }
                         ],
                         points: [
                             '<strong>Hàm số bậc nhất:</strong> Có dạng <span class="math-formula">y = ax + b (a ≠ 0)</span>. Đồ thị là một đường thẳng cắt trục tung tại điểm <span class="math-formula">(0; b)</span>.',
@@ -906,7 +888,7 @@
                     }
                 ],
                 docs: [
-                    { title: 'Đề Ôn Tập Tổng Hợp Môn Toán 8 (Tự động tạo từ ngân hàng câu hỏi) - File Word .docx', type: 'DOCX • Đề Ôn Tập', pages: '04 trang', size: '95 KB', action: 'downloadSampleExamDocx' },
+                    { title: 'Đề Ôn Tập Tổng Hợp Toán 8 (Tự động xuất file Word .docx)', type: 'DOCX • Đề ôn tập', pages: '03 trang', size: '85 KB', action: 'downloadSampleExamDocx' },
                     { title: 'Tổng hợp Công thức Đại số & Hình học Lớp 8 trọng tâm', type: 'PDF • Tóm tắt', pages: '12 trang', size: '1.4 MB', url: '' },
                     { title: 'Chuyên đề 7 Hằng đẳng thức đáng nhớ & Phân tích đa thức', type: 'PDF • Chuyên đề', pages: '15 trang', size: '1.8 MB', url: '' }
                 ],
@@ -1719,12 +1701,11 @@
         ];
 
         // ---------------------------------------------------------------------
-        // 1B. HỆ THỐNG TỰ ĐỘNG QUÉT THƯ MỤC ĐỀ THI TRÊN GITHUB (GIT TREES API - 1 REQUEST)
+        // 1B. HỆ THỐNG TỰ ĐỘNG QUÉT THƯ MỤC ĐỀ THI TRÊN GOOGLE DRIVE (FOLDER: de_thi/)
         // ---------------------------------------------------------------------
-        const GITHUB_EXAMS_FOLDER = 'de_thi';
-        const GITHUB_EXAMS_CACHE_KEY = 'hoc_tot_lop_8_gh_exams_cache_v1';
-        let githubFolderExams = [];
-        let isScanningGithubExams = false;
+        const GDRIVE_EXAMS_FOLDER = 'de_thi';
+        let gdriveFolderExams = [];
+        let isScanningGDriveExams = false;
 
         function detectSubjectFromPath(filePath, fileName) {
             const combined = `${filePath}/${fileName}`.toLowerCase();
@@ -1747,106 +1728,70 @@
         }
 
         function formatBytes(bytes) {
-            if (!bytes || bytes <= 0) return 'Tệp GitHub';
+            if (!bytes || bytes <= 0) return 'Tệp Drive';
             if (bytes < 1024) return bytes + ' B';
             if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
             return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
         }
 
-        async function scanGitHubExamsFolder(manualToast = false) {
-            if (isScanningGithubExams) return;
+        function applyExamsListFromGDrive(rawExams) {
+            if (!Array.isArray(rawExams)) return;
+            gdriveFolderExams = rawExams.map(item => ({
+                id: item.id,
+                name: item.name,
+                path: item.path || `${GDRIVE_EXAMS_FOLDER}/${item.name}`,
+                ext: item.ext || (item.name.split('.').pop() || 'DOCX').toUpperCase(),
+                subjectId: detectSubjectFromPath(item.path || '', item.name || ''),
+                title: formatFileTitleFromName(item.name || 'Đề thi'),
+                size: formatBytes(item.size),
+                downloadUrl: item.downloadUrl,
+                viewUrl: item.viewUrl,
+                jsonContent: item.jsonContent || null
+            }));
+        }
 
-            const owner = githubConfig.owner || 'anhemnhaheo';
-            const repo = githubConfig.repo || 'hoctap';
-            const branch = githubConfig.branch || 'main';
-            const cacheKey = `${GITHUB_EXAMS_CACHE_KEY}_${owner}_${repo}_${branch}`;
-
-            if (!manualToast) {
-                try {
-                    const cachedRaw = sessionStorage.getItem(cacheKey);
-                    if (cachedRaw) {
-                        const cachedObj = JSON.parse(cachedRaw);
-                        if (Date.now() - cachedObj.ts < 5 * 60 * 1000 && Array.isArray(cachedObj.items)) {
-                            githubFolderExams = cachedObj.items;
-                            renderContent();
-                            return;
-                        }
-                    }
-                } catch (e) {}
+        async function scanGDriveExamsFolder(manualToast = false) {
+            if (!hasGDriveUrl()) {
+                if (manualToast) {
+                    showToast('Vui lòng kết nối Google Drive Web App URL trước để quét thư mục đề thi!', 'warning');
+                    openGDriveConfigModal();
+                }
+                return;
             }
+            if (isScanningGDriveExams) return;
 
-            isScanningGithubExams = true;
+            isScanningGDriveExams = true;
             if (manualToast) renderContent();
 
-            const headers = { 'Accept': 'application/vnd.github+json' };
-            if (githubConfig.token && githubConfig.token.trim().length > 10) {
-                headers['Authorization'] = `Bearer ${githubConfig.token.trim()}`;
-            }
-
             try {
-                const treeUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1&t=${Date.now()}`;
-                const res = await fetch(treeUrl, { headers });
-                if (!res.ok) {
-                    if (res.status === 403 && manualToast) {
-                        showToast('⚠️ GitHub đang giới hạn lượt truy cập tạm thời. Hãy nhập Token GitHub để quét không giới hạn!', 'warning');
-                    }
-                    return;
-                }
+                const res = await fetch(`${gdriveConfig.webAppUrl.trim()}?action=list_exams&t=${Date.now()}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
-                const treeItems = Array.isArray(data?.tree) ? data.tree : [];
-                const collected = [];
+                if (!data.ok) throw new Error(data.error || 'Lỗi đọc thư mục đề thi trên Drive');
 
-                treeItems.forEach(item => {
-                    if (item.type === 'blob' && item.path.startsWith(`${GITHUB_EXAMS_FOLDER}/`)) {
-                        const fileName = item.path.split('/').pop() || '';
-                        const lower = fileName.toLowerCase();
-                        if (lower.endsWith('.docx') || lower.endsWith('.doc') || lower.endsWith('.pdf') || lower.endsWith('.json')) {
-                            const ext = lower.split('.').pop().toUpperCase();
-                            const subId = detectSubjectFromPath(item.path, fileName);
-                            const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${item.path}`;
-                            collected.push({
-                                name: fileName,
-                                path: item.path,
-                                ext: ext,
-                                subjectId: subId,
-                                title: formatFileTitleFromName(fileName),
-                                size: formatBytes(item.size),
-                                downloadUrl: rawUrl
-                            });
-                        }
-                    }
-                });
-
-                githubFolderExams = collected;
-                try {
-                    sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: collected }));
-                } catch (e) {}
-
+                applyExamsListFromGDrive(data.exams || []);
                 if (manualToast) {
-                    showToast(collected.length > 0
-                        ? `☁️ Đã đồng bộ ${collected.length} đề thi từ thư mục "${GITHUB_EXAMS_FOLDER}/" trên GitHub!`
-                        : `📂 Thư mục "${GITHUB_EXAMS_FOLDER}/" trên GitHub hiện chưa có file đề thi nào.`, collected.length > 0 ? 'success' : 'warning');
+                    showToast(gdriveFolderExams.length > 0
+                        ? `📁 Đã đồng bộ ${gdriveFolderExams.length} đề thi từ thư mục "${GDRIVE_EXAMS_FOLDER}" trên Google Drive!`
+                        : `📂 Thư mục "${GDRIVE_EXAMS_FOLDER}" trong HocTot8_Data trên Drive hiện chưa có file đề thi nào.`, gdriveFolderExams.length > 0 ? 'success' : 'warning');
                 }
             } catch (err) {
-                console.warn('Lỗi quét thư mục đề thi GitHub:', err);
-                if (manualToast) showToast('Không thể kết nối tới thư mục đề thi trên GitHub.', 'warning');
+                console.warn('Lỗi quét thư mục đề thi Google Drive:', err);
+                if (manualToast) showToast(`❌ Không thể đọc thư mục đề thi trên Google Drive: ${err.message}`, 'warning');
             } finally {
-                isScanningGithubExams = false;
+                isScanningGDriveExams = false;
                 renderContent();
             }
         }
 
-        async function downloadGitHubFolderExam(examIdx) {
-            const item = githubFolderExams[examIdx];
+        async function downloadGDriveFolderExam(examIdx) {
+            const item = gdriveFolderExams[examIdx];
             if (!item) return;
 
-            if (item.ext === 'JSON') {
+            if (item.ext === 'JSON' && item.jsonContent) {
                 showToast(`⏳ Đang tạo bản Word (.docx) từ "${item.name}"...`);
                 try {
-                    const res = await fetch(`${item.downloadUrl}?t=${Date.now()}`);
-                    if (!res.ok) throw new Error('Không đọc được dữ liệu đề JSON');
-                    const examJson = await res.json();
-                    await generateCleanDocxFromJsonExam(examJson, item.title);
+                    await generateCleanDocxFromJsonExam(item.jsonContent, item.title);
                 } catch (e) {
                     showToast(`❌ Lỗi tạo file Word: ${e.message}`, 'warning');
                 }
@@ -1861,7 +1806,7 @@
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            showToast(`⬇️ Đang tải đề thi "${item.title}" (${item.ext}) từ GitHub!`);
+            showToast(`⬇️ Đang tải đề thi "${item.title}" (${item.ext}) từ Google Drive!`);
         }
 
         async function generateCleanDocxFromJsonExam(examData, fallbackTitle) {
@@ -1975,19 +1920,13 @@
         }
 
         // ---------------------------------------------------------------------
-        // 2. HỆ THỐNG ĐỒNG BỘ TỰ ĐỘNG VỚI GITHUB API (CÂU HỎI + VIDEO + LOG ĐIỂM)
+        // 2. HỆ THỐNG ĐỒNG BỘ TỰ ĐỘNG VỚI GOOGLE DRIVE (APPS SCRIPT WEB APP)
         // ---------------------------------------------------------------------
-        const GITHUB_CONFIG_KEY = 'hoc_tot_lop_8_github_api_config_v1';
-        const GITHUB_QUESTIONS_PATH = 'cau_hoi_bo_sung.json';
-        const GITHUB_LOGS_PATH = 'nhat_ky_diem.json';
-        const GITHUB_VIDEOS_PATH = 'bai_giang_bo_sung.json';
+        const GDRIVE_CONFIG_KEY = 'hoc_tot_lop_8_gdrive_config_v1';
         const CUSTOM_VIDEOS_STORAGE_KEY = 'hoc_tot_lop_8_custom_videos_v1';
 
-        let githubConfig = {
-            owner: 'anhemnhaheo',
-            repo: 'hoctap',
-            branch: 'main',
-            token: '',
+        let gdriveConfig = {
+            webAppUrl: '',
             autoSyncQuiz: true,
             autoSyncLogs: true,
             autoSyncVideos: true
@@ -1995,70 +1934,66 @@
 
         let customVideosStore = []; // [{ id, subjectId, theoryId, title, url }]
 
-        function loadGitHubConfig() {
+        function hasGDriveUrl() {
+            return Boolean(gdriveConfig.webAppUrl && gdriveConfig.webAppUrl.trim().startsWith('https://script.google.com/'));
+        }
+
+        function loadGDriveConfig() {
             try {
-                const raw = localStorage.getItem(GITHUB_CONFIG_KEY);
+                const raw = localStorage.getItem(GDRIVE_CONFIG_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    githubConfig = { ...githubConfig, ...parsed };
+                    gdriveConfig = { ...gdriveConfig, ...parsed };
                 }
             } catch (e) {}
-            updateGitHubStatusIndicator();
+            updateGDriveStatusIndicator();
         }
 
-        function saveGitHubConfigToStorage() {
+        function saveGDriveConfigToStorage() {
             try {
-                localStorage.setItem(GITHUB_CONFIG_KEY, JSON.stringify(githubConfig));
+                localStorage.setItem(GDRIVE_CONFIG_KEY, JSON.stringify(gdriveConfig));
             } catch (e) {}
-            updateGitHubStatusIndicator();
+            updateGDriveStatusIndicator();
         }
 
-        function updateGitHubStatusIndicator() {
-            const dot = document.getElementById('gh-status-dot');
-            const badge = document.getElementById('github-sync-badge');
-            const hasToken = Boolean(githubConfig.token && githubConfig.token.trim().length > 10);
+        function updateGDriveStatusIndicator() {
+            const dot = document.getElementById('gd-status-dot');
+            const badge = document.getElementById('gdrive-sync-badge');
+            const connected = hasGDriveUrl();
 
             if (dot) {
-                dot.className = hasToken
+                dot.className = connected
                     ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
                     : 'w-2 h-2 rounded-full bg-amber-400';
             }
-            if (badge && hasToken) {
-                badge.classList.remove('hidden');
+            if (badge) {
+                if (connected) badge.classList.remove('hidden');
+                else badge.classList.add('hidden');
             }
         }
 
-        function openGitHubConfigModal() {
-            const modal = document.getElementById('github-config-modal');
+        function openGDriveConfigModal() {
+            const modal = document.getElementById('gdrive-config-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            document.getElementById('gh-owner-input').value = githubConfig.owner || 'anhemnhaheo';
-            document.getElementById('gh-repo-input').value = githubConfig.repo || 'hoctap';
-            document.getElementById('gh-branch-input').value = githubConfig.branch || 'main';
-            document.getElementById('gh-token-input').value = githubConfig.token || '';
-            document.getElementById('gh-auto-sync-quiz').checked = githubConfig.autoSyncQuiz !== false;
-            document.getElementById('gh-auto-sync-logs').checked = githubConfig.autoSyncLogs !== false;
-            const vidChk = document.getElementById('gh-auto-sync-videos');
-            if (vidChk) vidChk.checked = githubConfig.autoSyncVideos !== false;
-            renderGitHubConnectionBanner();
+            document.getElementById('gd-webapp-url-input').value = gdriveConfig.webAppUrl || '';
+            document.getElementById('gd-auto-sync-quiz').checked = gdriveConfig.autoSyncQuiz !== false;
+            document.getElementById('gd-auto-sync-logs').checked = gdriveConfig.autoSyncLogs !== false;
+            const vidChk = document.getElementById('gd-auto-sync-videos');
+            if (vidChk) vidChk.checked = gdriveConfig.autoSyncVideos !== false;
+            renderGDriveConnectionBanner();
         }
 
-        function closeGitHubConfigModal() {
-            const modal = document.getElementById('github-config-modal');
+        function closeGDriveConfigModal() {
+            const modal = document.getElementById('gdrive-config-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        function toggleGhTokenVisibility() {
-            const inp = document.getElementById('gh-token-input');
-            inp.type = inp.type === 'password' ? 'text' : 'password';
-        }
-
-        function renderGitHubConnectionBanner(customMsg = null, isOk = false) {
-            const banner = document.getElementById('gh-connection-banner');
+        function renderGDriveConnectionBanner(customMsg = null, isOk = false) {
+            const banner = document.getElementById('gd-connection-banner');
             if (!banner) return;
-            const hasToken = Boolean(githubConfig.token && githubConfig.token.trim().length > 10);
             if (customMsg) {
                 banner.className = isOk
                     ? 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-semibold'
@@ -2066,123 +2001,69 @@
                 banner.innerHTML = customMsg;
                 return;
             }
-            if (hasToken) {
+            if (hasGDriveUrl()) {
                 banner.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950';
-                banner.innerHTML = `✅ <strong>Đã kết nối GitHub:</strong> Kho <code>${escapeHtml(githubConfig.owner)}/${escapeHtml(githubConfig.repo)}</code> (nhánh <code>${escapeHtml(githubConfig.branch)}</code>). Mọi thay đổi sẽ tự động lưu lên GitHub!`;
+                banner.innerHTML = `✅ <strong>Đã kết nối Google Drive:</strong> Mọi câu hỏi, video bài giảng và log điểm sẽ tự động lưu vào thư mục <code>HocTot8_Data</code> trên Drive của bạn!`;
             } else {
                 banner.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950';
-                banner.innerHTML = `⚠️ <strong>Chưa nhập GitHub Token:</strong> Trang web vẫn tự đọc câu hỏi, video &amp; log điểm công khai từ GitHub, nhưng muốn <em>tự động ghi ngược lên GitHub</em> thì hãy dán Token ở dưới.`;
+                banner.innerHTML = `⚠️ <strong>Chưa kết nối Google Drive:</strong> Hãy dán đường dẫn <em>Google Apps Script Web App URL</em> ở dưới để lưu dữ liệu lên đám mây.`;
             }
         }
 
-        function utf8ToBase64(str) {
-            const bytes = new TextEncoder().encode(str);
-            let binary = '';
-            for (let i = 0; i < bytes.byteLength; i++) {
-                binary += String.fromCharCode(bytes[i]);
+        async function postActionToGDrive(action, dataPayload) {
+            if (!hasGDriveUrl()) {
+                throw new Error('Chưa cấu hình Google Apps Script Web App URL.');
             }
-            return btoa(binary);
-        }
-
-        async function upsertFileToGitHub(filePath, jsonObject, commitMessage) {
-            if (!githubConfig.token || !githubConfig.owner || !githubConfig.repo) {
-                throw new Error('Chưa cấu hình đầy đủ Owner, Repo hoặc GitHub Token.');
-            }
-
-            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(githubConfig.owner)}/${encodeURIComponent(githubConfig.repo)}/contents/${filePath}`;
-            const headers = {
-                'Authorization': `Bearer ${githubConfig.token.trim()}`,
-                'Accept': 'application/vnd.github+json',
-                'X-GitHub-Api-Version': '2022-11-28',
-                'Content-Type': 'application/json'
-            };
-
-            let existingSha = null;
-            const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(githubConfig.branch || 'main')}&t=${Date.now()}`, {
-                method: 'GET',
-                headers
+            const res = await fetch(gdriveConfig.webAppUrl.trim(), {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action, data: dataPayload })
             });
-
-            if (getRes.ok) {
-                const fileMeta = await getRes.json();
-                existingSha = fileMeta.sha;
-            } else if (getRes.status !== 404) {
-                const errData = await getRes.json().catch(() => ({}));
-                throw new Error(errData.message || `Lỗi kết nối GitHub (${getRes.status})`);
+            if (!res.ok) {
+                throw new Error(`Lỗi kết nối Google Drive (${res.status})`);
             }
-
-            const contentBase64 = utf8ToBase64(JSON.stringify(jsonObject, null, 2));
-            const bodyPayload = {
-                message: commitMessage,
-                content: contentBase64,
-                branch: githubConfig.branch || 'main'
-            };
-            if (existingSha) {
-                bodyPayload.sha = existingSha;
+            const json = await res.json();
+            if (!json.ok) {
+                throw new Error(json.error || 'Google Drive trả về lỗi không xác định.');
             }
-
-            const putRes = await fetch(apiUrl, {
-                method: 'PUT',
-                headers,
-                body: JSON.stringify(bodyPayload)
-            });
-
-            if (!putRes.ok) {
-                const errData = await putRes.json().catch(() => ({}));
-                throw new Error(errData.message || `Không thể ghi file ${filePath} (${putRes.status})`);
-            }
-
-            return await putRes.json();
+            return json;
         }
 
-        async function saveAndTestGitHubConfig() {
-            githubConfig.owner = document.getElementById('gh-owner-input').value.trim() || 'anhemnhaheo';
-            githubConfig.repo = document.getElementById('gh-repo-input').value.trim() || 'hoctap';
-            githubConfig.branch = document.getElementById('gh-branch-input').value.trim() || 'main';
-            githubConfig.token = document.getElementById('gh-token-input').value.trim();
-            githubConfig.autoSyncQuiz = document.getElementById('gh-auto-sync-quiz').checked;
-            githubConfig.autoSyncLogs = document.getElementById('gh-auto-sync-logs').checked;
-            const vidChk = document.getElementById('gh-auto-sync-videos');
-            githubConfig.autoSyncVideos = vidChk ? vidChk.checked : true;
+        async function saveAndTestGDriveConfig() {
+            gdriveConfig.webAppUrl = document.getElementById('gd-webapp-url-input').value.trim();
+            gdriveConfig.autoSyncQuiz = document.getElementById('gd-auto-sync-quiz').checked;
+            gdriveConfig.autoSyncLogs = document.getElementById('gd-auto-sync-logs').checked;
+            const vidChk = document.getElementById('gd-auto-sync-videos');
+            gdriveConfig.autoSyncVideos = vidChk ? vidChk.checked : true;
 
-            saveGitHubConfigToStorage();
+            saveGDriveConfigToStorage();
 
-            if (!githubConfig.token) {
-                renderGitHubConnectionBanner('⚠️ Bạn đã xóa Token. Chế độ tự động đẩy lên GitHub đã tắt.', false);
+            if (!gdriveConfig.webAppUrl) {
+                renderGDriveConnectionBanner('⚠️ Bạn đã xóa đường dẫn Google Drive. Chế độ đồng bộ đám mây đã tắt.', false);
                 return;
             }
 
-            renderGitHubConnectionBanner('⏳ Đang kiểm tra quyền truy cập kho lưu trữ GitHub...', true);
+            if (!hasGDriveUrl()) {
+                renderGDriveConnectionBanner('❌ Đường dẫn chưa đúng định dạng! URL phải bắt đầu bằng <code>https://script.google.com/...</code>', false);
+                return;
+            }
+
+            renderGDriveConnectionBanner('⏳ Đang kiểm tra kết nối và tải dữ liệu từ Google Drive...', true);
             try {
-                const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(githubConfig.owner)}/${encodeURIComponent(githubConfig.repo)}`, {
-                    headers: {
-                        'Authorization': `Bearer ${githubConfig.token}`,
-                        'Accept': 'application/vnd.github+json'
-                    }
-                });
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.message || `Mã lỗi ${res.status}`);
-                }
-                const repoInfo = await res.json();
-                const canPush = repoInfo.permissions && repoInfo.permissions.push;
-                if (canPush === false) {
-                    renderGitHubConnectionBanner('⚠️ Kết nối được nhưng Token này chỉ có quyền Đọc (Read-only). Hãy bật quyền Contents: Read and write!', false);
-                } else {
-                    renderGitHubConnectionBanner(`✅ Kết nối thành công với kho <strong>${escapeHtml(repoInfo.full_name)}</strong>! Sẵn sàng lưu tự động Câu hỏi, Video &amp; Log điểm.`, true);
-                    showToast('☁️ Đã kết nối thành công với GitHub!');
-                }
+                await pullAllFromGDrive(false);
+                renderGDriveConnectionBanner('✅ Kết nối thành công với Google Drive (thư mục <strong>HocTot8_Data</strong>)! Sẵn sàng lưu tự động.', true);
+                showToast('📁 Đã kết nối & đồng bộ thành công với Google Drive!');
             } catch (e) {
-                renderGitHubConnectionBanner(`❌ Lỗi kết nối GitHub: ${escapeHtml(e.message)}`, false);
+                renderGDriveConnectionBanner(`❌ Lỗi kết nối Google Drive: ${escapeHtml(e.message)}`, false);
             }
         }
 
-        function clearGitHubConfig() {
-            githubConfig.token = '';
-            document.getElementById('gh-token-input').value = '';
-            saveGitHubConfigToStorage();
-            renderGitHubConnectionBanner();
-            showToast('Đã xóa GitHub Token khỏi trình duyệt.');
+        function clearGDriveConfig() {
+            gdriveConfig.webAppUrl = '';
+            document.getElementById('gd-webapp-url-input').value = '';
+            saveGDriveConfigToStorage();
+            renderGDriveConnectionBanner();
+            showToast('Đã ngắt kết nối Google Drive.');
         }
 
         function buildSupplementaryQuestionsList() {
@@ -2207,77 +2088,147 @@
             return supplementary;
         }
 
-        async function pushQuestionsToGitHub(manualTrigger = false) {
-            if (!githubConfig.token) {
+        async function pushQuestionsToGDrive(manualTrigger = false) {
+            if (!hasGDriveUrl()) {
                 if (manualTrigger) {
-                    showToast('Vui lòng nhập GitHub Token trước để dùng tính năng lưu trực tiếp!', 'warning');
-                    openGitHubConfigModal();
+                    showToast('Vui lòng kết nối Google Drive Web App URL trước để dùng tính năng lưu trực tiếp!', 'warning');
+                    openGDriveConfigModal();
                 }
                 return false;
             }
             const supplementary = buildSupplementaryQuestionsList();
             try {
-                if (manualTrigger) showToast('⏳ Đang lưu câu hỏi lên GitHub...');
-                await upsertFileToGitHub(
-                    GITHUB_QUESTIONS_PATH,
-                    supplementary,
-                    `Cập nhật ngân hàng câu hỏi bổ sung (${supplementary.length} câu)`
-                );
-                showToast(`☁️ Đã lưu tự động ${supplementary.length} câu hỏi bổ sung lên GitHub!`);
+                if (manualTrigger) showToast('⏳ Đang lưu câu hỏi lên Google Drive...');
+                await postActionToGDrive('save_questions', supplementary);
+                showToast(`📁 Đã lưu tự động ${supplementary.length} câu hỏi bổ sung lên Google Drive!`);
                 return true;
             } catch (e) {
-                showToast(`❌ Lỗi lưu câu hỏi lên GitHub: ${e.message}`, 'warning');
+                showToast(`❌ Lỗi lưu câu hỏi lên Google Drive: ${e.message}`, 'warning');
                 return false;
             }
         }
 
-        async function pushScoreLogsToGitHub(manualTrigger = false) {
-            if (!githubConfig.token) {
+        async function pushScoreLogsToGDrive(manualTrigger = false) {
+            if (!hasGDriveUrl()) {
                 if (manualTrigger) {
-                    showToast('Vui lòng nhập GitHub Token trước để dùng tính năng lưu Log lên GitHub!', 'warning');
-                    openGitHubConfigModal();
+                    showToast('Vui lòng kết nối Google Drive Web App URL trước để lưu Log lên Drive!', 'warning');
+                    openGDriveConfigModal();
                 }
                 return false;
             }
             try {
-                if (manualTrigger) showToast('⏳ Đang đồng bộ & gộp Log điểm lên GitHub...');
-                await loadExternalGitHubScoreLogs();
-
+                if (manualTrigger) showToast('⏳ Đang đồng bộ & gộp Log điểm lên Google Drive...');
                 const payload = {
                     updatedAt: new Date().toISOString(),
                     profiles: studentState.profiles.map(p => ({ id: p.id, name: p.name })),
                     logs: studentState.logs
                 };
-
-                await upsertFileToGitHub(
-                    GITHUB_LOGS_PATH,
-                    payload,
-                    `Cập nhật nhật ký điểm số (${studentState.logs.length} lượt)`
-                );
-                showToast(`☁️ Đã lưu tự động Log điểm (${studentState.logs.length} lượt) lên GitHub!`);
+                const res = await postActionToGDrive('save_logs', payload);
+                if (res.data && Array.isArray(res.data.logs)) {
+                    studentState.logs = res.data.logs;
+                    saveScoreLogs();
+                    renderScoreLogModalContent();
+                }
+                showToast(`📁 Đã lưu tự động Log điểm (${studentState.logs.length} lượt) lên Google Drive!`);
                 return true;
             } catch (e) {
-                showToast(`❌ Lỗi lưu Log điểm lên GitHub: ${e.message}`, 'warning');
+                showToast(`❌ Lỗi lưu Log điểm lên Google Drive: ${e.message}`, 'warning');
                 return false;
             }
         }
 
-        async function syncAllNowToGitHub() {
-            if (!githubConfig.token) {
-                showToast('Hãy dán GitHub Token và bấm Lưu cấu hình trước nhé!', 'warning');
+        async function syncAllNowToGDrive() {
+            if (!hasGDriveUrl()) {
+                showToast('Hãy dán Google Apps Script URL và bấm Lưu trước nhé!', 'warning');
                 return;
             }
-            showToast('⏳ Đang đồng bộ Câu hỏi, Video bài giảng và Log điểm lên GitHub...');
-            const qOk = await pushQuestionsToGitHub(false);
-            const vOk = await pushVideosToGitHub(false);
-            const lOk = await pushScoreLogsToGitHub(false);
+            showToast('⏳ Đang đẩy Câu hỏi, Video bài giảng và Log điểm lên Google Drive...');
+            const qOk = await pushQuestionsToGDrive(false);
+            const vOk = await pushVideosToGDrive(false);
+            const lOk = await pushScoreLogsToGDrive(false);
             if (qOk && lOk && vOk) {
-                renderGitHubConnectionBanner('✅ Đã đồng bộ thành công <strong>cau_hoi_bo_sung.json</strong>, <strong>bai_giang_bo_sung.json</strong> và <strong>nhat_ky_diem.json</strong> lên GitHub!', true);
+                renderGDriveConnectionBanner('✅ Đã đồng bộ thành công cả 3 tệp dữ liệu lên thư mục <strong>HocTot8_Data</strong> trên Google Drive!', true);
+            }
+        }
+
+        async function pullAllFromGDrive(manualToast = false) {
+            if (!hasGDriveUrl()) return;
+            const res = await fetch(`${gdriveConfig.webAppUrl.trim()}?action=pull_all&t=${Date.now()}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Lỗi đọc dữ liệu từ Google Drive');
+
+            // 1. Gộp Log điểm & tên 2 học sinh
+            if (data.scoreLogs) {
+                if (Array.isArray(data.scoreLogs.profiles)) {
+                    data.scoreLogs.profiles.forEach(remoteProf => {
+                        const localProf = studentState.profiles.find(p => p.id === remoteProf.id);
+                        if (localProf && remoteProf.name) localProf.name = remoteProf.name;
+                    });
+                    saveStudentProfiles();
+                }
+                if (Array.isArray(data.scoreLogs.logs)) {
+                    const existingIds = new Set(studentState.logs.map(l => String(l.id)));
+                    data.scoreLogs.logs.forEach(item => {
+                        if (!existingIds.has(String(item.id))) {
+                            studentState.logs.push(item);
+                            existingIds.add(String(item.id));
+                        }
+                    });
+                    studentState.logs.sort((a, b) => Number(b.id) - Number(a.id));
+                    saveScoreLogs();
+                }
+            }
+
+            // 2. Gộp Video bổ sung
+            if (Array.isArray(data.videos)) {
+                const existingKeys = new Set(customVideosStore.map(v => `${v.theoryId}::${extractYouTubeVideoId(v.url)}`));
+                let vidChanged = false;
+                data.videos.forEach(item => {
+                    const vidId = extractYouTubeVideoId(item?.url);
+                    if (item && item.theoryId && vidId) {
+                        const key = `${item.theoryId}::${vidId}`;
+                        if (!existingKeys.has(key)) {
+                            customVideosStore.push({
+                                id: item.id || (Date.now() + Math.floor(Math.random() * 10000)),
+                                subjectId: item.subjectId || item.theoryId.split('-')[0],
+                                theoryId: item.theoryId,
+                                title: item.title || 'Video bài giảng bổ sung',
+                                url: item.url
+                            });
+                            existingKeys.add(key);
+                            vidChanged = true;
+                        }
+                    }
+                });
+                if (vidChanged) saveCustomVideosToStorage();
+            }
+
+            // 3. Gộp Câu hỏi bổ sung
+            if (Array.isArray(data.questions) && data.questions.length > 0) {
+                const parsed = validateQmJson(JSON.stringify(data.questions));
+                if (parsed.valid.length > 0) {
+                    gdriveSyncedQuestions = parsed.valid;
+                    mergeQuestionsIntoSubjects(parsed.valid, 'append');
+                    saveCustomQuizzesToStorage();
+                }
+            }
+
+            // 4. Cập nhật danh sách đề thi trong thư mục de_thi/
+            if (Array.isArray(data.exams)) {
+                applyExamsListFromGDrive(data.exams);
+            }
+
+            renderStudentSwitcher();
+            updateCustomQuizHeaderBadge();
+            renderContent();
+            if (manualToast) {
+                showToast('📁 Đã tải và cập nhật toàn bộ dữ liệu mới nhất từ Google Drive!');
             }
         }
 
         // ---------------------------------------------------------------------
-        // 2B. QUẢN LÝ BỔ SUNG VIDEO YOUTUBE THEO CHƯƠNG & ĐỒNG BỘ GITHUB
+        // 2B. QUẢN LÝ BỔ SUNG VIDEO YOUTUBE THEO CHƯƠNG & ĐỒNG BỘ GOOGLE DRIVE
         // ---------------------------------------------------------------------
         function loadCustomVideosFromStorage() {
             try {
@@ -2297,56 +2248,21 @@
             } catch (e) {}
         }
 
-        async function loadExternalGitHubVideos() {
-            try {
-                const res = await fetch(`./${GITHUB_VIDEOS_PATH}?v=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const list = await res.json();
-                if (!Array.isArray(list)) return;
-
-                const existingKeys = new Set(customVideosStore.map(v => `${v.theoryId}::${extractYouTubeVideoId(v.url)}`));
-                let changed = false;
-                list.forEach(item => {
-                    const vidId = extractYouTubeVideoId(item?.url);
-                    if (item && item.theoryId && vidId) {
-                        const key = `${item.theoryId}::${vidId}`;
-                        if (!existingKeys.has(key)) {
-                            customVideosStore.push({
-                                id: item.id || (Date.now() + Math.floor(Math.random() * 10000)),
-                                subjectId: item.subjectId || item.theoryId.split('-')[0],
-                                theoryId: item.theoryId,
-                                title: item.title || 'Video bài giảng bổ sung',
-                                url: item.url
-                            });
-                            existingKeys.add(key);
-                            changed = true;
-                        }
-                    }
-                });
-                if (changed) saveCustomVideosToStorage();
-            } catch (e) {}
-        }
-
-        async function pushVideosToGitHub(manualTrigger = false) {
-            if (!githubConfig.token) {
+        async function pushVideosToGDrive(manualTrigger = false) {
+            if (!hasGDriveUrl()) {
                 if (manualTrigger) {
-                    showToast('Vui lòng nhập GitHub Token trước để lưu Video tự động lên GitHub!', 'warning');
-                    openGitHubConfigModal();
+                    showToast('Vui lòng kết nối Google Drive Web App URL trước để lưu Video tự động!', 'warning');
+                    openGDriveConfigModal();
                 }
                 return false;
             }
             try {
-                if (manualTrigger) showToast('⏳ Đang đồng bộ danh sách Video lên GitHub...');
-                await loadExternalGitHubVideos();
-                await upsertFileToGitHub(
-                    GITHUB_VIDEOS_PATH,
-                    customVideosStore,
-                    `Cập nhật danh sách video bài giảng bổ sung (${customVideosStore.length} video)`
-                );
-                showToast(`☁️ Đã lưu tự động ${customVideosStore.length} video bài giảng lên GitHub!`);
+                if (manualTrigger) showToast('⏳ Đang đồng bộ danh sách Video lên Google Drive...');
+                await postActionToGDrive('save_videos', customVideosStore);
+                showToast(`📁 Đã lưu tự động ${customVideosStore.length} video bài giảng lên Google Drive!`);
                 return true;
             } catch (e) {
-                showToast(`❌ Lỗi lưu Video lên GitHub: ${e.message}`, 'warning');
+                showToast(`❌ Lỗi lưu Video lên Google Drive: ${e.message}`, 'warning');
                 return false;
             }
         }
@@ -2364,9 +2280,9 @@
 
             const statusHint = document.getElementById('vm-sync-status-hint');
             if (statusHint) {
-                statusHint.textContent = githubConfig.token
-                    ? '☁️ Đã bật tự động lưu lên GitHub (bai_giang_bo_sung.json)'
-                    : '💡 Cài đặt GitHub Token để tự lưu vĩnh viễn lên kho code';
+                statusHint.textContent = hasGDriveUrl()
+                    ? '📁 Đã bật tự động lưu lên Google Drive (bai_giang_bo_sung.json)'
+                    : '💡 Kết nối Google Drive để tự lưu vĩnh viễn lên đám mây';
             }
 
             onVmSubjectChange(defaultTheoryId);
@@ -2472,8 +2388,8 @@
             renderVmExistingList();
             renderContent();
 
-            if (githubConfig.token && githubConfig.autoSyncVideos) {
-                await pushVideosToGitHub(false);
+            if (hasGDriveUrl() && gdriveConfig.autoSyncVideos) {
+                await pushVideosToGDrive(false);
             } else {
                 showToast(`🎬 Đã thêm "${finalTitle}" vào chương học!`);
             }
@@ -2486,36 +2402,9 @@
             renderContent();
             showToast('🗑️ Đã xóa video bài giảng bổ sung.');
 
-            if (githubConfig.token && githubConfig.autoSyncVideos) {
-                await pushVideosToGitHub(false);
+            if (hasGDriveUrl() && gdriveConfig.autoSyncVideos) {
+                await pushVideosToGDrive(false);
             }
-        }
-
-        async function loadExternalGitHubScoreLogs() {
-            try {
-                const res = await fetch(`./${GITHUB_LOGS_PATH}?v=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                if (data && Array.isArray(data.profiles)) {
-                    data.profiles.forEach(remoteProf => {
-                        const localProf = studentState.profiles.find(p => p.id === remoteProf.id);
-                        if (localProf && remoteProf.name) {
-                            localProf.name = remoteProf.name;
-                        }
-                    });
-                }
-                if (data && Array.isArray(data.logs)) {
-                    const existingIds = new Set(studentState.logs.map(l => String(l.id)));
-                    data.logs.forEach(item => {
-                        if (!existingIds.has(String(item.id))) {
-                            studentState.logs.push(item);
-                            existingIds.add(String(item.id));
-                        }
-                    });
-                    studentState.logs.sort((a, b) => Number(b.id) - Number(a.id));
-                    saveScoreLogs();
-                }
-            } catch (e) {}
         }
 
         // ---------------------------------------------------------------------
@@ -2647,8 +2536,8 @@
             renderContent();
             showToast(`✅ Đã cập nhật tên thành "${trimmed}"`);
 
-            if (githubConfig.token && githubConfig.autoSyncLogs) {
-                await pushScoreLogsToGitHub(false);
+            if (hasGDriveUrl() && gdriveConfig.autoSyncLogs) {
+                await pushScoreLogsToGDrive(false);
             }
         }
 
@@ -2702,8 +2591,8 @@
             studentState.logs.unshift(entry);
             saveScoreLogs();
 
-            if (githubConfig.token && githubConfig.autoSyncLogs) {
-                await pushScoreLogsToGitHub(false);
+            if (hasGDriveUrl() && gdriveConfig.autoSyncLogs) {
+                await pushScoreLogsToGDrive(false);
             }
         }
 
@@ -2882,8 +2771,8 @@
             saveScoreLogs();
             renderScoreLogModalContent();
             showToast('🗑️ Đã xóa toàn bộ nhật ký điểm số.');
-            if (githubConfig.token && githubConfig.autoSyncLogs) {
-                await pushScoreLogsToGitHub(false);
+            if (hasGDriveUrl() && gdriveConfig.autoSyncLogs) {
+                await pushScoreLogsToGDrive(false);
             }
         }
 
@@ -3002,7 +2891,7 @@
                 closeInfographicLightbox();
                 closeQuizManagerModal();
                 closeScoreLogModal();
-                closeGitHubConfigModal();
+                closeGDriveConfigModal();
                 closeVideoManagerModal();
             }
         });
@@ -3261,7 +3150,7 @@
         function renderHomeView() {
             const activeSt = getActiveStudent();
             const recentLogs = studentState.logs.slice(0, 4);
-            const hasGhToken = Boolean(githubConfig.token && githubConfig.token.trim().length > 10);
+            const hasDrive = hasGDriveUrl();
 
             return `
                 <div class="space-y-8 animate-fade-in">
@@ -3283,7 +3172,7 @@
                                 Chào mừng <span class="text-amber-300">${escapeHtml(activeSt.name)}</span> đến với HọcTốt8!
                             </h1>
                             <p class="text-teal-50 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
-                                Hệ thống tóm tắt lý thuyết trọng tâm (kèm trọn bộ Video bài giảng từng bài theo chương), kho đề cương miễn phí và phòng luyện trắc nghiệm tự động lưu dữ liệu lên GitHub.
+                                Hệ thống tóm tắt lý thuyết trọng tâm (kèm trọn bộ Video bài giảng từng bài theo chương), kho đề cương miễn phí và phòng luyện trắc nghiệm tự động lưu dữ liệu lên Google Drive.
                             </p>
 
                             <div class="relative max-w-2xl">
@@ -3319,29 +3208,29 @@
                         </div>
                     </section>
 
-                    <section class="bg-white rounded-2xl border border-indigo-200/80 p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <section class="bg-white rounded-2xl border border-blue-200/80 p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="flex items-start sm:items-center gap-3">
-                            <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shrink-0">
-                                ☁️
+                            <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0">
+                                📁
                             </div>
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h2 class="font-display font-extrabold text-sm sm:text-base text-slate-800">Đồng bộ GitHub Cloud &amp; Nhật ký điểm 2 học sinh</h2>
-                                    <span class="px-2 py-0.5 rounded-full ${hasGhToken ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200'} text-[11px] font-bold border">
-                                        ${hasGhToken ? '● Đang bật lưu tự động GitHub' : '○ Chưa nhập Token lưu tự động'}
+                                    <h2 class="font-display font-extrabold text-sm sm:text-base text-slate-800">Đồng bộ Google Drive &amp; Nhật ký điểm 2 học sinh</h2>
+                                    <span class="px-2 py-0.5 rounded-full ${hasDrive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200'} text-[11px] font-bold border">
+                                        ${hasDrive ? '● Đang bật lưu tự động Google Drive' : '○ Chưa kết nối Google Drive'}
                                     </span>
                                 </div>
                                 <p class="text-xs text-slate-500 mt-0.5">
                                     ${recentLogs.length > 0
                                         ? `Gần nhất: <strong>${escapeHtml(recentLogs[0].studentName)}</strong> đạt <strong class="text-emerald-700">${Number(recentLogs[0].score).toFixed(1)}/10</strong> môn ${escapeHtml(recentLogs[0].subjectName)} (${escapeHtml(recentLogs[0].timestamp)})`
-                                        : 'Cài đặt GitHub Token 1 lần để tự động lưu Câu hỏi mới, Video bài giảng & Log điểm của 2 học sinh lên kho GitHub!'}
+                                        : 'Kết nối Google Drive 1 lần để tự động lưu Câu hỏi mới, Video bài giảng & Log điểm của 2 học sinh lên Drive!'}
                                 </p>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <button onclick="openGitHubConfigModal()"
-                                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold shadow-xs transition">
-                                ☁️ Cài đặt Token GitHub
+                            <button onclick="openGDriveConfigModal()"
+                                class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shadow-xs transition">
+                                📁 Kết nối Google Drive
                             </button>
                             <button onclick="openScoreLogModal()"
                                 class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">
@@ -3734,7 +3623,7 @@
         }
 
         function renderDocsTab(sub) {
-            const subGithubExams = githubFolderExams
+            const subDriveExams = gdriveFolderExams
                 .map((item, globalIdx) => ({ ...item, globalIdx }))
                 .filter(item => item.subjectId === sub.id);
 
@@ -3742,11 +3631,11 @@
                 <div class="space-y-5">
                     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                         <p class="text-xs sm:text-sm text-amber-900">
-                            📥 Tất cả đề cương và đề thi môn <strong>${sub.name}</strong> được đồng bộ tự động từ thư mục <code>de_thi/</code> trên GitHub và miễn phí tải về.
+                            📥 Tất cả đề cương và đề thi môn <strong>${sub.name}</strong> được đồng bộ tự động từ thư mục <code>HocTot8_Data/de_thi</code> trên Google Drive và miễn phí tải về.
                         </p>
-                        <button onclick="scanGitHubExamsFolder(true)"
+                        <button onclick="scanGDriveExamsFolder(true)"
                             class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 shrink-0">
-                            <span>${isScanningGithubExams ? '⏳ Đang quét GitHub...' : '🔄 Cập nhật đề mới từ GitHub'}</span>
+                            <span>${isScanningGDriveExams ? '⏳ Đang quét Drive...' : '🔄 Cập nhật đề mới từ Google Drive'}</span>
                         </button>
                     </div>
 
@@ -3755,24 +3644,24 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 mb-1">
                                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
-                                        ☁️ Đồng bộ tự động từ thư mục GitHub: de_thi/
+                                        📁 Đồng bộ tự động từ thư mục Google Drive: de_thi/
                                     </span>
                                     <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                                        ${subGithubExams.length} đề thi
+                                        ${subDriveExams.length} đề thi
                                     </span>
                                 </div>
                                 <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-800">
                                     Kho Đề Kiểm Tra Môn ${sub.name} (Bản Đề Thi Không Đáp Án)
                                 </h3>
                                 <p class="text-xs text-slate-500 mt-0.5">
-                                    Chỉ cần tải tệp <code>.docx</code>, <code>.pdf</code> hoặc <code>.json</code> vào thư mục <code>de_thi/</code> trên GitHub (đặt tên bắt đầu bằng <code>${sub.id}_...</code>), web sẽ tự động hiển thị tại đây!
+                                    Chỉ cần tải tệp <code>.docx</code>, <code>.pdf</code> hoặc <code>.json</code> vào thư mục <code>HocTot8_Data/de_thi</code> trên Google Drive (đặt tên bắt đầu bằng <code>${sub.id}_...</code>), web sẽ tự động hiển thị tại đây!
                                 </p>
                             </div>
                         </div>
 
-                        ${subGithubExams.length > 0 ? `
+                        ${subDriveExams.length > 0 ? `
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                                ${subGithubExams.map(ex => {
+                                ${subDriveExams.map(ex => {
                                     const extBadge = ex.ext === 'PDF'
                                         ? 'bg-rose-100 text-rose-800'
                                         : ex.ext === 'JSON'
@@ -3792,7 +3681,7 @@
                                                 </p>
                                                 <p class="text-[11px] font-mono text-slate-400 mt-1 truncate" title="${escapeHtml(ex.path)}">${escapeHtml(ex.name)}</p>
                                             </div>
-                                            <button onclick="downloadGitHubFolderExam(${ex.globalIdx})"
+                                            <button onclick="downloadGDriveFolderExam(${ex.globalIdx})"
                                                 class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
                                                 <span>⬇️ Tải đề thi (${ex.ext === 'JSON' ? 'DOCX' : ex.ext})</span>
                                             </button>
@@ -3803,10 +3692,10 @@
                         ` : `
                             <div class="bg-white/80 rounded-2xl p-5 border border-dashed border-blue-300 text-center space-y-1.5">
                                 <p class="text-xs sm:text-sm font-bold text-slate-700">
-                                    📂 Chưa tìm thấy tệp đề thi nào của môn ${sub.name} trong thư mục <code>de_thi/</code> trên GitHub.
+                                    📂 Chưa tìm thấy tệp đề thi nào của môn ${sub.name} trong thư mục <code>HocTot8_Data/de_thi</code> trên Google Drive.
                                 </p>
                                 <p class="text-xs text-slate-500">
-                                    Hãy tạo thư mục <code>de_thi</code> trên kho GitHub <code>${escapeHtml(githubConfig.owner)}/${escapeHtml(githubConfig.repo)}</code> và tải các file đề thi (VD: <code>${sub.id}_de_01.docx</code>) vào đó — trang web sẽ tự động nhận diện ngay!
+                                    Mở Google Drive → vào thư mục <code>HocTot8_Data / de_thi</code> và tải các file đề thi (VD: <code>${sub.id}_de_01.docx</code>) lên đó — trang web sẽ tự động hiển thị ngay!
                                 </p>
                             </div>
                         `}
@@ -4009,7 +3898,7 @@
                                             ${activeSt.avatar} ${escapeHtml(activeSt.name)} • ${wrongOnlyIndices ? 'Ôn tập câu làm sai' : (activeTopic === 'all' ? 'Tổng hợp ' + sub.name : (topicTitleMap[activeTopic] || sub.name))}
                                         </span>
                                         <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
-                                            ✓ Đã lưu vào Log điểm ${githubConfig.token ? '& GitHub' : ''}
+                                            ✓ Đã lưu vào Log điểm ${hasGDriveUrl() ? '& Google Drive' : ''}
                                         </span>
                                         <span class="inline-block text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
                                             ⏱️ Thời gian: ${formatElapsedSeconds(displaySec)}
@@ -4330,10 +4219,9 @@
         }
 
         // ---------------------------------------------------------------------
-        // 10. QUẢN LÝ NHẬP / XUẤT ĐỀ + TỰ ĐỘNG ĐỒNG BỘ FILE cau_hoi_bo_sung.json
+        // 10. QUẢN LÝ NHẬP / XUẤT ĐỀ + TỰ ĐỘNG ĐỒNG BỘ GOOGLE DRIVE
         // ---------------------------------------------------------------------
         const CUSTOM_QUIZ_STORAGE_KEY = 'hoc_tot_lop_8_custom_quizzes_v2';
-        const GITHUB_SYNC_FILE = './cau_hoi_bo_sung.json';
         const DEFAULT_QUIZ_SNAPSHOT = {};
         SUBJECTS.forEach(s => {
             DEFAULT_QUIZ_SNAPSHOT[s.id] = {
@@ -4344,7 +4232,7 @@
 
         let qmPendingQuestions = [];
         let qmPendingMode = 'append';
-        let githubSyncedQuestions = [];
+        let gdriveSyncedQuestions = [];
 
         function mergeQuestionsIntoSubjects(normalizedList, mode = 'append') {
             const groupedBySub = {};
@@ -4382,26 +4270,6 @@
                 });
             });
             return affectedSubIds;
-        }
-
-        async function loadExternalGitHubQuestions() {
-            try {
-                const res = await fetch(`${GITHUB_SYNC_FILE}?v=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) return 0;
-                const rawText = await res.text();
-                const parsed = validateQmJson(rawText);
-                if (parsed.valid.length > 0) {
-                    githubSyncedQuestions = parsed.valid;
-                    mergeQuestionsIntoSubjects(parsed.valid, 'append');
-                    const badge = document.getElementById('github-sync-badge');
-                    if (badge) {
-                        badge.classList.remove('hidden');
-                        badge.textContent = `☁️ +${parsed.valid.length} câu`;
-                    }
-                    return parsed.valid.length;
-                }
-            } catch (e) {}
-            return 0;
         }
 
         function loadCustomQuizzesFromStorage() {
@@ -4843,10 +4711,10 @@
             const targetSubId = affectedSubIds[0];
             navigateTo(targetSubId, 'quiz');
 
-            if (githubConfig.token && githubConfig.autoSyncQuiz) {
-                await pushQuestionsToGitHub(false);
+            if (hasGDriveUrl() && gdriveConfig.autoSyncQuiz) {
+                await pushQuestionsToGDrive(false);
             } else {
-                showToast(`🎉 Đã nạp ${countAdded} câu hỏi! Cài đặt GitHub Token để tự động lưu lên GitHub nhé.`);
+                showToast(`🎉 Đã nạp ${countAdded} câu hỏi! Kết nối Google Drive để tự động lưu lên đám mây nhé.`);
             }
         }
 
@@ -4886,8 +4754,8 @@
                     sub.quiz = JSON.parse(JSON.stringify(DEFAULT_QUIZ_SNAPSHOT[sub.id].quiz));
                 }
             });
-            if (githubSyncedQuestions.length > 0) {
-                mergeQuestionsIntoSubjects(githubSyncedQuestions, 'append');
+            if (gdriveSyncedQuestions.length > 0) {
+                mergeQuestionsIntoSubjects(gdriveSyncedQuestions, 'append');
             }
             ['hs1', 'hs2'].forEach(stId => {
                 const sess = studentState.sessions[stId];
@@ -4902,7 +4770,7 @@
             updateCustomQuizHeaderBadge();
             closeQuizManagerModal();
             renderContent();
-            showToast('↺ Đã xóa dữ liệu tạm trên trình duyệt và đồng bộ lại từ GitHub!');
+            showToast('↺ Đã xóa dữ liệu tạm trên trình duyệt và đồng bộ lại từ Google Drive!');
         }
 
         function escapeCsvVal(val) {
@@ -4922,14 +4790,14 @@
             URL.revokeObjectURL(url);
         }
 
-        function exportGitHubSyncJson() {
+        function exportGDriveSyncJson() {
             const supplementary = buildSupplementaryQuestionsList();
             if (supplementary.length === 0) {
                 showToast('Chưa có câu hỏi bổ sung mới nào!', 'warning');
                 return;
             }
             triggerFileDownload(JSON.stringify(supplementary, null, 2), 'cau_hoi_bo_sung.json', 'application/json;charset=utf-8;');
-            showToast(`☁️ Đã xuất ${supplementary.length} câu hỏi bổ sung ra file cau_hoi_bo_sung.json!`);
+            showToast(`📁 Đã xuất ${supplementary.length} câu hỏi bổ sung ra file cau_hoi_bo_sung.json!`);
         }
 
         function downloadSubjectCsvTemplate() {
@@ -4984,22 +4852,25 @@
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            loadGitHubConfig();
+            loadGDriveConfig();
             loadStudentDataFromStorage();
-            await loadExternalGitHubScoreLogs();
             renderStudentSwitcher();
 
             loadCustomVideosFromStorage();
-            await loadExternalGitHubVideos();
-
             loadCustomQuizzesFromStorage();
-            await loadExternalGitHubQuestions();
             updateCustomQuizHeaderBadge();
 
             initAllStudentSessions();
             renderNavigation();
             renderContent();
-            scanGitHubExamsFolder(false);
+
+            if (hasGDriveUrl()) {
+                try {
+                    await pullAllFromGDrive(false);
+                } catch (err) {
+                    console.warn('Lỗi đồng bộ ban đầu với Google Drive:', err);
+                }
+            }
         });
     </script>
 </body>
