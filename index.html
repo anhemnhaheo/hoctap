@@ -98,9 +98,6 @@
                         <div class="flex items-center gap-1.5">
                             <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800 tracking-tight">HọcTốt<span class="text-teal-600">8</span></span>
                             <span class="hidden xl:inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200/80">GDPT 2018</span>
-                            <span id="gdrive-sync-badge" class="hidden text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200" title="Đã kết nối đồng bộ tự động với Google Drive">
-                                📁 Google Drive
-                            </span>
                         </div>
                         <p class="text-[11px] text-slate-500 hidden sm:block">Chinh phục kiến thức Lớp 8</p>
                     </div>
@@ -122,13 +119,13 @@
                     <div id="header-search-results" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 max-h-80 overflow-y-auto z-50 divide-y divide-slate-100"></div>
                 </div>
 
-                <!-- BỘ CHỌN 2 HỌC SINH + LOG ĐIỂM + VIDEO + NHẬP XUẤT ĐỀ + GOOGLE DRIVE -->
+                <!-- BỘ CHỌN BẢO AN & PHÚC AN + LOG ĐIỂM + VIDEO + NHẬP XUẤT ĐỀ -->
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <div id="student-switcher-bar" class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90"></div>
 
                     <button onclick="openScoreLogModal()"
                         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition-all active:scale-95"
-                        title="Xem lịch sử điểm số của 2 học sinh">
+                        title="Xem lịch sử điểm số của Bảo An & Phúc An">
                         <span>📊 Log điểm</span>
                         <span id="header-log-count-badge" class="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold">0</span>
                     </button>
@@ -145,14 +142,6 @@
                         <span>📥 Nhập / Xuất Đề</span>
                         <span id="header-custom-quiz-badge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold">+0</span>
                     </button>
-
-                    <button onclick="openGDriveConfigModal()"
-                        id="btn-header-gdrive-config"
-                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shadow-xs transition-all active:scale-95"
-                        title="Cài đặt kết nối lưu tự động Câu hỏi, Video & Log điểm lên Google Drive">
-                        <span>📁 Google Drive</span>
-                        <span id="gd-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    </button>
                 </div>
             </div>
 
@@ -167,92 +156,6 @@
     <!-- ================= TOAST NOTIFICATION ================= -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ================= MODAL CÀI ĐẶT ĐỒNG BỘ GOOGLE DRIVE (APPS SCRIPT URL) ================= -->
-    <div id="gdrive-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
-        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeGDriveConfigModal()"></div>
-        <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
-            <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-teal-800 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
-                <div>
-                    <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>📁 Kết Nối Lưu Tự Động Lên Google Drive</span>
-                    </h3>
-                    <p class="text-xs text-blue-100 mt-0.5">
-                        Tự động lưu <code>cau_hoi_bo_sung.json</code>, <code>bai_giang_bo_sung.json</code>, <code>nhat_ky_diem.json</code> &amp; quét thư mục <code>de_thi</code> trên Drive
-                    </p>
-                </div>
-                <button onclick="closeGDriveConfigModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
-                    ✕
-                </button>
-            </div>
-
-            <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
-                <div id="gd-connection-banner" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
-                    <span>⚠️ Chưa dán đường dẫn Google Apps Script Web App. Dữ liệu hiện đang lưu tạm trên trình duyệt máy này.</span>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Đường dẫn Google Apps Script Web App URL</label>
-                    <input type="url" id="gd-webapp-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                        class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-blue-500 outline-none font-mono bg-slate-50 focus:bg-white">
-                    <p class="text-[11px] text-slate-500 mt-1">
-                        Sau khi kết nối, toàn bộ tệp dữ liệu sẽ được tự động tạo và lưu trong thư mục <strong>HocTot8_Data</strong> trên Google Drive của bạn.
-                    </p>
-                </div>
-
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <p class="text-xs font-extrabold text-slate-800">⚙️ Chế độ tự động đồng bộ lên Google Drive:</p>
-                    <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="gd-auto-sync-quiz" checked class="accent-teal-600 w-4 h-4">
-                        <span><strong>Tự động lưu câu hỏi mới</strong> lên file <code>cau_hoi_bo_sung.json</code> trên Drive ngay sau khi nạp từ Excel/JSON.</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="gd-auto-sync-videos" checked class="accent-rose-600 w-4 h-4">
-                        <span><strong>Tự động lưu Video bài giảng YouTube mới</strong> lên file <code>bai_giang_bo_sung.json</code> trên Drive.</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="gd-auto-sync-logs" checked class="accent-indigo-600 w-4 h-4">
-                        <span><strong>Tự động lưu Log điểm &amp; tên 2 học sinh</strong> lên file <code>nhat_ky_diem.json</code> trên Drive ngay sau mỗi lần nộp bài.</span>
-                    </label>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="saveAndTestGDriveConfig()"
-                            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-                            💾 Lưu &amp; Kiểm tra kết nối Drive
-                        </button>
-                        <button type="button" onclick="syncAllNowToGDrive()"
-                            class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
-                            ☁️ Đẩy toàn bộ dữ liệu lên Drive ngay
-                        </button>
-                        <button type="button" onclick="pullAllFromGDrive(true)"
-                            class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-extrabold transition">
-                            ⬇️ Tải dữ liệu từ Drive về
-                        </button>
-                    </div>
-                    <button type="button" onclick="clearGDriveConfig()"
-                        class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition">
-                        Ngắt kết nối
-                    </button>
-                </div>
-
-                <details class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-600">
-                    <summary class="font-extrabold text-slate-800 cursor-pointer">📖 Hướng dẫn lấy link Google Drive Web App trong 2 phút (Bấm để xem)</summary>
-                    <ol class="list-decimal pl-5 mt-2 space-y-1.5 leading-relaxed">
-                        <li>Truy cập <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold underline">script.google.com</a> → bấm <strong>Dự án mới (New project)</strong>.</li>
-                        <li>Xóa mã mẫu, dán toàn bộ code trong tệp <code>google_apps_script_drive.gs</code> vào và bấm <strong>Lưu (Ctrl + S)</strong>.</li>
-                        <li>Bấm nút màu xanh <strong>Triển khai (Deploy)</strong> → chọn <strong>Tùy chọn triển khai mới (New deployment)</strong>.</li>
-                        <li>Bấm biểu tượng bánh răng chọn <strong>Ứng dụng web (Web app)</strong>:
-                            <br>• <em>Thực thi dưới dạng (Execute as):</em> chọn <strong>Tôi (Me)</strong>.
-                            <br>• <em>Ai có quyền truy cập (Who has access):</em> chọn <strong>Bất kỳ ai (Anyone)</strong>.
-                        </li>
-                        <li>Bấm <strong>Triển khai</strong> → Cấp quyền truy cập Google Drive → Sao chép <strong>URL ứng dụng web</strong> dán vào ô phía trên và bấm <strong>Lưu &amp; Kiểm tra kết nối</strong>!</li>
-                    </ol>
-                </details>
-            </div>
-        </div>
-    </div>
-
     <!-- ================= MODAL BỔ SUNG & QUẢN LÝ VIDEO BÀI GIẢNG YOUTUBE ================= -->
     <div id="video-manager-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeVideoManagerModal()"></div>
@@ -263,7 +166,7 @@
                         <span>🎬 Bổ Sung Video Bài Giảng YouTube Theo Chương</span>
                     </h3>
                     <p class="text-xs text-rose-100 mt-0.5">
-                        Dán link YouTube để thêm vào chương học &amp; tự động lưu lên Google Drive (<code>bai_giang_bo_sung.json</code>)
+                        Dán link YouTube để thêm vào chương học &amp; tự động lưu đồng bộ đám mây
                     </p>
                 </div>
                 <button onclick="closeVideoManagerModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -301,8 +204,8 @@
                             class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-rose-500 outline-none font-mono">
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <span id="vm-sync-status-hint" class="text-[11px] text-slate-500">
-                            💡 Kết nối Google Drive để tự lưu vĩnh viễn lên đám mây
+                        <span class="text-[11px] text-slate-500">
+                            ✨ Video sẽ tự động lưu đồng bộ ngay sau khi thêm
                         </span>
                         <button type="button" onclick="handleAddVideoToChapter()"
                             class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
@@ -314,9 +217,9 @@
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-extrabold text-slate-700">📋 Danh sách Video hiện có trong chương này:</h4>
-                        <button type="button" onclick="pushVideosToGDrive(true)"
-                            class="text-[11px] font-extrabold text-blue-700 hover:underline">
-                            📁 Đồng bộ toàn bộ Video lên Google Drive ngay
+                        <button type="button" onclick="pushVideosToCloud(true)"
+                            class="text-[11px] font-extrabold text-teal-700 hover:underline">
+                            ☁️ Đồng bộ toàn bộ Video ngay
                         </button>
                     </div>
                     <div id="vm-existing-list" class="border border-slate-200 rounded-2xl divide-y divide-slate-100 max-h-56 overflow-y-auto bg-white text-xs"></div>
@@ -325,17 +228,17 @@
         </div>
     </div>
 
-    <!-- ================= MODAL NHẬT KÝ LOG ĐIỂM 2 HỌC SINH ================= -->
+    <!-- ================= MODAL NHẬT KÝ LOG ĐIỂM BẢO AN & PHÚC AN ================= -->
     <div id="score-log-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeScoreLogModal()"></div>
         <div class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
             <div class="bg-gradient-to-r from-indigo-800 via-indigo-700 to-blue-700 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div>
                     <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>📊 Nhật Ký Điểm Số &amp; Theo Dõi Tiến Bộ (2 Học Sinh)</span>
+                        <span>📊 Nhật Ký Điểm Số &amp; Theo Dõi Tiến Bộ (Bảo An &amp; Phúc An)</span>
                     </h3>
                     <p class="text-xs text-indigo-100 mt-0.5">
-                        Tự động ghi nhận mỗi lần nộp bài trắc nghiệm • Đồng bộ qua file <code>nhat_ky_diem.json</code> trên Google Drive
+                        Tự động ghi nhận và lưu đồng bộ mỗi lần nộp bài trắc nghiệm
                     </p>
                 </div>
                 <button onclick="closeScoreLogModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -349,9 +252,9 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <div class="flex flex-wrap items-center gap-1.5" id="log-filter-buttons"></div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="pushScoreLogsToGDrive(true)"
-                            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition">
-                            <span>📁 Lưu Log lên Google Drive</span>
+                        <button onclick="pushScoreLogsToCloud(true)"
+                            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition">
+                            <span>☁️ Đồng bộ Log điểm</span>
                         </button>
                         <button onclick="exportScoreLogsToCsv()"
                             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition">
@@ -393,17 +296,17 @@
         </div>
     </div>
 
-    <!-- ================= MODAL NHẬP / XUẤT ĐỀ (EXCEL CSV & JSON + ĐỒNG BỘ GOOGLE DRIVE) ================= -->
+    <!-- ================= MODAL NHẬP / XUẤT ĐỀ (EXCEL CSV & JSON) ================= -->
     <div id="quiz-manager-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeQuizManagerModal()"></div>
         <div class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
             <div class="bg-gradient-to-r from-teal-700 via-teal-800 to-emerald-800 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div>
                     <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>📥 Bổ Sung &amp; Đồng Bộ Câu Hỏi Trắc Nghiệm (Excel / JSON / Google Drive)</span>
+                        <span>📥 Bổ Sung &amp; Xuất Ngân Hàng Câu Hỏi Trắc Nghiệm (Excel / JSON)</span>
                     </h3>
                     <p id="qm-subtitle" class="text-xs text-teal-100 mt-0.5">
-                        Tự động đồng bộ với file <code>cau_hoi_bo_sung.json</code> trên Google Drive
+                        Nạp câu hỏi từ tệp Excel (.csv) hoặc JSON và tự động đồng bộ đám mây
                     </p>
                 </div>
                 <button onclick="closeQuizManagerModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -419,7 +322,7 @@
                     </button>
                     <button id="qm-tab-template" onclick="switchQmTab('template')"
                         class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-t border-x border-transparent text-slate-600 hover:text-slate-900">
-                        2. Lưu lên Google Drive &amp; File Mẫu
+                        2. Đồng bộ &amp; File Mẫu Excel
                     </button>
                     <button id="qm-tab-paste" onclick="switchQmTab('paste')"
                         class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-t border-x border-transparent text-slate-600 hover:text-slate-900">
@@ -436,17 +339,6 @@
             <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
 
                 <div id="qm-panel-import" class="space-y-4">
-                    <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 text-xs text-sky-950 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <p class="font-extrabold text-sky-900">📁 Tự động lưu vĩnh viễn lên Google Drive:</p>
-                            <p>Nếu bạn đã kết nối <strong>Google Drive</strong>, câu hỏi mới sẽ tự động được lưu thẳng vào <code>cau_hoi_bo_sung.json</code> trên Drive ngay khi bấm xác nhận nạp!</p>
-                        </div>
-                        <button type="button" onclick="closeQuizManagerModal(); openGDriveConfigModal();"
-                            class="px-3 py-1.5 rounded-xl bg-blue-700 text-white font-bold text-xs shrink-0 hover:bg-blue-800">
-                            ⚙️ Kết nối Drive
-                        </button>
-                    </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label class="cursor-pointer rounded-2xl border-2 p-3.5 flex items-start gap-3 transition has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/60 border-slate-200 hover:border-slate-300">
                             <input type="radio" name="qmImportMode" value="append" checked class="mt-1 accent-teal-600">
@@ -500,31 +392,31 @@
                             </button>
                             <button id="qm-btn-apply" onclick="applyQmImportedQuestions()" disabled
                                 class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
-                                ✅ Xác nhận nạp &amp; Lưu lên Google Drive
+                                ✅ Xác nhận nạp &amp; Lưu đồng bộ
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <div id="qm-panel-template" class="hidden space-y-5">
-                    <div class="rounded-2xl border-2 border-blue-400 bg-gradient-to-r from-blue-50 to-teal-50 p-5 space-y-3">
+                    <div class="rounded-2xl border-2 border-teal-400 bg-gradient-to-r from-teal-50 to-emerald-50 p-5 space-y-3">
                         <div class="flex items-center justify-between flex-wrap gap-2">
                             <div class="flex items-center gap-2">
-                                <span class="text-xl">📁</span>
-                                <h4 class="font-display font-extrabold text-sm sm:text-base text-blue-950">Đồng bộ câu hỏi bổ sung lên Google Drive</h4>
+                                <span class="text-xl">☁️</span>
+                                <h4 class="font-display font-extrabold text-sm sm:text-base text-teal-950">Đồng bộ ngân hàng câu hỏi bổ sung</h4>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">1-Click Sync</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-[11px] font-bold">Auto Sync</span>
                         </div>
                         <p class="text-xs text-slate-700 leading-relaxed">
-                            Bạn có thể bấm nút <strong>Lưu thẳng lên Google Drive ngay</strong> (nếu đã kết nối Web App URL) hoặc tải tệp <code>cau_hoi_bo_sung.json</code> về máy để lưu trữ dự phòng.
+                            Mọi câu hỏi bạn nạp từ Excel hoặc JSON đều tự động lưu đồng bộ. Bạn cũng có thể bấm nút bên dưới để đồng bộ lại thủ công hoặc tải tệp dự phòng.
                         </p>
                         <div class="flex flex-wrap gap-2.5">
-                            <button onclick="pushQuestionsToGDrive(true)"
-                                class="py-2.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
-                                <span>📁 Lưu thẳng câu hỏi lên Google Drive ngay</span>
+                            <button onclick="pushQuestionsToCloud(true)"
+                                class="py-2.5 px-5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+                                <span>☁️ Đồng bộ câu hỏi bổ sung ngay</span>
                             </button>
-                            <button onclick="exportGDriveSyncJson()"
-                                class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-blue-900 border border-blue-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                            <button onclick="exportSupplementarySyncJson()"
+                                class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-teal-900 border border-teal-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
                                 <span>⬇️ Tải file cau_hoi_bo_sung.json</span>
                             </button>
                         </div>
@@ -649,6 +541,11 @@
 
     <!-- ================= JAVASCRIPT DATA & LOGIC ================= -->
     <script>
+        // ---------------------------------------------------------------------
+        // 0. ĐƯỜNG DẪN ĐỒNG BỘ DỮ LIỆU CHẠY NGẦM TỰ ĐỘNG
+        // ---------------------------------------------------------------------
+        const CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwHwf3YPvea7-5R1sNGqwizzo-YeiyMb4GcEX-YihAiaoMUegb-apEMjLy_LGmiMqn8DA/exec';
+
         // ---------------------------------------------------------------------
         // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (GDPT 2018)
         // ---------------------------------------------------------------------
@@ -1701,11 +1598,11 @@
         ];
 
         // ---------------------------------------------------------------------
-        // 1B. HỆ THỐNG TỰ ĐỘNG QUÉT THƯ MỤC ĐỀ THI TRÊN GOOGLE DRIVE (FOLDER: de_thi/)
+        // 1B. HỆ THỐNG TỰ ĐỘNG QUÉT KHO ĐỀ THI (FOLDER: de_thi/)
         // ---------------------------------------------------------------------
-        const GDRIVE_EXAMS_FOLDER = 'de_thi';
-        let gdriveFolderExams = [];
-        let isScanningGDriveExams = false;
+        const CLOUD_EXAMS_FOLDER = 'de_thi';
+        let cloudFolderExams = [];
+        let isScanningCloudExams = false;
 
         function detectSubjectFromPath(filePath, fileName) {
             const combined = `${filePath}/${fileName}`.toLowerCase();
@@ -1728,18 +1625,18 @@
         }
 
         function formatBytes(bytes) {
-            if (!bytes || bytes <= 0) return 'Tệp Drive';
+            if (!bytes || bytes <= 0) return 'Tệp đề thi';
             if (bytes < 1024) return bytes + ' B';
             if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
             return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
         }
 
-        function applyExamsListFromGDrive(rawExams) {
+        function applyExamsListFromCloud(rawExams) {
             if (!Array.isArray(rawExams)) return;
-            gdriveFolderExams = rawExams.map(item => ({
+            cloudFolderExams = rawExams.map(item => ({
                 id: item.id,
                 name: item.name,
-                path: item.path || `${GDRIVE_EXAMS_FOLDER}/${item.name}`,
+                path: item.path || `${CLOUD_EXAMS_FOLDER}/${item.name}`,
                 ext: item.ext || (item.name.split('.').pop() || 'DOCX').toUpperCase(),
                 subjectId: detectSubjectFromPath(item.path || '', item.name || ''),
                 title: formatFileTitleFromName(item.name || 'Đề thi'),
@@ -1750,42 +1647,35 @@
             }));
         }
 
-        async function scanGDriveExamsFolder(manualToast = false) {
-            if (!hasGDriveUrl()) {
-                if (manualToast) {
-                    showToast('Vui lòng kết nối Google Drive Web App URL trước để quét thư mục đề thi!', 'warning');
-                    openGDriveConfigModal();
-                }
-                return;
-            }
-            if (isScanningGDriveExams) return;
+        async function scanCloudExamsFolder(manualToast = false) {
+            if (!CLOUD_WEBAPP_URL || isScanningCloudExams) return;
 
-            isScanningGDriveExams = true;
+            isScanningCloudExams = true;
             if (manualToast) renderContent();
 
             try {
-                const res = await fetch(`${gdriveConfig.webAppUrl.trim()}?action=list_exams&t=${Date.now()}`);
+                const res = await fetch(`${CLOUD_WEBAPP_URL}?action=list_exams&t=${Date.now()}`);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
-                if (!data.ok) throw new Error(data.error || 'Lỗi đọc thư mục đề thi trên Drive');
+                if (!data.ok) throw new Error(data.error || 'Lỗi đọc danh sách đề thi');
 
-                applyExamsListFromGDrive(data.exams || []);
+                applyExamsListFromCloud(data.exams || []);
                 if (manualToast) {
-                    showToast(gdriveFolderExams.length > 0
-                        ? `📁 Đã đồng bộ ${gdriveFolderExams.length} đề thi từ thư mục "${GDRIVE_EXAMS_FOLDER}" trên Google Drive!`
-                        : `📂 Thư mục "${GDRIVE_EXAMS_FOLDER}" trong HocTot8_Data trên Drive hiện chưa có file đề thi nào.`, gdriveFolderExams.length > 0 ? 'success' : 'warning');
+                    showToast(cloudFolderExams.length > 0
+                        ? `📥 Đã cập nhật ${cloudFolderExams.length} đề thi mới nhất!`
+                        : `📂 Hiện chưa có tệp đề thi nào trong thư mục "${CLOUD_EXAMS_FOLDER}".`, cloudFolderExams.length > 0 ? 'success' : 'warning');
                 }
             } catch (err) {
-                console.warn('Lỗi quét thư mục đề thi Google Drive:', err);
-                if (manualToast) showToast(`❌ Không thể đọc thư mục đề thi trên Google Drive: ${err.message}`, 'warning');
+                console.warn('Lỗi quét danh sách đề thi:', err);
+                if (manualToast) showToast(`❌ Không thể tải danh sách đề thi: ${err.message}`, 'warning');
             } finally {
-                isScanningGDriveExams = false;
+                isScanningCloudExams = false;
                 renderContent();
             }
         }
 
-        async function downloadGDriveFolderExam(examIdx) {
-            const item = gdriveFolderExams[examIdx];
+        async function downloadCloudFolderExam(examIdx) {
+            const item = cloudFolderExams[examIdx];
             if (!item) return;
 
             if (item.ext === 'JSON' && item.jsonContent) {
@@ -1806,7 +1696,7 @@
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            showToast(`⬇️ Đang tải đề thi "${item.title}" (${item.ext}) từ Google Drive!`);
+            showToast(`⬇️ Đang tải đề thi "${item.title}" (${item.ext})!`);
         }
 
         async function generateCleanDocxFromJsonExam(examData, fallbackTitle) {
@@ -1920,150 +1810,26 @@
         }
 
         // ---------------------------------------------------------------------
-        // 2. HỆ THỐNG ĐỒNG BỘ TỰ ĐỘNG VỚI GOOGLE DRIVE (APPS SCRIPT WEB APP)
+        // 2. HỆ THỐNG ĐỒNG BỘ DỮ LIỆU CHẠY NGẦM TỰ ĐỘNG
         // ---------------------------------------------------------------------
-        const GDRIVE_CONFIG_KEY = 'hoc_tot_lop_8_gdrive_config_v1';
         const CUSTOM_VIDEOS_STORAGE_KEY = 'hoc_tot_lop_8_custom_videos_v1';
-
-        let gdriveConfig = {
-            webAppUrl: '',
-            autoSyncQuiz: true,
-            autoSyncLogs: true,
-            autoSyncVideos: true
-        };
-
         let customVideosStore = []; // [{ id, subjectId, theoryId, title, url }]
 
-        function hasGDriveUrl() {
-            return Boolean(gdriveConfig.webAppUrl && gdriveConfig.webAppUrl.trim().startsWith('https://script.google.com/'));
-        }
-
-        function loadGDriveConfig() {
-            try {
-                const raw = localStorage.getItem(GDRIVE_CONFIG_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    gdriveConfig = { ...gdriveConfig, ...parsed };
-                }
-            } catch (e) {}
-            updateGDriveStatusIndicator();
-        }
-
-        function saveGDriveConfigToStorage() {
-            try {
-                localStorage.setItem(GDRIVE_CONFIG_KEY, JSON.stringify(gdriveConfig));
-            } catch (e) {}
-            updateGDriveStatusIndicator();
-        }
-
-        function updateGDriveStatusIndicator() {
-            const dot = document.getElementById('gd-status-dot');
-            const badge = document.getElementById('gdrive-sync-badge');
-            const connected = hasGDriveUrl();
-
-            if (dot) {
-                dot.className = connected
-                    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
-                    : 'w-2 h-2 rounded-full bg-amber-400';
-            }
-            if (badge) {
-                if (connected) badge.classList.remove('hidden');
-                else badge.classList.add('hidden');
-            }
-        }
-
-        function openGDriveConfigModal() {
-            const modal = document.getElementById('gdrive-config-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            document.getElementById('gd-webapp-url-input').value = gdriveConfig.webAppUrl || '';
-            document.getElementById('gd-auto-sync-quiz').checked = gdriveConfig.autoSyncQuiz !== false;
-            document.getElementById('gd-auto-sync-logs').checked = gdriveConfig.autoSyncLogs !== false;
-            const vidChk = document.getElementById('gd-auto-sync-videos');
-            if (vidChk) vidChk.checked = gdriveConfig.autoSyncVideos !== false;
-            renderGDriveConnectionBanner();
-        }
-
-        function closeGDriveConfigModal() {
-            const modal = document.getElementById('gdrive-config-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function renderGDriveConnectionBanner(customMsg = null, isOk = false) {
-            const banner = document.getElementById('gd-connection-banner');
-            if (!banner) return;
-            if (customMsg) {
-                banner.className = isOk
-                    ? 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-semibold'
-                    : 'p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-950 font-semibold';
-                banner.innerHTML = customMsg;
-                return;
-            }
-            if (hasGDriveUrl()) {
-                banner.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950';
-                banner.innerHTML = `✅ <strong>Đã kết nối Google Drive:</strong> Mọi câu hỏi, video bài giảng và log điểm sẽ tự động lưu vào thư mục <code>HocTot8_Data</code> trên Drive của bạn!`;
-            } else {
-                banner.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950';
-                banner.innerHTML = `⚠️ <strong>Chưa kết nối Google Drive:</strong> Hãy dán đường dẫn <em>Google Apps Script Web App URL</em> ở dưới để lưu dữ liệu lên đám mây.`;
-            }
-        }
-
-        async function postActionToGDrive(action, dataPayload) {
-            if (!hasGDriveUrl()) {
-                throw new Error('Chưa cấu hình Google Apps Script Web App URL.');
-            }
-            const res = await fetch(gdriveConfig.webAppUrl.trim(), {
+        async function postActionToCloud(action, dataPayload) {
+            if (!CLOUD_WEBAPP_URL) return null;
+            const res = await fetch(CLOUD_WEBAPP_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ action, data: dataPayload })
             });
             if (!res.ok) {
-                throw new Error(`Lỗi kết nối Google Drive (${res.status})`);
+                throw new Error(`Lỗi kết nối máy chủ đồng bộ (${res.status})`);
             }
             const json = await res.json();
             if (!json.ok) {
-                throw new Error(json.error || 'Google Drive trả về lỗi không xác định.');
+                throw new Error(json.error || 'Lỗi đồng bộ dữ liệu.');
             }
             return json;
-        }
-
-        async function saveAndTestGDriveConfig() {
-            gdriveConfig.webAppUrl = document.getElementById('gd-webapp-url-input').value.trim();
-            gdriveConfig.autoSyncQuiz = document.getElementById('gd-auto-sync-quiz').checked;
-            gdriveConfig.autoSyncLogs = document.getElementById('gd-auto-sync-logs').checked;
-            const vidChk = document.getElementById('gd-auto-sync-videos');
-            gdriveConfig.autoSyncVideos = vidChk ? vidChk.checked : true;
-
-            saveGDriveConfigToStorage();
-
-            if (!gdriveConfig.webAppUrl) {
-                renderGDriveConnectionBanner('⚠️ Bạn đã xóa đường dẫn Google Drive. Chế độ đồng bộ đám mây đã tắt.', false);
-                return;
-            }
-
-            if (!hasGDriveUrl()) {
-                renderGDriveConnectionBanner('❌ Đường dẫn chưa đúng định dạng! URL phải bắt đầu bằng <code>https://script.google.com/...</code>', false);
-                return;
-            }
-
-            renderGDriveConnectionBanner('⏳ Đang kiểm tra kết nối và tải dữ liệu từ Google Drive...', true);
-            try {
-                await pullAllFromGDrive(false);
-                renderGDriveConnectionBanner('✅ Kết nối thành công với Google Drive (thư mục <strong>HocTot8_Data</strong>)! Sẵn sàng lưu tự động.', true);
-                showToast('📁 Đã kết nối & đồng bộ thành công với Google Drive!');
-            } catch (e) {
-                renderGDriveConnectionBanner(`❌ Lỗi kết nối Google Drive: ${escapeHtml(e.message)}`, false);
-            }
-        }
-
-        function clearGDriveConfig() {
-            gdriveConfig.webAppUrl = '';
-            document.getElementById('gd-webapp-url-input').value = '';
-            saveGDriveConfigToStorage();
-            renderGDriveConnectionBanner();
-            showToast('Đã ngắt kết nối Google Drive.');
         }
 
         function buildSupplementaryQuestionsList() {
@@ -2088,82 +1854,58 @@
             return supplementary;
         }
 
-        async function pushQuestionsToGDrive(manualTrigger = false) {
-            if (!hasGDriveUrl()) {
-                if (manualTrigger) {
-                    showToast('Vui lòng kết nối Google Drive Web App URL trước để dùng tính năng lưu trực tiếp!', 'warning');
-                    openGDriveConfigModal();
-                }
-                return false;
-            }
+        async function pushQuestionsToCloud(manualTrigger = false) {
+            if (!CLOUD_WEBAPP_URL) return false;
             const supplementary = buildSupplementaryQuestionsList();
             try {
-                if (manualTrigger) showToast('⏳ Đang lưu câu hỏi lên Google Drive...');
-                await postActionToGDrive('save_questions', supplementary);
-                showToast(`📁 Đã lưu tự động ${supplementary.length} câu hỏi bổ sung lên Google Drive!`);
+                if (manualTrigger) showToast('⏳ Đang đồng bộ ngân hàng câu hỏi...');
+                await postActionToCloud('save_questions', supplementary);
+                if (manualTrigger) showToast(`☁️ Đã đồng bộ ${supplementary.length} câu hỏi bổ sung!`);
                 return true;
             } catch (e) {
-                showToast(`❌ Lỗi lưu câu hỏi lên Google Drive: ${e.message}`, 'warning');
+                if (manualTrigger) showToast(`❌ Lỗi đồng bộ câu hỏi: ${e.message}`, 'warning');
                 return false;
             }
         }
 
-        async function pushScoreLogsToGDrive(manualTrigger = false) {
-            if (!hasGDriveUrl()) {
-                if (manualTrigger) {
-                    showToast('Vui lòng kết nối Google Drive Web App URL trước để lưu Log lên Drive!', 'warning');
-                    openGDriveConfigModal();
-                }
-                return false;
-            }
+        async function pushScoreLogsToCloud(manualTrigger = false) {
+            if (!CLOUD_WEBAPP_URL) return false;
             try {
-                if (manualTrigger) showToast('⏳ Đang đồng bộ & gộp Log điểm lên Google Drive...');
+                if (manualTrigger) showToast('⏳ Đang đồng bộ Nhật ký điểm số...');
                 const payload = {
                     updatedAt: new Date().toISOString(),
                     profiles: studentState.profiles.map(p => ({ id: p.id, name: p.name })),
                     logs: studentState.logs
                 };
-                const res = await postActionToGDrive('save_logs', payload);
-                if (res.data && Array.isArray(res.data.logs)) {
+                const res = await postActionToCloud('save_logs', payload);
+                if (res && res.data && Array.isArray(res.data.logs)) {
                     studentState.logs = res.data.logs;
                     saveScoreLogs();
                     renderScoreLogModalContent();
                 }
-                showToast(`📁 Đã lưu tự động Log điểm (${studentState.logs.length} lượt) lên Google Drive!`);
+                if (manualTrigger) showToast(`☁️ Đã đồng bộ Nhật ký điểm (${studentState.logs.length} lượt)!`);
                 return true;
             } catch (e) {
-                showToast(`❌ Lỗi lưu Log điểm lên Google Drive: ${e.message}`, 'warning');
+                if (manualTrigger) showToast(`❌ Lỗi đồng bộ Log điểm: ${e.message}`, 'warning');
                 return false;
             }
         }
 
-        async function syncAllNowToGDrive() {
-            if (!hasGDriveUrl()) {
-                showToast('Hãy dán Google Apps Script URL và bấm Lưu trước nhé!', 'warning');
-                return;
-            }
-            showToast('⏳ Đang đẩy Câu hỏi, Video bài giảng và Log điểm lên Google Drive...');
-            const qOk = await pushQuestionsToGDrive(false);
-            const vOk = await pushVideosToGDrive(false);
-            const lOk = await pushScoreLogsToGDrive(false);
-            if (qOk && lOk && vOk) {
-                renderGDriveConnectionBanner('✅ Đã đồng bộ thành công cả 3 tệp dữ liệu lên thư mục <strong>HocTot8_Data</strong> trên Google Drive!', true);
-            }
-        }
-
-        async function pullAllFromGDrive(manualToast = false) {
-            if (!hasGDriveUrl()) return;
-            const res = await fetch(`${gdriveConfig.webAppUrl.trim()}?action=pull_all&t=${Date.now()}`);
+        async function pullAllFromCloud(manualToast = false) {
+            if (!CLOUD_WEBAPP_URL) return;
+            const res = await fetch(`${CLOUD_WEBAPP_URL}?action=pull_all&t=${Date.now()}`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            if (!data.ok) throw new Error(data.error || 'Lỗi đọc dữ liệu từ Google Drive');
+            if (!data.ok) throw new Error(data.error || 'Lỗi tải dữ liệu đồng bộ');
 
-            // 1. Gộp Log điểm & tên 2 học sinh
+            // 1. Gộp Log điểm & tên Bảo An / Phúc An
             if (data.scoreLogs) {
                 if (Array.isArray(data.scoreLogs.profiles)) {
                     data.scoreLogs.profiles.forEach(remoteProf => {
                         const localProf = studentState.profiles.find(p => p.id === remoteProf.id);
-                        if (localProf && remoteProf.name) localProf.name = remoteProf.name;
+                        if (localProf && remoteProf.name && remoteProf.name !== 'Học sinh 1' && remoteProf.name !== 'Học sinh 2') {
+                            localProf.name = remoteProf.name;
+                        }
                     });
                     saveStudentProfiles();
                 }
@@ -2208,7 +1950,7 @@
             if (Array.isArray(data.questions) && data.questions.length > 0) {
                 const parsed = validateQmJson(JSON.stringify(data.questions));
                 if (parsed.valid.length > 0) {
-                    gdriveSyncedQuestions = parsed.valid;
+                    cloudSyncedQuestions = parsed.valid;
                     mergeQuestionsIntoSubjects(parsed.valid, 'append');
                     saveCustomQuizzesToStorage();
                 }
@@ -2216,19 +1958,19 @@
 
             // 4. Cập nhật danh sách đề thi trong thư mục de_thi/
             if (Array.isArray(data.exams)) {
-                applyExamsListFromGDrive(data.exams);
+                applyExamsListFromCloud(data.exams);
             }
 
             renderStudentSwitcher();
             updateCustomQuizHeaderBadge();
             renderContent();
             if (manualToast) {
-                showToast('📁 Đã tải và cập nhật toàn bộ dữ liệu mới nhất từ Google Drive!');
+                showToast('☁️ Đã cập nhật toàn bộ dữ liệu mới nhất!');
             }
         }
 
         // ---------------------------------------------------------------------
-        // 2B. QUẢN LÝ BỔ SUNG VIDEO YOUTUBE THEO CHƯƠNG & ĐỒNG BỘ GOOGLE DRIVE
+        // 2B. QUẢN LÝ BỔ SUNG VIDEO YOUTUBE THEO CHƯƠNG
         // ---------------------------------------------------------------------
         function loadCustomVideosFromStorage() {
             try {
@@ -2248,21 +1990,15 @@
             } catch (e) {}
         }
 
-        async function pushVideosToGDrive(manualTrigger = false) {
-            if (!hasGDriveUrl()) {
-                if (manualTrigger) {
-                    showToast('Vui lòng kết nối Google Drive Web App URL trước để lưu Video tự động!', 'warning');
-                    openGDriveConfigModal();
-                }
-                return false;
-            }
+        async function pushVideosToCloud(manualTrigger = false) {
+            if (!CLOUD_WEBAPP_URL) return false;
             try {
-                if (manualTrigger) showToast('⏳ Đang đồng bộ danh sách Video lên Google Drive...');
-                await postActionToGDrive('save_videos', customVideosStore);
-                showToast(`📁 Đã lưu tự động ${customVideosStore.length} video bài giảng lên Google Drive!`);
+                if (manualTrigger) showToast('⏳ Đang đồng bộ danh sách Video...');
+                await postActionToCloud('save_videos', customVideosStore);
+                if (manualTrigger) showToast(`☁️ Đã đồng bộ ${customVideosStore.length} video bài giảng!`);
                 return true;
             } catch (e) {
-                showToast(`❌ Lỗi lưu Video lên Google Drive: ${e.message}`, 'warning');
+                if (manualTrigger) showToast(`❌ Lỗi đồng bộ Video: ${e.message}`, 'warning');
                 return false;
             }
         }
@@ -2277,13 +2013,6 @@
             subSelect.innerHTML = SUBJECTS.map(s =>
                 `<option value="${s.id}" ${s.id === targetSub ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
             ).join('');
-
-            const statusHint = document.getElementById('vm-sync-status-hint');
-            if (statusHint) {
-                statusHint.textContent = hasGDriveUrl()
-                    ? '📁 Đã bật tự động lưu lên Google Drive (bai_giang_bo_sung.json)'
-                    : '💡 Kết nối Google Drive để tự lưu vĩnh viễn lên đám mây';
-            }
 
             onVmSubjectChange(defaultTheoryId);
             document.getElementById('vm-title-input').value = '';
@@ -2387,12 +2116,9 @@
             document.getElementById('vm-url-input').value = '';
             renderVmExistingList();
             renderContent();
+            showToast(`🎬 Đã thêm "${finalTitle}" vào chương học!`);
 
-            if (hasGDriveUrl() && gdriveConfig.autoSyncVideos) {
-                await pushVideosToGDrive(false);
-            } else {
-                showToast(`🎬 Đã thêm "${finalTitle}" vào chương học!`);
-            }
+            await pushVideosToCloud(false);
         }
 
         async function deleteCustomVideo(customId) {
@@ -2402,13 +2128,11 @@
             renderContent();
             showToast('🗑️ Đã xóa video bài giảng bổ sung.');
 
-            if (hasGDriveUrl() && gdriveConfig.autoSyncVideos) {
-                await pushVideosToGDrive(false);
-            }
+            await pushVideosToCloud(false);
         }
 
         // ---------------------------------------------------------------------
-        // 3. QUẢN LÝ 2 HỌC SINH, ĐỒNG HỒ LÀM BÀI & NHẬT KÝ LOG ĐIỂM
+        // 3. QUẢN LÝ BẢO AN & PHÚC AN, ĐỒNG HỒ LÀM BÀI & NHẬT KÝ LOG ĐIỂM
         // ---------------------------------------------------------------------
         const STUDENT_PROFILES_KEY = 'hoc_tot_lop_8_student_profiles_v1';
         const SCORE_LOGS_KEY = 'hoc_tot_lop_8_score_logs_v1';
@@ -2416,8 +2140,8 @@
         let studentState = {
             activeStudentId: 'hs1',
             profiles: [
-                { id: 'hs1', name: 'Học sinh 1', badgeBg: 'bg-teal-600', lightBg: 'bg-teal-50 border-teal-200 text-teal-900', avatar: '🧑‍🎓' },
-                { id: 'hs2', name: 'Học sinh 2', badgeBg: 'bg-amber-500', lightBg: 'bg-amber-50 border-amber-200 text-amber-900', avatar: '👩‍🎓' }
+                { id: 'hs1', name: 'Bảo An', badgeBg: 'bg-teal-600', lightBg: 'bg-teal-50 border-teal-200 text-teal-900', avatar: '🧑‍🎓' },
+                { id: 'hs2', name: 'Phúc An', badgeBg: 'bg-amber-500', lightBg: 'bg-amber-50 border-amber-200 text-amber-900', avatar: '👩‍🎓' }
             ],
             sessions: {
                 hs1: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} },
@@ -2460,6 +2184,9 @@
                 if (rawProfiles) {
                     const parsed = JSON.parse(rawProfiles);
                     if (Array.isArray(parsed.profiles) && parsed.profiles.length === 2) {
+                        // Tự động nâng cấp nếu trình duyệt đang lưu tên mặc định cũ "Học sinh 1" / "Học sinh 2"
+                        if (parsed.profiles[0].name === 'Học sinh 1') parsed.profiles[0].name = 'Bảo An';
+                        if (parsed.profiles[1].name === 'Học sinh 2') parsed.profiles[1].name = 'Phúc An';
                         studentState.profiles = parsed.profiles;
                     }
                     if (parsed.activeStudentId === 'hs1' || parsed.activeStudentId === 'hs2') {
@@ -2470,7 +2197,10 @@
                 if (rawLogs) {
                     const parsedLogs = JSON.parse(rawLogs);
                     if (Array.isArray(parsedLogs)) {
-                        studentState.logs = parsedLogs;
+                        studentState.logs = parsedLogs.map(l => ({
+                            ...l,
+                            studentName: l.studentName === 'Học sinh 1' ? 'Bảo An' : (l.studentName === 'Học sinh 2' ? 'Phúc An' : l.studentName)
+                        }));
                     }
                 }
             } catch (e) {}
@@ -2536,9 +2266,7 @@
             renderContent();
             showToast(`✅ Đã cập nhật tên thành "${trimmed}"`);
 
-            if (hasGDriveUrl() && gdriveConfig.autoSyncLogs) {
-                await pushScoreLogsToGDrive(false);
-            }
+            await pushScoreLogsToCloud(false);
         }
 
         function updateLogCountBadge() {
@@ -2561,7 +2289,7 @@
                     <button type="button" onclick="switchActiveStudent('${p.id}')"
                         class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all whitespace-nowrap ${isActive ? activeStyle : 'text-slate-600 hover:text-slate-900'}">
                         <span>${p.avatar}</span>
-                        <span class="max-w-[85px] sm:max-w-[110px] truncate">${escapeHtml(p.name)}</span>
+                        <span class="max-w-[90px] sm:max-w-[120px] truncate">${escapeHtml(p.name)}</span>
                     </button>
                 `;
             }).join('');
@@ -2590,10 +2318,7 @@
 
             studentState.logs.unshift(entry);
             saveScoreLogs();
-
-            if (hasGDriveUrl() && gdriveConfig.autoSyncLogs) {
-                await pushScoreLogsToGDrive(false);
-            }
+            await pushScoreLogsToCloud(false);
         }
 
         function openScoreLogModal() {
@@ -2680,7 +2405,7 @@
                 tableWrap.innerHTML = `
                     <div class="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200">
                         <p class="text-base font-extrabold text-slate-700 mb-1">📭 Chưa có dữ liệu điểm nào được ghi lại</p>
-                        <p class="text-xs sm:text-sm text-slate-500">Chọn học sinh ở thanh trên cùng, vào làm bài trắc nghiệm bất kỳ và bấm <strong>"Nộp bài &amp; Lưu điểm"</strong> để hệ thống tự động lưu log điểm tại đây!</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Chọn <strong>Bảo An</strong> hoặc <strong>Phúc An</strong> ở thanh trên cùng, vào làm bài trắc nghiệm bất kỳ và bấm <strong>"Nộp bài &amp; Lưu điểm"</strong> để hệ thống tự động lưu log điểm tại đây!</p>
                     </div>
                 `;
                 return;
@@ -2761,7 +2486,7 @@
                 ]);
             });
             const csv = '\uFEFF' + rows.map(r => r.map(escapeCsvVal).join(',')).join('\r\n');
-            triggerFileDownload(csv, 'nhat_ky_diem_2_hoc_sinh_lop_8.csv', 'text/csv;charset=utf-8;');
+            triggerFileDownload(csv, 'nhat_ky_diem_BaoAn_PhucAn_lop_8.csv', 'text/csv;charset=utf-8;');
             showToast(`📤 Đã xuất ${studentState.logs.length} dòng nhật ký điểm ra file Excel (.csv)!`);
         }
 
@@ -2771,9 +2496,7 @@
             saveScoreLogs();
             renderScoreLogModalContent();
             showToast('🗑️ Đã xóa toàn bộ nhật ký điểm số.');
-            if (hasGDriveUrl() && gdriveConfig.autoSyncLogs) {
-                await pushScoreLogsToGDrive(false);
-            }
+            await pushScoreLogsToCloud(false);
         }
 
         // ---------------------------------------------------------------------
@@ -2891,7 +2614,6 @@
                 closeInfographicLightbox();
                 closeQuizManagerModal();
                 closeScoreLogModal();
-                closeGDriveConfigModal();
                 closeVideoManagerModal();
             }
         });
@@ -3150,7 +2872,6 @@
         function renderHomeView() {
             const activeSt = getActiveStudent();
             const recentLogs = studentState.logs.slice(0, 4);
-            const hasDrive = hasGDriveUrl();
 
             return `
                 <div class="space-y-8 animate-fade-in">
@@ -3172,7 +2893,7 @@
                                 Chào mừng <span class="text-amber-300">${escapeHtml(activeSt.name)}</span> đến với HọcTốt8!
                             </h1>
                             <p class="text-teal-50 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
-                                Hệ thống tóm tắt lý thuyết trọng tâm (kèm trọn bộ Video bài giảng từng bài theo chương), kho đề cương miễn phí và phòng luyện trắc nghiệm tự động lưu dữ liệu lên Google Drive.
+                                Hệ thống tóm tắt lý thuyết trọng tâm (kèm trọn bộ Video bài giảng từng bài theo chương), kho đề cương miễn phí và phòng luyện trắc nghiệm lưu điểm tự động.
                             </p>
 
                             <div class="relative max-w-2xl">
@@ -3208,33 +2929,29 @@
                         </div>
                     </section>
 
-                    <section class="bg-white rounded-2xl border border-blue-200/80 p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <section class="bg-white rounded-2xl border border-indigo-200/80 p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="flex items-start sm:items-center gap-3">
-                            <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0">
-                                📁
+                            <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shrink-0">
+                                📊
                             </div>
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h2 class="font-display font-extrabold text-sm sm:text-base text-slate-800">Đồng bộ Google Drive &amp; Nhật ký điểm 2 học sinh</h2>
-                                    <span class="px-2 py-0.5 rounded-full ${hasDrive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200'} text-[11px] font-bold border">
-                                        ${hasDrive ? '● Đang bật lưu tự động Google Drive' : '○ Chưa kết nối Google Drive'}
+                                    <h2 class="font-display font-extrabold text-sm sm:text-base text-slate-800">Bảng Theo Dõi Kết Quả Học Tập: Bảo An &amp; Phúc An</h2>
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border-emerald-200 text-[11px] font-bold border">
+                                        ● Tự động lưu điểm
                                     </span>
                                 </div>
                                 <p class="text-xs text-slate-500 mt-0.5">
                                     ${recentLogs.length > 0
                                         ? `Gần nhất: <strong>${escapeHtml(recentLogs[0].studentName)}</strong> đạt <strong class="text-emerald-700">${Number(recentLogs[0].score).toFixed(1)}/10</strong> môn ${escapeHtml(recentLogs[0].subjectName)} (${escapeHtml(recentLogs[0].timestamp)})`
-                                        : 'Kết nối Google Drive 1 lần để tự động lưu Câu hỏi mới, Video bài giảng & Log điểm của 2 học sinh lên Drive!'}
+                                        : 'Chọn Bảo An hoặc Phúc An trên thanh công cụ để làm bài và lưu lịch sử điểm số!'}
                                 </p>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <button onclick="openGDriveConfigModal()"
-                                class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shadow-xs transition">
-                                📁 Kết nối Google Drive
-                            </button>
                             <button onclick="openScoreLogModal()"
-                                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">
-                                📊 Log điểm (${studentState.logs.length})
+                                class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition">
+                                📊 Xem Log điểm (${studentState.logs.length})
                             </button>
                         </div>
                     </section>
@@ -3489,7 +3206,7 @@
                                     </iframe>
                                 </div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 bg-amber-50/80 border border-amber-200/80 px-3 py-2 rounded-xl">
-                                    <span>💡 Nếu khung video báo lỗi 153 hoặc chủ kênh tắt tính năng nhúng, bấm nút bên cạnh để phát ngay:</span>
+                                    <span>💡 Nếu khung video không tự phát trên trình duyệt này, bấm nút bên cạnh để xem ngay:</span>
                                     <button type="button" onclick="openYouTubePopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
                                         class="font-extrabold text-rose-700 hover:underline shrink-0">
                                         ▶ Phát trên YouTube
@@ -3623,7 +3340,7 @@
         }
 
         function renderDocsTab(sub) {
-            const subDriveExams = gdriveFolderExams
+            const subCloudExams = cloudFolderExams
                 .map((item, globalIdx) => ({ ...item, globalIdx }))
                 .filter(item => item.subjectId === sub.id);
 
@@ -3631,37 +3348,34 @@
                 <div class="space-y-5">
                     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                         <p class="text-xs sm:text-sm text-amber-900">
-                            📥 Tất cả đề cương và đề thi môn <strong>${sub.name}</strong> được đồng bộ tự động từ thư mục <code>HocTot8_Data/de_thi</code> trên Google Drive và miễn phí tải về.
+                            📥 Tất cả đề cương và đề thi môn <strong>${sub.name}</strong> được đồng bộ tự động từ kho dữ liệu và miễn phí tải về.
                         </p>
-                        <button onclick="scanGDriveExamsFolder(true)"
+                        <button onclick="scanCloudExamsFolder(true)"
                             class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5 shrink-0">
-                            <span>${isScanningGDriveExams ? '⏳ Đang quét Drive...' : '🔄 Cập nhật đề mới từ Google Drive'}</span>
+                            <span>${isScanningCloudExams ? '⏳ Đang cập nhật...' : '🔄 Cập nhật đề thi mới'}</span>
                         </button>
                     </div>
 
-                    <div class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-3xl p-5 sm:p-6 border-2 border-blue-200 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-3.5">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2 mb-1">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
-                                        📁 Đồng bộ tự động từ thư mục Google Drive: de_thi/
-                                    </span>
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                                        ${subDriveExams.length} đề thi
-                                    </span>
+                    ${subCloudExams.length > 0 ? `
+                        <div class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-3xl p-5 sm:p-6 border-2 border-blue-200 shadow-sm space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-3.5">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                                            📚 Kho Đề Thi Cập Nhật Tự Động
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                                            ${subCloudExams.length} đề thi
+                                        </span>
+                                    </div>
+                                    <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-800">
+                                        Bộ Đề Kiểm Tra Môn ${sub.name} (Bản Đề Thi Không Đáp Án)
+                                    </h3>
                                 </div>
-                                <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-800">
-                                    Kho Đề Kiểm Tra Môn ${sub.name} (Bản Đề Thi Không Đáp Án)
-                                </h3>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    Chỉ cần tải tệp <code>.docx</code>, <code>.pdf</code> hoặc <code>.json</code> vào thư mục <code>HocTot8_Data/de_thi</code> trên Google Drive (đặt tên bắt đầu bằng <code>${sub.id}_...</code>), web sẽ tự động hiển thị tại đây!
-                                </p>
                             </div>
-                        </div>
 
-                        ${subDriveExams.length > 0 ? `
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                                ${subDriveExams.map(ex => {
+                                ${subCloudExams.map(ex => {
                                     const extBadge = ex.ext === 'PDF'
                                         ? 'bg-rose-100 text-rose-800'
                                         : ex.ext === 'JSON'
@@ -3672,16 +3386,15 @@
                                             <div>
                                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                                     <span class="inline-block px-2 py-0.5 rounded-md ${extBadge} text-[11px] font-extrabold">
-                                                        ${ex.ext === 'JSON' ? 'DOCX (Tự tạo từ JSON)' : ex.ext}
+                                                        ${ex.ext === 'JSON' ? 'DOCX' : ex.ext}
                                                     </span>
                                                     <span class="text-[11px] text-slate-400">${ex.size}</span>
                                                 </div>
                                                 <p class="font-bold text-xs sm:text-sm text-slate-800 leading-snug">
                                                     ${escapeHtml(ex.title)}
                                                 </p>
-                                                <p class="text-[11px] font-mono text-slate-400 mt-1 truncate" title="${escapeHtml(ex.path)}">${escapeHtml(ex.name)}</p>
                                             </div>
-                                            <button onclick="downloadGDriveFolderExam(${ex.globalIdx})"
+                                            <button onclick="downloadCloudFolderExam(${ex.globalIdx})"
                                                 class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
                                                 <span>⬇️ Tải đề thi (${ex.ext === 'JSON' ? 'DOCX' : ex.ext})</span>
                                             </button>
@@ -3689,17 +3402,8 @@
                                     `;
                                 }).join('')}
                             </div>
-                        ` : `
-                            <div class="bg-white/80 rounded-2xl p-5 border border-dashed border-blue-300 text-center space-y-1.5">
-                                <p class="text-xs sm:text-sm font-bold text-slate-700">
-                                    📂 Chưa tìm thấy tệp đề thi nào của môn ${sub.name} trong thư mục <code>HocTot8_Data/de_thi</code> trên Google Drive.
-                                </p>
-                                <p class="text-xs text-slate-500">
-                                    Mở Google Drive → vào thư mục <code>HocTot8_Data / de_thi</code> và tải các file đề thi (VD: <code>${sub.id}_de_01.docx</code>) lên đó — trang web sẽ tự động hiển thị ngay!
-                                </p>
-                            </div>
-                        `}
-                    </div>
+                        </div>
+                    ` : ''}
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         ${sub.docs.map((doc, idx) => {
@@ -3898,7 +3602,7 @@
                                             ${activeSt.avatar} ${escapeHtml(activeSt.name)} • ${wrongOnlyIndices ? 'Ôn tập câu làm sai' : (activeTopic === 'all' ? 'Tổng hợp ' + sub.name : (topicTitleMap[activeTopic] || sub.name))}
                                         </span>
                                         <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
-                                            ✓ Đã lưu vào Log điểm ${hasGDriveUrl() ? '& Google Drive' : ''}
+                                            ✓ Đã lưu vào Log điểm
                                         </span>
                                         <span class="inline-block text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
                                             ⏱️ Thời gian: ${formatElapsedSeconds(displaySec)}
@@ -4219,7 +3923,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 10. QUẢN LÝ NHẬP / XUẤT ĐỀ + TỰ ĐỘNG ĐỒNG BỘ GOOGLE DRIVE
+        // 10. QUẢN LÝ NHẬP / XUẤT ĐỀ + TỰ ĐỘNG ĐỒNG BỘ
         // ---------------------------------------------------------------------
         const CUSTOM_QUIZ_STORAGE_KEY = 'hoc_tot_lop_8_custom_quizzes_v2';
         const DEFAULT_QUIZ_SNAPSHOT = {};
@@ -4232,7 +3936,7 @@
 
         let qmPendingQuestions = [];
         let qmPendingMode = 'append';
-        let gdriveSyncedQuestions = [];
+        let cloudSyncedQuestions = [];
 
         function mergeQuestionsIntoSubjects(normalizedList, mode = 'append') {
             const groupedBySub = {};
@@ -4710,12 +4414,9 @@
 
             const targetSubId = affectedSubIds[0];
             navigateTo(targetSubId, 'quiz');
+            showToast(`🎉 Đã nạp ${countAdded} câu hỏi mới và tự động lưu đồng bộ!`);
 
-            if (hasGDriveUrl() && gdriveConfig.autoSyncQuiz) {
-                await pushQuestionsToGDrive(false);
-            } else {
-                showToast(`🎉 Đã nạp ${countAdded} câu hỏi! Kết nối Google Drive để tự động lưu lên đám mây nhé.`);
-            }
+            await pushQuestionsToCloud(false);
         }
 
         function handleQmDirectPaste() {
@@ -4754,8 +4455,8 @@
                     sub.quiz = JSON.parse(JSON.stringify(DEFAULT_QUIZ_SNAPSHOT[sub.id].quiz));
                 }
             });
-            if (gdriveSyncedQuestions.length > 0) {
-                mergeQuestionsIntoSubjects(gdriveSyncedQuestions, 'append');
+            if (cloudSyncedQuestions.length > 0) {
+                mergeQuestionsIntoSubjects(cloudSyncedQuestions, 'append');
             }
             ['hs1', 'hs2'].forEach(stId => {
                 const sess = studentState.sessions[stId];
@@ -4770,7 +4471,7 @@
             updateCustomQuizHeaderBadge();
             closeQuizManagerModal();
             renderContent();
-            showToast('↺ Đã xóa dữ liệu tạm trên trình duyệt và đồng bộ lại từ Google Drive!');
+            showToast('↺ Đã xóa bộ nhớ tạm trình duyệt và tải lại dữ liệu chuẩn!');
         }
 
         function escapeCsvVal(val) {
@@ -4790,14 +4491,14 @@
             URL.revokeObjectURL(url);
         }
 
-        function exportGDriveSyncJson() {
+        function exportSupplementarySyncJson() {
             const supplementary = buildSupplementaryQuestionsList();
             if (supplementary.length === 0) {
                 showToast('Chưa có câu hỏi bổ sung mới nào!', 'warning');
                 return;
             }
             triggerFileDownload(JSON.stringify(supplementary, null, 2), 'cau_hoi_bo_sung.json', 'application/json;charset=utf-8;');
-            showToast(`📁 Đã xuất ${supplementary.length} câu hỏi bổ sung ra file cau_hoi_bo_sung.json!`);
+            showToast(`📥 Đã tải xuống ${supplementary.length} câu hỏi bổ sung (cau_hoi_bo_sung.json)!`);
         }
 
         function downloadSubjectCsvTemplate() {
@@ -4852,7 +4553,6 @@
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            loadGDriveConfig();
             loadStudentDataFromStorage();
             renderStudentSwitcher();
 
@@ -4864,11 +4564,11 @@
             renderNavigation();
             renderContent();
 
-            if (hasGDriveUrl()) {
+            if (CLOUD_WEBAPP_URL) {
                 try {
-                    await pullAllFromGDrive(false);
+                    await pullAllFromCloud(false);
                 } catch (err) {
-                    console.warn('Lỗi đồng bộ ban đầu với Google Drive:', err);
+                    console.warn('Lỗi đồng bộ dữ liệu ban đầu:', err);
                 }
             }
         });
