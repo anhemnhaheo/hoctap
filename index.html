@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>HọcTốt8 - Đồng hành chinh phục kiến thức Lớp 8 (GDPT 2018)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
@@ -113,7 +114,7 @@
                             <path d="M21 21l-4.35-4.35"></path>
                         </svg>
                         <input type="text" id="header-search-input"
-                            placeholder="Tìm bài học, công thức..."
+                            placeholder="Tìm bài học, công thức (có/không dấu)..."
                             class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-slate-100/90 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all"
                             oninput="handleGlobalSearch(this.value, 'header-search-results')"
                             onfocus="handleGlobalSearch(this.value, 'header-search-results')">
@@ -123,12 +124,8 @@
 
                 <!-- BỘ CHỌN 2 HỌC SINH + LOG ĐIỂM + NHẬP XUẤT ĐỀ + CÀI ĐẶT GITHUB -->
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <!-- Bộ chuyển đổi 2 Học sinh -->
-                    <div id="student-switcher-bar" class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90">
-                        <!-- Render bằng JS -->
-                    </div>
+                    <div id="student-switcher-bar" class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90"></div>
 
-                    <!-- Nút mở Nhật ký Log điểm -->
                     <button onclick="openScoreLogModal()"
                         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition-all active:scale-95"
                         title="Xem lịch sử điểm số của 2 học sinh">
@@ -136,7 +133,12 @@
                         <span id="header-log-count-badge" class="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold">0</span>
                     </button>
 
-                    <!-- Nút Quản lý Nhập/Xuất đề -->
+                    <button onclick="openVideoManagerModal()"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-extrabold transition-all active:scale-95"
+                        title="Bổ sung link Video YouTube vào các chương lý thuyết">
+                        <span>🎬 Thêm Video</span>
+                    </button>
+
                     <button onclick="openQuizManagerModal('import')"
                         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs transition-all active:scale-95"
                         title="Bổ sung câu hỏi trắc nghiệm từ Excel (.csv) hoặc JSON">
@@ -144,11 +146,10 @@
                         <span id="header-custom-quiz-badge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold">+0</span>
                     </button>
 
-                    <!-- Nút Cài đặt Đồng bộ GitHub Cloud -->
                     <button onclick="openGitHubConfigModal()"
                         id="btn-header-github-config"
                         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold shadow-xs transition-all active:scale-95"
-                        title="Cài đặt Token lưu tự động Câu hỏi & Log điểm lên GitHub">
+                        title="Cài đặt Token lưu tự động Câu hỏi, Video & Log điểm lên GitHub">
                         <span>☁️ Đồng bộ GitHub</span>
                         <span id="gh-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     </button>
@@ -173,10 +174,10 @@
             <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div>
                     <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>☁️ Cài Đặt Lưu Tự Động Lên GitHub (Câu Hỏi &amp; Log Điểm)</span>
+                        <span>☁️ Cài Đặt Lưu Tự Động Lên GitHub (Câu Hỏi, Video &amp; Log Điểm)</span>
                     </h3>
                     <p class="text-xs text-slate-300 mt-0.5">
-                        Sử dụng GitHub API để lưu trực tiếp <code>cau_hoi_bo_sung.json</code> và <code>nhat_ky_diem.json</code> vào kho code của bạn
+                        Lưu trực tiếp <code>cau_hoi_bo_sung.json</code>, <code>bai_giang_bo_sung.json</code> và <code>nhat_ky_diem.json</code> vào kho code
                     </p>
                 </div>
                 <button onclick="closeGitHubConfigModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -228,6 +229,10 @@
                         <span><strong>Tự động lưu câu hỏi mới</strong> lên file <code>cau_hoi_bo_sung.json</code> ngay sau khi nạp từ Excel/JSON.</span>
                     </label>
                     <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="gh-auto-sync-videos" checked class="accent-rose-600 w-4 h-4">
+                        <span><strong>Tự động lưu Video bài giảng YouTube mới</strong> lên file <code>bai_giang_bo_sung.json</code> ngay sau khi thêm.</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
                         <input type="checkbox" id="gh-auto-sync-logs" checked class="accent-indigo-600 w-4 h-4">
                         <span><strong>Tự động lưu Log điểm &amp; tên 2 học sinh</strong> lên file <code>nhat_ky_diem.json</code> ngay sau mỗi lần nộp bài.</span>
                     </label>
@@ -260,6 +265,78 @@
                         <li>Bấm <strong>Generate token</strong>, sao chép mã token bắt đầu bằng <code>github_pat_...</code> dán vào ô phía trên và bấm <strong>Lưu cấu hình</strong>.</li>
                     </ol>
                 </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL BỔ SUNG & QUẢN LÝ VIDEO BÀI GIẢNG YOUTUBE ================= -->
+    <div id="video-manager-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeVideoManagerModal()"></div>
+        <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-gradient-to-r from-rose-700 via-rose-600 to-pink-600 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
+                <div>
+                    <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
+                        <span>🎬 Bổ Sung Video Bài Giảng YouTube Theo Chương</span>
+                    </h3>
+                    <p class="text-xs text-rose-100 mt-0.5">
+                        Dán link YouTube để thêm vào chương học &amp; tự động lưu lên GitHub (<code>bai_giang_bo_sung.json</code>)
+                    </p>
+                </div>
+                <button onclick="closeVideoManagerModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">1. Chọn Môn học</label>
+                        <select id="vm-subject-select" onchange="onVmSubjectChange()"
+                            class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-rose-500 outline-none font-bold text-slate-800">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">2. Chọn Chương lý thuyết</label>
+                        <select id="vm-chapter-select" onchange="renderVmExistingList()"
+                            class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-rose-500 outline-none font-bold text-slate-800">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-3">
+                    <p class="text-xs font-extrabold text-rose-900">➕ Thêm Video YouTube mới vào chương đang chọn:</p>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Tiêu đề bài giảng (VD: Bài 1: Đơn thức – Cô Vương Hạnh)</label>
+                        <input type="text" id="vm-title-input" placeholder="Nhập tên bài giảng hiển thị trên nút chọn..."
+                            class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-rose-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Đường dẫn Video YouTube (hỗ trợ youtube.com/watch?v=..., youtu.be/..., shorts/...)</label>
+                        <input type="url" id="vm-url-input" placeholder="https://www.youtube.com/watch?v=..."
+                            onkeydown="if(event.key==='Enter') handleAddVideoToChapter()"
+                            class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-rose-500 outline-none font-mono">
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span id="vm-sync-status-hint" class="text-[11px] text-slate-500">
+                            💡 Cài đặt GitHub Token để tự lưu vĩnh viễn lên kho code
+                        </span>
+                        <button type="button" onclick="handleAddVideoToChapter()"
+                            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
+                            ✅ Lưu Video vào chương
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold text-slate-700">📋 Danh sách Video hiện có trong chương này:</h4>
+                        <button type="button" onclick="pushVideosToGitHub(true)"
+                            class="text-[11px] font-extrabold text-teal-700 hover:underline">
+                            ☁️ Đồng bộ toàn bộ Video lên GitHub ngay
+                        </button>
+                    </div>
+                    <div id="vm-existing-list" class="border border-slate-200 rounded-2xl divide-y divide-slate-100 max-h-56 overflow-y-auto bg-white text-xs"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -589,7 +666,7 @@
     <!-- ================= JAVASCRIPT DATA & LOGIC ================= -->
     <script>
         // ---------------------------------------------------------------------
-        // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (GDPT 2018)
+        // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (GDPT 2018) + VIDEO PLAYLIST CÔ VƯƠNG HẠNH
         // ---------------------------------------------------------------------
         const SUBJECTS = [
             {
@@ -610,7 +687,13 @@
                         title: 'Chương 1: Đa thức nhiều biến',
                         summary: 'Đơn thức, đa thức nhiều biến, các phép cộng, trừ, nhân đa thức và chia đa thức cho đơn thức.',
                         infographicUrl: '',
-                        videoUrl: '',
+                        videos: [
+                            { title: 'Bài 1: Đơn thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=TC0pph9uBe4' },
+                            { title: 'Bài 2: Đa thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=Dk1KNo88UHU' },
+                            { title: 'Bài 3: Phép cộng và phép trừ đa thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=BvhCEVdwKZo' },
+                            { title: 'Bài 4: Phép nhân đa thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=A8keWKg7MKE' },
+                            { title: 'Bài 5: Phép chia đa thức cho đơn thức – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=fIRJTTGyCfQ' }
+                        ],
                         points: [
                             '<strong>Đơn thức nhiều biến:</strong> Là biểu thức đại số chỉ gồm một số, một biến hoặc một tích giữa các số và các biến. Bậc của đơn thức (khác 0) là tổng số mũ của tất cả các biến.',
                             '<strong>Thu gọn đa thức:</strong> Nhóm các hạng tử đồng dạng (có cùng phần biến) rồi cộng/trừ các hệ số với nhau.',
@@ -626,7 +709,12 @@
                         title: 'Chương 2: Hằng đẳng thức đáng nhớ & Ứng dụng',
                         summary: 'Bảy hằng đẳng thức cơ bản và các phương pháp phân tích đa thức thành nhân tử.',
                         infographicUrl: '',
-                        videoUrl: '',
+                        videos: [
+                            { title: 'Bài 6: Hiệu hai bình phương. Bình phương của một tổng/hiệu – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=54RUmXZ1Whg' },
+                            { title: 'Bài 7: Lập phương của một tổng. Lập phương của một hiệu – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=tltN0TRgiB8' },
+                            { title: 'Bài 8: Tổng và hiệu hai lập phương – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=4B-6j1wfLh4' },
+                            { title: 'Bài 9: Phân tích đa thức thành nhân tử – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=UuA9GzhWmo4' }
+                        ],
                         points: [
                             '<strong>1. Bình phương của một tổng:</strong> <span class="math-formula">(A + B)² = A² + 2AB + B²</span>',
                             '<strong>2. Bình phương của một hiệu:</strong> <span class="math-formula">(A - B)² = A² - 2AB + B²</span>',
@@ -646,7 +734,13 @@
                         title: 'Chương 3: Tứ giác (Hình thang, Hình bình hành, HCN, Hình thoi, Hình vuông)',
                         summary: 'Tổng các góc của tứ giác, bảng phân biệt Tính chất và Dấu hiệu nhận biết các tứ giác đặc biệt.',
                         infographicUrl: '',
-                        videoUrl: '',
+                        videos: [
+                            { title: 'Bài 10: Tứ giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=ouGQUeExsb0' },
+                            { title: 'Bài 11: Hình thang cân – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=zN-xw_-Ihi0' },
+                            { title: 'Bài 12: Hình bình hành – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=T4xgjV2io7g' },
+                            { title: 'Bài 13: Hình chữ nhật – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=T5XTbRBtHfc' },
+                            { title: 'Bài 14: Hình thoi và hình vuông – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=7ausuuIn-UI' }
+                        ],
                         points: [
                             '<strong>Định lý tổng các góc tứ giác:</strong> Tổng 4 góc trong bằng <span class="math-formula">360°</span>; tổng 4 góc ngoài (mỗi đỉnh chọn 1 góc ngoài) cũng bằng <span class="math-formula">360°</span>.',
                             `<div class="w-full mt-2 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
@@ -770,26 +864,40 @@
                         semester: 'HK2',
                         chapter: 'Chương 4 • Hình học phẳng',
                         quizTopicId: 'toan-c4',
-                        title: 'Chương 4: Định lí Thalès & Tam giác đồng dạng',
-                        summary: 'Tỉ số đoạn thẳng, đường trung bình tam giác, đường phân giác và 3 trường hợp đồng dạng.',
+                        title: 'Chương 4: Định lí Thalès, Tam giác đồng dạng & Định lí Pythagore',
+                        summary: 'Tỉ số đoạn thẳng, đường trung bình tam giác, đường phân giác, 3 trường hợp đồng dạng và định lí Pythagore.',
                         infographicUrl: '',
-                        videoUrl: '',
+                        videos: [
+                            { title: 'Bài 15: Định lí Thalès trong tam giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=yf8Sy2Uacr8' },
+                            { title: 'Bài 16: Đường trung bình của tam giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=gS54fCk9X0c' },
+                            { title: 'Bài 17: Tính chất đường phân giác của tam giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=RomXaRX1QY8' },
+                            { title: 'Bài 33: Hai tam giác đồng dạng – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=DSaKTM_Kv-0' },
+                            { title: 'Bài 34: Ba trường hợp đồng dạng của hai tam giác – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=Cg2oc7-0UIw' },
+                            { title: 'Bài 35: Định lí Pythagore và ứng dụng – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=FzEG52BEK8c' }
+                        ],
                         points: [
                             '<strong>Định lí Thalès:</strong> Đường thẳng song song với một cạnh của tam giác và cắt hai cạnh còn lại định ra trên hai cạnh đó các đoạn thẳng tương ứng tỉ lệ: <span class="math-formula">AD/AB = AE/AC</span>.',
                             '<strong>Đường trung bình của tam giác:</strong> Song song với cạnh thứ ba và bằng nửa cạnh ấy: <span class="math-formula">MN = ½ BC</span>.',
                             '<strong>Tính chất đường phân giác:</strong> Tia phân giác AD chia cạnh đối diện BC theo tỉ lệ: <span class="math-formula">DB/DC = AB/AC</span>.',
-                            '<strong>Ba trường hợp đồng dạng:</strong> Cạnh - Cạnh - Cạnh (c.c.c), Cạnh - Góc - Cạnh (c.g.c), và Góc - Góc (g.g).'
+                            '<strong>Ba trường hợp đồng dạng &amp; Định lí Pythagore:</strong> Cạnh - Cạnh - Cạnh (c.c.c), Cạnh - Góc - Cạnh (c.g.c), Góc - Góc (g.g) và <span class="math-formula">BC² = AB² + AC²</span> (vuông tại A).'
                         ]
                     },
                     {
                         id: 'toan-c5',
                         semester: 'HK2',
-                        chapter: 'Chương 5 • Hàm số & Xác suất',
+                        chapter: 'Chương 5 • Hàm số & Dữ liệu - Xác suất',
                         quizTopicId: 'toan-c5',
                         title: 'Chương 5: Hàm số bậc nhất & Dữ liệu - Xác suất',
-                        summary: 'Tọa độ trong mặt phẳng Oxy, đồ thị hàm số y = ax + b (a ≠ 0) và xác suất thực nghiệm.',
+                        summary: 'Tọa độ trong mặt phẳng Oxy, đồ thị hàm số y = ax + b (a ≠ 0), biểu đồ thống kê và xác suất.',
                         infographicUrl: '',
-                        videoUrl: '',
+                        videos: [
+                            { title: 'Bài 18: Thu thập và phân loại dữ liệu – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=ruE5rUdCPWU' },
+                            { title: 'Bài 19: Biểu diễn dữ liệu bằng bảng, biểu đồ – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=YvqPCZdrs4Q' },
+                            { title: 'Bài 27: Khái niệm hàm số và đồ thị của hàm số – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=Po1jmH4dEGc' },
+                            { title: 'Bài 28: Hàm số bậc nhất và đồ thị của hàm số bậc nhất – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=dyczTI2Dy4o' },
+                            { title: 'Bài 29: Hệ số góc của đường thẳng – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=4nKh_at_ccQ' },
+                            { title: 'Bài 30: Kết quả có thể và kết quả thuận lợi – Cô Vương Hạnh', url: 'https://www.youtube.com/watch?v=LK0A51hTVkY' }
+                        ],
                         points: [
                             '<strong>Hàm số bậc nhất:</strong> Có dạng <span class="math-formula">y = ax + b (a ≠ 0)</span>. Đồ thị là một đường thẳng cắt trục tung tại điểm <span class="math-formula">(0; b)</span>.',
                             '<strong>Vị trí tương đối 2 đường thẳng:</strong> Song song khi <span class="math-formula">a = a\', b ≠ b\'</span>; Cắt nhau khi <span class="math-formula">a ≠ a\'</span>; Trùng nhau khi <span class="math-formula">a = a\', b = b\'</span>.',
@@ -798,7 +906,7 @@
                     }
                 ],
                 docs: [
-                    { title: 'Bộ 5 Đề Thi Cuối Học Kỳ I Môn Toán 8 (Chuẩn THCS Trưng Vương) - File Word .docx', type: 'DOCX • Bộ 5 Đề Thi', pages: '06 trang', size: '125 KB', action: 'download5ExamsDocx' },
+                    { title: 'Đề Ôn Tập Tổng Hợp Môn Toán 8 (Tự động tạo từ ngân hàng câu hỏi) - File Word .docx', type: 'DOCX • Đề Ôn Tập', pages: '04 trang', size: '95 KB', action: 'downloadSampleExamDocx' },
                     { title: 'Tổng hợp Công thức Đại số & Hình học Lớp 8 trọng tâm', type: 'PDF • Tóm tắt', pages: '12 trang', size: '1.4 MB', url: '' },
                     { title: 'Chuyên đề 7 Hằng đẳng thức đáng nhớ & Phân tích đa thức', type: 'PDF • Chuyên đề', pages: '15 trang', size: '1.8 MB', url: '' }
                 ],
@@ -1611,13 +1719,13 @@
         ];
 
         // ---------------------------------------------------------------------
-        // 1B. HỆ THỐNG TỰ ĐỘNG QUÉT THƯ MỤC ĐỀ THI TRÊN GITHUB (FOLDER: de_thi/)
+        // 1B. HỆ THỐNG TỰ ĐỘNG QUÉT THƯ MỤC ĐỀ THI TRÊN GITHUB (GIT TREES API - 1 REQUEST)
         // ---------------------------------------------------------------------
         const GITHUB_EXAMS_FOLDER = 'de_thi';
-        let githubFolderExams = []; // Lưu danh sách đề quét động từ thư mục de_thi/ trên GitHub
+        const GITHUB_EXAMS_CACHE_KEY = 'hoc_tot_lop_8_gh_exams_cache_v1';
+        let githubFolderExams = [];
         let isScanningGithubExams = false;
 
-        // Xác định môn học dựa theo tên thư mục con hoặc tiền tố tên file (VD: toan_..., van_..., anh_..., khtn_..., sudi_..., tinhoc_..., gdcd_...)
         function detectSubjectFromPath(filePath, fileName) {
             const combined = `${filePath}/${fileName}`.toLowerCase();
             if (combined.includes('/van/') || /^(van|ngu_van|nguvan)[_-]/.test(fileName.toLowerCase())) return 'van';
@@ -1626,7 +1734,7 @@
             if (combined.includes('/sudi/') || /^(sudi|su|dia|lich_su|dia_ly)[_-]/.test(fileName.toLowerCase())) return 'sudi';
             if (combined.includes('/tinhoc/') || /^(tinhoc|tin|tin_hoc)[_-]/.test(fileName.toLowerCase())) return 'tinhoc';
             if (combined.includes('/gdcd/') || /^(gdcd|cong_dan)[_-]/.test(fileName.toLowerCase())) return 'gdcd';
-            return 'toan'; // Mặc định vào môn Toán nếu không ghi tiền tố
+            return 'toan';
         }
 
         function formatFileTitleFromName(fileName) {
@@ -1645,55 +1753,75 @@
             return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
         }
 
-        // Quét đệ quy thư mục de_thi/ (và các thư mục con theo môn nếu có) qua GitHub API
         async function scanGitHubExamsFolder(manualToast = false) {
             if (isScanningGithubExams) return;
-            isScanningGithubExams = true;
-            if (manualToast) renderContent();
 
             const owner = githubConfig.owner || 'anhemnhaheo';
             const repo = githubConfig.repo || 'hoctap';
             const branch = githubConfig.branch || 'main';
+            const cacheKey = `${GITHUB_EXAMS_CACHE_KEY}_${owner}_${repo}_${branch}`;
+
+            if (!manualToast) {
+                try {
+                    const cachedRaw = sessionStorage.getItem(cacheKey);
+                    if (cachedRaw) {
+                        const cachedObj = JSON.parse(cachedRaw);
+                        if (Date.now() - cachedObj.ts < 5 * 60 * 1000 && Array.isArray(cachedObj.items)) {
+                            githubFolderExams = cachedObj.items;
+                            renderContent();
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            isScanningGithubExams = true;
+            if (manualToast) renderContent();
+
             const headers = { 'Accept': 'application/vnd.github+json' };
             if (githubConfig.token && githubConfig.token.trim().length > 10) {
                 headers['Authorization'] = `Bearer ${githubConfig.token.trim()}`;
             }
 
-            const collected = [];
+            try {
+                const treeUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1&t=${Date.now()}`;
+                const res = await fetch(treeUrl, { headers });
+                if (!res.ok) {
+                    if (res.status === 403 && manualToast) {
+                        showToast('⚠️ GitHub đang giới hạn lượt truy cập tạm thời. Hãy nhập Token GitHub để quét không giới hạn!', 'warning');
+                    }
+                    return;
+                }
+                const data = await res.json();
+                const treeItems = Array.isArray(data?.tree) ? data.tree : [];
+                const collected = [];
 
-            async function crawlDir(dirPath) {
-                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${dirPath}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
-                const res = await fetch(apiUrl, { headers });
-                if (!res.ok) return;
-                const items = await res.json();
-                if (!Array.isArray(items)) return;
-
-                for (const item of items) {
-                    if (item.type === 'dir') {
-                        await crawlDir(item.path);
-                    } else if (item.type === 'file') {
-                        const lower = item.name.toLowerCase();
+                treeItems.forEach(item => {
+                    if (item.type === 'blob' && item.path.startsWith(`${GITHUB_EXAMS_FOLDER}/`)) {
+                        const fileName = item.path.split('/').pop() || '';
+                        const lower = fileName.toLowerCase();
                         if (lower.endsWith('.docx') || lower.endsWith('.doc') || lower.endsWith('.pdf') || lower.endsWith('.json')) {
                             const ext = lower.split('.').pop().toUpperCase();
-                            const subId = detectSubjectFromPath(item.path, item.name);
-                            const rawUrl = item.download_url || `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${item.path}`;
+                            const subId = detectSubjectFromPath(item.path, fileName);
+                            const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${item.path}`;
                             collected.push({
-                                name: item.name,
+                                name: fileName,
                                 path: item.path,
                                 ext: ext,
                                 subjectId: subId,
-                                title: formatFileTitleFromName(item.name),
+                                title: formatFileTitleFromName(fileName),
                                 size: formatBytes(item.size),
                                 downloadUrl: rawUrl
                             });
                         }
                     }
-                }
-            }
+                });
 
-            try {
-                await crawlDir(GITHUB_EXAMS_FOLDER);
                 githubFolderExams = collected;
+                try {
+                    sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: collected }));
+                } catch (e) {}
+
                 if (manualToast) {
                     showToast(collected.length > 0
                         ? `☁️ Đã đồng bộ ${collected.length} đề thi từ thư mục "${GITHUB_EXAMS_FOLDER}/" trên GitHub!`
@@ -1708,7 +1836,6 @@
             }
         }
 
-        // Tải hoặc chuyển đổi file từ thư mục de_thi/ trên GitHub (Nếu là .json cấu trúc đề thi -> tự xuất ra .docx không đáp án)
         async function downloadGitHubFolderExam(examIdx) {
             const item = githubFolderExams[examIdx];
             if (!item) return;
@@ -1726,7 +1853,6 @@
                 return;
             }
 
-            // Với file .docx / .doc / .pdf tải sẵn lên thư mục de_thi/ trên GitHub -> tải trực tiếp về máy
             const a = document.createElement('a');
             a.href = item.downloadUrl;
             a.download = item.name;
@@ -1738,7 +1864,6 @@
             showToast(`⬇️ Đang tải đề thi "${item.title}" (${item.ext}) từ GitHub!`);
         }
 
-        // Hàm tổng quát tạo file Word (.docx - Không đáp án) từ bất kỳ file JSON đề thi nào trong thư mục de_thi/
         async function generateCleanDocxFromJsonExam(examData, fallbackTitle) {
             if (!window.docx) {
                 showToast('Thư viện xuất Word đang tải, vui lòng thử lại sau 2 giây!', 'warning');
@@ -1850,11 +1975,13 @@
         }
 
         // ---------------------------------------------------------------------
-        // 2. HỆ THỐNG ĐỒNG BỘ TỰ ĐỘNG VỚI GITHUB API (CÂU HỎI + LOG ĐIỂM)
+        // 2. HỆ THỐNG ĐỒNG BỘ TỰ ĐỘNG VỚI GITHUB API (CÂU HỎI + VIDEO + LOG ĐIỂM)
         // ---------------------------------------------------------------------
         const GITHUB_CONFIG_KEY = 'hoc_tot_lop_8_github_api_config_v1';
         const GITHUB_QUESTIONS_PATH = 'cau_hoi_bo_sung.json';
         const GITHUB_LOGS_PATH = 'nhat_ky_diem.json';
+        const GITHUB_VIDEOS_PATH = 'bai_giang_bo_sung.json';
+        const CUSTOM_VIDEOS_STORAGE_KEY = 'hoc_tot_lop_8_custom_videos_v1';
 
         let githubConfig = {
             owner: 'anhemnhaheo',
@@ -1862,8 +1989,11 @@
             branch: 'main',
             token: '',
             autoSyncQuiz: true,
-            autoSyncLogs: true
+            autoSyncLogs: true,
+            autoSyncVideos: true
         };
+
+        let customVideosStore = []; // [{ id, subjectId, theoryId, title, url }]
 
         function loadGitHubConfig() {
             try {
@@ -1909,6 +2039,8 @@
             document.getElementById('gh-token-input').value = githubConfig.token || '';
             document.getElementById('gh-auto-sync-quiz').checked = githubConfig.autoSyncQuiz !== false;
             document.getElementById('gh-auto-sync-logs').checked = githubConfig.autoSyncLogs !== false;
+            const vidChk = document.getElementById('gh-auto-sync-videos');
+            if (vidChk) vidChk.checked = githubConfig.autoSyncVideos !== false;
             renderGitHubConnectionBanner();
         }
 
@@ -1939,7 +2071,7 @@
                 banner.innerHTML = `✅ <strong>Đã kết nối GitHub:</strong> Kho <code>${escapeHtml(githubConfig.owner)}/${escapeHtml(githubConfig.repo)}</code> (nhánh <code>${escapeHtml(githubConfig.branch)}</code>). Mọi thay đổi sẽ tự động lưu lên GitHub!`;
             } else {
                 banner.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950';
-                banner.innerHTML = `⚠️ <strong>Chưa nhập GitHub Token:</strong> Trang web vẫn tự đọc câu hỏi &amp; log điểm công khai từ GitHub, nhưng muốn <em>tự động ghi ngược lên GitHub</em> thì hãy dán Token ở dưới.`;
+                banner.innerHTML = `⚠️ <strong>Chưa nhập GitHub Token:</strong> Trang web vẫn tự đọc câu hỏi, video &amp; log điểm công khai từ GitHub, nhưng muốn <em>tự động ghi ngược lên GitHub</em> thì hãy dán Token ở dưới.`;
             }
         }
 
@@ -2010,6 +2142,8 @@
             githubConfig.token = document.getElementById('gh-token-input').value.trim();
             githubConfig.autoSyncQuiz = document.getElementById('gh-auto-sync-quiz').checked;
             githubConfig.autoSyncLogs = document.getElementById('gh-auto-sync-logs').checked;
+            const vidChk = document.getElementById('gh-auto-sync-videos');
+            githubConfig.autoSyncVideos = vidChk ? vidChk.checked : true;
 
             saveGitHubConfigToStorage();
 
@@ -2035,7 +2169,7 @@
                 if (canPush === false) {
                     renderGitHubConnectionBanner('⚠️ Kết nối được nhưng Token này chỉ có quyền Đọc (Read-only). Hãy bật quyền Contents: Read and write!', false);
                 } else {
-                    renderGitHubConnectionBanner(`✅ Kết nối thành công với kho <strong>${escapeHtml(repoInfo.full_name)}</strong>! Sẵn sàng lưu tự động Câu hỏi &amp; Log điểm.`, true);
+                    renderGitHubConnectionBanner(`✅ Kết nối thành công với kho <strong>${escapeHtml(repoInfo.full_name)}</strong>! Sẵn sàng lưu tự động Câu hỏi, Video &amp; Log điểm.`, true);
                     showToast('☁️ Đã kết nối thành công với GitHub!');
                 }
             } catch (e) {
@@ -2105,13 +2239,16 @@
                 }
                 return false;
             }
-            const payload = {
-                updatedAt: new Date().toISOString(),
-                profiles: studentState.profiles.map(p => ({ id: p.id, name: p.name })),
-                logs: studentState.logs
-            };
             try {
-                if (manualTrigger) showToast('⏳ Đang đồng bộ Log điểm lên GitHub...');
+                if (manualTrigger) showToast('⏳ Đang đồng bộ & gộp Log điểm lên GitHub...');
+                await loadExternalGitHubScoreLogs();
+
+                const payload = {
+                    updatedAt: new Date().toISOString(),
+                    profiles: studentState.profiles.map(p => ({ id: p.id, name: p.name })),
+                    logs: studentState.logs
+                };
+
                 await upsertFileToGitHub(
                     GITHUB_LOGS_PATH,
                     payload,
@@ -2130,11 +2267,227 @@
                 showToast('Hãy dán GitHub Token và bấm Lưu cấu hình trước nhé!', 'warning');
                 return;
             }
-            showToast('⏳ Đang đồng bộ cả Câu hỏi và Log điểm lên GitHub...');
+            showToast('⏳ Đang đồng bộ Câu hỏi, Video bài giảng và Log điểm lên GitHub...');
             const qOk = await pushQuestionsToGitHub(false);
+            const vOk = await pushVideosToGitHub(false);
             const lOk = await pushScoreLogsToGitHub(false);
-            if (qOk && lOk) {
-                renderGitHubConnectionBanner('✅ Đã đồng bộ thành công cả <strong>cau_hoi_bo_sung.json</strong> và <strong>nhat_ky_diem.json</strong> lên GitHub!', true);
+            if (qOk && lOk && vOk) {
+                renderGitHubConnectionBanner('✅ Đã đồng bộ thành công <strong>cau_hoi_bo_sung.json</strong>, <strong>bai_giang_bo_sung.json</strong> và <strong>nhat_ky_diem.json</strong> lên GitHub!', true);
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 2B. QUẢN LÝ BỔ SUNG VIDEO YOUTUBE THEO CHƯƠNG & ĐỒNG BỘ GITHUB
+        // ---------------------------------------------------------------------
+        function loadCustomVideosFromStorage() {
+            try {
+                const raw = localStorage.getItem(CUSTOM_VIDEOS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        customVideosStore = parsed;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveCustomVideosToStorage() {
+            try {
+                localStorage.setItem(CUSTOM_VIDEOS_STORAGE_KEY, JSON.stringify(customVideosStore));
+            } catch (e) {}
+        }
+
+        async function loadExternalGitHubVideos() {
+            try {
+                const res = await fetch(`./${GITHUB_VIDEOS_PATH}?v=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const list = await res.json();
+                if (!Array.isArray(list)) return;
+
+                const existingKeys = new Set(customVideosStore.map(v => `${v.theoryId}::${extractYouTubeVideoId(v.url)}`));
+                let changed = false;
+                list.forEach(item => {
+                    const vidId = extractYouTubeVideoId(item?.url);
+                    if (item && item.theoryId && vidId) {
+                        const key = `${item.theoryId}::${vidId}`;
+                        if (!existingKeys.has(key)) {
+                            customVideosStore.push({
+                                id: item.id || (Date.now() + Math.floor(Math.random() * 10000)),
+                                subjectId: item.subjectId || item.theoryId.split('-')[0],
+                                theoryId: item.theoryId,
+                                title: item.title || 'Video bài giảng bổ sung',
+                                url: item.url
+                            });
+                            existingKeys.add(key);
+                            changed = true;
+                        }
+                    }
+                });
+                if (changed) saveCustomVideosToStorage();
+            } catch (e) {}
+        }
+
+        async function pushVideosToGitHub(manualTrigger = false) {
+            if (!githubConfig.token) {
+                if (manualTrigger) {
+                    showToast('Vui lòng nhập GitHub Token trước để lưu Video tự động lên GitHub!', 'warning');
+                    openGitHubConfigModal();
+                }
+                return false;
+            }
+            try {
+                if (manualTrigger) showToast('⏳ Đang đồng bộ danh sách Video lên GitHub...');
+                await loadExternalGitHubVideos();
+                await upsertFileToGitHub(
+                    GITHUB_VIDEOS_PATH,
+                    customVideosStore,
+                    `Cập nhật danh sách video bài giảng bổ sung (${customVideosStore.length} video)`
+                );
+                showToast(`☁️ Đã lưu tự động ${customVideosStore.length} video bài giảng lên GitHub!`);
+                return true;
+            } catch (e) {
+                showToast(`❌ Lỗi lưu Video lên GitHub: ${e.message}`, 'warning');
+                return false;
+            }
+        }
+
+        function openVideoManagerModal(defaultSubId = null, defaultTheoryId = null) {
+            const modal = document.getElementById('video-manager-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const subSelect = document.getElementById('vm-subject-select');
+            const targetSub = defaultSubId || (appState.currentView !== 'home' ? appState.currentView : 'toan');
+            subSelect.innerHTML = SUBJECTS.map(s =>
+                `<option value="${s.id}" ${s.id === targetSub ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+            ).join('');
+
+            const statusHint = document.getElementById('vm-sync-status-hint');
+            if (statusHint) {
+                statusHint.textContent = githubConfig.token
+                    ? '☁️ Đã bật tự động lưu lên GitHub (bai_giang_bo_sung.json)'
+                    : '💡 Cài đặt GitHub Token để tự lưu vĩnh viễn lên kho code';
+            }
+
+            onVmSubjectChange(defaultTheoryId);
+            document.getElementById('vm-title-input').value = '';
+            document.getElementById('vm-url-input').value = '';
+        }
+
+        function closeVideoManagerModal() {
+            const modal = document.getElementById('video-manager-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function onVmSubjectChange(preferredTheoryId = null) {
+            const subId = document.getElementById('vm-subject-select').value;
+            const sub = SUBJECTS.find(s => s.id === subId);
+            const chSelect = document.getElementById('vm-chapter-select');
+            if (!sub || !chSelect) return;
+
+            chSelect.innerHTML = sub.theory.map(th =>
+                `<option value="${th.id}" ${th.id === preferredTheoryId ? 'selected' : ''}>${escapeHtml(th.title)}</option>`
+            ).join('');
+            renderVmExistingList();
+        }
+
+        function renderVmExistingList() {
+            const subId = document.getElementById('vm-subject-select').value;
+            const theoryId = document.getElementById('vm-chapter-select').value;
+            const sub = SUBJECTS.find(s => s.id === subId);
+            const th = sub?.theory.find(t => t.id === theoryId);
+            const listEl = document.getElementById('vm-existing-list');
+            if (!th || !listEl) return;
+
+            const allVideos = getTheoryVideoList(th);
+            if (allVideos.length === 0) {
+                listEl.innerHTML = `<div class="p-4 text-center text-slate-400">Chưa có video bài giảng nào trong chương này. Hãy dán link YouTube ở khung trên!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = allVideos.map((v, idx) => `
+                <div class="p-3 flex items-center justify-between gap-2 hover:bg-slate-50">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-slate-800 truncate">${idx + 1}. ${escapeHtml(v.title)}</span>
+                            ${v.isCustom ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">Mới thêm</span>' : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold shrink-0">Mặc định</span>'}
+                        </div>
+                        <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(v.url)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openYouTubePopup('${escapeHtml(v.url)}', '${escapeHtml(v.title)}')"
+                            class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 font-bold text-[11px] transition">
+                            ▶ Xem
+                        </button>
+                        ${v.isCustom ? `
+                            <button type="button" onclick="deleteCustomVideo('${v.customId}')"
+                                class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 font-bold text-[11px] transition" title="Xóa video này">
+                                🗑️
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function handleAddVideoToChapter() {
+            const subId = document.getElementById('vm-subject-select').value;
+            const theoryId = document.getElementById('vm-chapter-select').value;
+            const rawTitle = document.getElementById('vm-title-input').value.trim();
+            const rawUrl = document.getElementById('vm-url-input').value.trim();
+
+            const vidId = extractYouTubeVideoId(rawUrl);
+            if (!vidId) {
+                showToast('Đường dẫn YouTube chưa hợp lệ! Vui lòng kiểm tra lại link video.', 'warning');
+                return;
+            }
+
+            const sub = SUBJECTS.find(s => s.id === subId);
+            const th = sub?.theory.find(t => t.id === theoryId);
+            const existing = getTheoryVideoList(th || { id: theoryId });
+            if (existing.some(v => extractYouTubeVideoId(v.url) === vidId)) {
+                showToast('Video này đã có sẵn trong chương đang chọn rồi!', 'warning');
+                return;
+            }
+
+            const finalTitle = rawTitle || `Bài giảng bổ sung #${existing.length + 1}`;
+            const newEntry = {
+                id: String(Date.now() + Math.floor(Math.random() * 1000)),
+                subjectId: subId,
+                theoryId: theoryId,
+                title: finalTitle,
+                url: `https://www.youtube.com/watch?v=${vidId}`
+            };
+
+            customVideosStore.push(newEntry);
+            saveCustomVideosToStorage();
+
+            const updatedList = getTheoryVideoList(th || { id: theoryId });
+            appState.expandedTheory[theoryId] = true;
+            appState.selectedTheoryVideo[theoryId] = Math.max(0, updatedList.length - 1);
+
+            document.getElementById('vm-title-input').value = '';
+            document.getElementById('vm-url-input').value = '';
+            renderVmExistingList();
+            renderContent();
+
+            if (githubConfig.token && githubConfig.autoSyncVideos) {
+                await pushVideosToGitHub(false);
+            } else {
+                showToast(`🎬 Đã thêm "${finalTitle}" vào chương học!`);
+            }
+        }
+
+        async function deleteCustomVideo(customId) {
+            customVideosStore = customVideosStore.filter(v => String(v.id) !== String(customId));
+            saveCustomVideosToStorage();
+            renderVmExistingList();
+            renderContent();
+            showToast('🗑️ Đã xóa video bài giảng bổ sung.');
+
+            if (githubConfig.token && githubConfig.autoSyncVideos) {
+                await pushVideosToGitHub(false);
             }
         }
 
@@ -2152,11 +2505,11 @@
                     });
                 }
                 if (data && Array.isArray(data.logs)) {
-                    const existingIds = new Set(studentState.logs.map(l => l.id));
+                    const existingIds = new Set(studentState.logs.map(l => String(l.id)));
                     data.logs.forEach(item => {
-                        if (!existingIds.has(item.id)) {
+                        if (!existingIds.has(String(item.id))) {
                             studentState.logs.push(item);
-                            existingIds.add(item.id);
+                            existingIds.add(String(item.id));
                         }
                     });
                     studentState.logs.sort((a, b) => Number(b.id) - Number(a.id));
@@ -2166,7 +2519,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 3. QUẢN LÝ 2 HỌC SINH & NHẬT KÝ LOG ĐIỂM (LOCALSTORAGE + GITHUB)
+        // 3. QUẢN LÝ 2 HỌC SINH, ĐỒNG HỒ LÀM BÀI & NHẬT KÝ LOG ĐIỂM
         // ---------------------------------------------------------------------
         const STUDENT_PROFILES_KEY = 'hoc_tot_lop_8_student_profiles_v1';
         const SCORE_LOGS_KEY = 'hoc_tot_lop_8_score_logs_v1';
@@ -2178,12 +2531,39 @@
                 { id: 'hs2', name: 'Học sinh 2', badgeBg: 'bg-amber-500', lightBg: 'bg-amber-50 border-amber-200 text-amber-900', avatar: '👩‍🎓' }
             ],
             sessions: {
-                hs1: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {} },
-                hs2: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {} }
+                hs1: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} },
+                hs2: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} }
             },
             logs: [],
             logFilterStudent: 'all'
         };
+
+        let quizTimerInterval = null;
+
+        function formatElapsedSeconds(totalSec) {
+            const sec = Math.max(0, Math.floor(totalSec || 0));
+            const mins = Math.floor(sec / 60);
+            const remSec = sec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
+        }
+
+        function startQuizTimerForSubject(subId, forceRestart = false) {
+            const sess = getActiveSession();
+            if (!sess.quizStartTimes) sess.quizStartTimes = {};
+            if (forceRestart || !sess.quizStartTimes[subId]) {
+                sess.quizStartTimes[subId] = Date.now();
+            }
+            if (quizTimerInterval) clearInterval(quizTimerInterval);
+            quizTimerInterval = setInterval(() => {
+                const timerBadge = document.getElementById('live-quiz-timer');
+                if (!timerBadge || appState.currentView !== subId || appState.currentTab !== 'quiz') return;
+                const currentSess = getActiveSession();
+                if (currentSess.quizSubmitted[subId]) return;
+                const startTs = currentSess.quizStartTimes?.[subId] || Date.now();
+                const elapsed = (Date.now() - startTs) / 1000;
+                timerBadge.textContent = `⏱️ ${formatElapsedSeconds(elapsed)}`;
+            }, 1000);
+        }
 
         function loadStudentDataFromStorage() {
             try {
@@ -2230,7 +2610,7 @@
         function getActiveSession() {
             const id = studentState.activeStudentId;
             if (!studentState.sessions[id]) {
-                studentState.sessions[id] = { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {} };
+                studentState.sessions[id] = { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} };
             }
             return studentState.sessions[id];
         }
@@ -2240,6 +2620,9 @@
             studentState.activeStudentId = studentId;
             saveStudentProfiles();
             renderStudentSwitcher();
+            if (appState.currentView !== 'home' && appState.currentTab === 'quiz') {
+                startQuizTimerForSubject(appState.currentView, false);
+            }
             renderContent();
             const st = getActiveStudent();
             showToast(`👤 Đã chuyển sang tài khoản: ${st.name}`);
@@ -2296,7 +2679,7 @@
             updateLogCountBadge();
         }
 
-        async function recordScoreLog(sub, topicName, score10, correctCount, totalQ) {
+        async function recordScoreLog(sub, topicName, score10, correctCount, totalQ, durationSec = 0) {
             const activeSt = getActiveStudent();
             const now = new Date();
             const pad = n => String(n).padStart(2, '0');
@@ -2312,6 +2695,7 @@
                 score: Number(score10),
                 correct: correctCount,
                 total: totalQ,
+                durationSec: Math.round(durationSec || 0),
                 timestamp: timeStr
             };
 
@@ -2422,8 +2806,9 @@
                                 <th class="py-3 px-3.5 font-extrabold">Môn học</th>
                                 <th class="py-3 px-3.5 font-extrabold">Nội dung / Chương</th>
                                 <th class="py-3 px-3.5 font-extrabold text-center">Kết quả</th>
+                                <th class="py-3 px-3.5 font-extrabold text-center">Thời gian làm</th>
                                 <th class="py-3 px-3.5 font-extrabold text-center">Điểm (/10)</th>
-                                <th class="py-3 px-3.5 font-extrabold text-right">Thời gian nộp</th>
+                                <th class="py-3 px-3.5 font-extrabold text-right">Thời điểm nộp</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -2437,6 +2822,7 @@
                                     : Number(log.score) >= 5
                                         ? 'bg-sky-100 text-sky-800'
                                         : 'bg-rose-100 text-rose-800';
+                                const durText = log.durationSec > 0 ? formatElapsedSeconds(log.durationSec) : '—';
 
                                 return `
                                     <tr class="hover:bg-slate-50/80 transition-colors">
@@ -2448,6 +2834,7 @@
                                         <td class="py-3 px-3.5 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(log.subjectName)}</td>
                                         <td class="py-3 px-3.5 text-slate-600 max-w-xs truncate" title="${escapeHtml(log.topicName)}">${escapeHtml(log.topicName)}</td>
                                         <td class="py-3 px-3.5 text-center font-semibold text-slate-700 whitespace-nowrap">${log.correct}/${log.total} câu</td>
+                                        <td class="py-3 px-3.5 text-center font-mono text-xs text-slate-600 whitespace-nowrap">${durText}</td>
                                         <td class="py-3 px-3.5 text-center whitespace-nowrap">
                                             <span class="px-2.5 py-1 rounded-lg font-extrabold text-xs ${scoreColor}">
                                                 ${Number(log.score).toFixed(1)}
@@ -2469,7 +2856,7 @@
                 return;
             }
             const rows = [
-                ['STT', 'HocSinh', 'MonHoc', 'NoiDungChuong', 'SoCauDung', 'TongSoCau', 'DiemThang10', 'ThoiGianNop']
+                ['STT', 'HocSinh', 'MonHoc', 'NoiDungChuong', 'SoCauDung', 'TongSoCau', 'ThoiGianLamBai', 'DiemThang10', 'ThoiDiemNop']
             ];
             studentState.logs.forEach((l, idx) => {
                 rows.push([
@@ -2479,6 +2866,7 @@
                     l.topicName,
                     l.correct,
                     l.total,
+                    l.durationSec > 0 ? formatElapsedSeconds(l.durationSec) : '',
                     Number(l.score).toFixed(1),
                     l.timestamp
                 ]);
@@ -2502,18 +2890,88 @@
         // ---------------------------------------------------------------------
         // 4. HÀM HỖ TRỢ CHUYỂN ĐỔI LINK YOUTUBE & MỞ LIGHTBOX INFOGRAPHIC
         // ---------------------------------------------------------------------
-        function getYouTubeEmbedUrl(rawUrl) {
+        function extractYouTubeVideoId(rawUrl) {
             if (!rawUrl || typeof rawUrl !== 'string') return '';
             const url = rawUrl.trim();
             if (!url) return '';
-            if (url.includes('youtube.com/embed/')) return url;
-
-            const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const regExp = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
             const match = url.match(regExp);
-            if (match && match[1]) {
-                return `https://www.youtube.com/embed/${match[1]}?rel=0`;
+            return (match && match[1]) ? match[1] : '';
+        }
+
+        function getYouTubeEmbedUrl(rawUrl) {
+            const vidId = extractYouTubeVideoId(rawUrl);
+            if (!vidId) return '';
+            return `https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1`;
+        }
+
+        function getYouTubeThumbnailUrl(rawUrl) {
+            const vidId = extractYouTubeVideoId(rawUrl);
+            if (!vidId) return '';
+            return `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
+        }
+
+        function openYouTubePopup(url, title) {
+            const width = Math.min(960, window.screen.width - 40);
+            const height = Math.min(580, window.screen.height - 80);
+            const left = Math.max(0, (window.screen.width - width) / 2);
+            const top = Math.max(0, (window.screen.height - height) / 2);
+            const popup = window.open(
+                url,
+                'HocTot8YouTubePlayer',
+                `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+            );
+            if (!popup) {
+                window.open(url, '_blank', 'noopener,noreferrer');
             }
-            return '';
+        }
+
+        function getTheoryVideoList(item) {
+            const baseList = [];
+            if (Array.isArray(item.videos) && item.videos.length > 0) {
+                item.videos.forEach(v => {
+                    if (v && getYouTubeEmbedUrl(v.url)) {
+                        baseList.push({ title: v.title, url: v.url, isCustom: false });
+                    }
+                });
+            } else if (Array.isArray(item.videoUrl)) {
+                item.videoUrl.forEach((u, idx) => {
+                    if (u && getYouTubeEmbedUrl(u)) {
+                        baseList.push({ title: `Video bài giảng ${idx + 1}`, url: u, isCustom: false });
+                    }
+                });
+            } else if (item.videoUrl && getYouTubeEmbedUrl(item.videoUrl)) {
+                baseList.push({ title: item.title, url: item.videoUrl, isCustom: false });
+            }
+
+            const seenIds = new Set(baseList.map(v => extractYouTubeVideoId(v.url)));
+            customVideosStore.forEach(cv => {
+                if (cv.theoryId === item.id) {
+                    const vidId = extractYouTubeVideoId(cv.url);
+                    if (vidId && !seenIds.has(vidId)) {
+                        seenIds.add(vidId);
+                        baseList.push({
+                            title: cv.title,
+                            url: cv.url,
+                            isCustom: true,
+                            customId: cv.id
+                        });
+                    }
+                }
+            });
+
+            return baseList;
+        }
+
+        function selectTheoryVideo(theoryId, vidIdx) {
+            appState.selectedTheoryVideo[theoryId] = vidIdx;
+            appState.videoPlayerMode[theoryId] = 'embed';
+            renderContent();
+        }
+
+        function setTheoryVideoMode(theoryId, mode) {
+            appState.videoPlayerMode[theoryId] = mode;
+            renderContent();
         }
 
         function openInfographicLightbox(imgUrl, caption) {
@@ -2545,6 +3003,7 @@
                 closeQuizManagerModal();
                 closeScoreLogModal();
                 closeGitHubConfigModal();
+                closeVideoManagerModal();
             }
         });
 
@@ -2554,7 +3013,9 @@
         let appState = {
             currentView: 'home',
             currentTab: 'theory',
-            expandedTheory: {}
+            expandedTheory: {},
+            selectedTheoryVideo: {},
+            videoPlayerMode: {}
         };
 
         function fisherYatesShuffle(arr) {
@@ -2583,6 +3044,7 @@
                 const sess = studentState.sessions[stId];
                 SUBJECTS.forEach(s => {
                     sess.selectedQuizTopic[s.id] = 'all';
+                    sess.quizWrongFilter[s.id] = null;
                     randomizeSubjectQuizOrder(s.id, sess);
                 });
             });
@@ -2634,10 +3096,15 @@
                 if (tabId === 'theory' && targetId) {
                     appState.expandedTheory[targetId] = true;
                 } else if (tabId === 'quiz') {
-                    if (targetId) sess.selectedQuizTopic[viewId] = targetId;
-                    if (!sess.quizSubmitted[viewId]) {
+                    if (targetId) {
+                        sess.selectedQuizTopic[viewId] = targetId;
+                        sess.quizWrongFilter[viewId] = null;
                         randomizeSubjectQuizOrder(viewId, sess);
                     }
+                    if (!sess.quizQuestionOrders[viewId] || sess.quizQuestionOrders[viewId].length !== (SUBJECTS.find(s => s.id === viewId)?.quiz.length || 0)) {
+                        randomizeSubjectQuizOrder(viewId, sess);
+                    }
+                    startQuizTimerForSubject(viewId, false);
                 }
             }
             hideAllSearchDropdowns();
@@ -2651,8 +3118,10 @@
             appState.currentView = subId;
             appState.currentTab = 'quiz';
             sess.selectedQuizTopic[subId] = quizTopicId || 'all';
+            sess.quizWrongFilter[subId] = null;
             sess.quizSubmitted[subId] = false;
             randomizeSubjectQuizOrder(subId, sess);
+            startQuizTimerForSubject(subId, true);
             renderNavigation();
             renderContent();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2663,16 +3132,27 @@
             const sess = getActiveSession();
             if (tabId === 'quiz' && appState.currentView !== 'home') {
                 const subId = appState.currentView;
-                if (!sess.quizSubmitted[subId]) {
+                const sub = SUBJECTS.find(s => s.id === subId);
+                if (!sess.quizQuestionOrders[subId] || sess.quizQuestionOrders[subId].length !== (sub?.quiz.length || 0)) {
                     randomizeSubjectQuizOrder(subId, sess);
                 }
+                startQuizTimerForSubject(subId, false);
             }
             renderContent();
         }
 
         // ---------------------------------------------------------------------
-        // 7. TÌM KIẾM BÀI HỌC NHANH
+        // 7. TÌM KIẾM BÀI HỌC NHANH (HỖ TRỢ TIẾNG VIỆT KHÔNG DẤU)
         // ---------------------------------------------------------------------
+        function removeVietnameseTones(str) {
+            return String(str ?? '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase();
+        }
+
         function buildSearchIndex() {
             const index = [];
             SUBJECTS.forEach(sub => {
@@ -2682,10 +3162,12 @@
                     subjectName: sub.name,
                     tab: 'theory',
                     title: `Môn ${sub.name} Lớp 8`,
-                    snippet: sub.desc
+                    snippet: sub.desc,
+                    normalizedText: removeVietnameseTones(`${sub.name} ${sub.desc}`)
                 });
                 sub.theory.forEach(th => {
                     const cleanText = th.points.join(' ').replace(/<[^>]*>/g, '');
+                    const videoTitles = getTheoryVideoList(th).map(v => v.title).join(' ');
                     index.push({
                         type: 'Lý thuyết',
                         subjectId: sub.id,
@@ -2694,7 +3176,7 @@
                         theoryId: th.id,
                         title: th.title,
                         snippet: `${th.chapter} — ${th.summary}`,
-                        fullText: `${th.title} ${th.chapter} ${th.summary} ${cleanText}`.toLowerCase()
+                        normalizedText: removeVietnameseTones(`${th.title} ${th.chapter} ${th.summary} ${cleanText} ${videoTitles}`)
                     });
                 });
                 sub.docs.forEach(doc => {
@@ -2705,7 +3187,7 @@
                         tab: 'docs',
                         title: doc.title,
                         snippet: `${doc.type} • ${doc.pages} (${doc.size})`,
-                        fullText: `${doc.title} ${doc.type}`.toLowerCase()
+                        normalizedText: removeVietnameseTones(`${doc.title} ${doc.type}`)
                     });
                 });
             });
@@ -2718,17 +3200,14 @@
             const dropdown = document.getElementById(dropdownId);
             if (!dropdown) return;
 
-            const kw = query.trim().toLowerCase();
+            const kw = removeVietnameseTones(query.trim());
             if (!kw) {
                 dropdown.classList.add('hidden');
                 dropdown.innerHTML = '';
                 return;
             }
 
-            const matches = SEARCH_INDEX.filter(item => {
-                const target = item.fullText || `${item.title} ${item.snippet}`.toLowerCase();
-                return target.includes(kw);
-            }).slice(0, 8);
+            const matches = SEARCH_INDEX.filter(item => item.normalizedText.includes(kw)).slice(0, 8);
 
             dropdown.classList.remove('hidden');
             if (matches.length === 0) {
@@ -2804,7 +3283,7 @@
                                 Chào mừng <span class="text-amber-300">${escapeHtml(activeSt.name)}</span> đến với HọcTốt8!
                             </h1>
                             <p class="text-teal-50 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
-                                Hệ thống tóm tắt lý thuyết trọng tâm (kèm Infographic &amp; Video bài giảng), kho đề cương miễn phí và phòng luyện trắc nghiệm tự động lưu dữ liệu lên GitHub.
+                                Hệ thống tóm tắt lý thuyết trọng tâm (kèm trọn bộ Video bài giảng từng bài theo chương), kho đề cương miễn phí và phòng luyện trắc nghiệm tự động lưu dữ liệu lên GitHub.
                             </p>
 
                             <div class="relative max-w-2xl">
@@ -2816,7 +3295,7 @@
                                         </svg>
                                     </div>
                                     <input type="text" id="hero-search-input"
-                                        placeholder="Nhập tên bài học, công thức hoặc chủ đề (VD: Hằng đẳng thức, Mol, Tây Sơn, Excel...)"
+                                        placeholder="Nhập tên bài học, công thức hoặc chủ đề (gõ có dấu hoặc không dấu đều được)..."
                                         class="w-full py-2.5 px-2 text-sm sm:text-base text-slate-800 placeholder-slate-400 focus:outline-none"
                                         oninput="handleGlobalSearch(this.value, 'hero-search-results')"
                                         onfocus="handleGlobalSearch(this.value, 'hero-search-results')">
@@ -2855,7 +3334,7 @@
                                 <p class="text-xs text-slate-500 mt-0.5">
                                     ${recentLogs.length > 0
                                         ? `Gần nhất: <strong>${escapeHtml(recentLogs[0].studentName)}</strong> đạt <strong class="text-emerald-700">${Number(recentLogs[0].score).toFixed(1)}/10</strong> môn ${escapeHtml(recentLogs[0].subjectName)} (${escapeHtml(recentLogs[0].timestamp)})`
-                                        : 'Cài đặt GitHub Token 1 lần để tự động lưu Câu hỏi mới & Log điểm của 2 học sinh lên kho GitHub!'}
+                                        : 'Cài đặt GitHub Token 1 lần để tự động lưu Câu hỏi mới, Video bài giảng & Log điểm của 2 học sinh lên kho GitHub!'}
                                 </p>
                             </div>
                         </div>
@@ -3028,17 +3507,23 @@
             `;
         }
 
-        function renderTheoryMediaBlock(item) {
+        function renderTheoryMediaBlock(subId, item) {
             const infographics = Array.isArray(item.infographicUrl)
                 ? item.infographicUrl.filter(u => u && u.trim() !== '')
                 : (item.infographicUrl && item.infographicUrl.trim() !== '' ? [item.infographicUrl.trim()] : []);
 
-            const embedVideoUrl = getYouTubeEmbedUrl(item.videoUrl);
+            const videoList = getTheoryVideoList(item);
+            if (infographics.length === 0 && videoList.length === 0) return '';
 
-            if (infographics.length === 0 && !embedVideoUrl) return '';
+            const selectedVidIdx = Math.min(appState.selectedTheoryVideo[item.id] || 0, Math.max(0, videoList.length - 1));
+            const currentVid = videoList[selectedVidIdx];
+            const embedVideoUrl = currentVid ? getYouTubeEmbedUrl(currentVid.url) : '';
+            const thumbUrl = currentVid ? getYouTubeThumbnailUrl(currentVid.url) : '';
+            const isLocalFileProtocol = window.location.protocol === 'file:';
+            const playerMode = appState.videoPlayerMode[item.id] || (isLocalFileProtocol ? 'preview' : 'embed');
 
             return `
-                <div class="pt-3 border-t border-slate-200/80 grid grid-cols-1 ${infographics.length > 0 && embedVideoUrl ? 'lg:grid-cols-2' : ''} gap-4">
+                <div class="pt-3 border-t border-slate-200/80 grid grid-cols-1 ${infographics.length > 0 && videoList.length > 0 ? 'lg:grid-cols-2' : ''} gap-4">
                     ${infographics.length > 0 ? `
                         <div class="bg-white rounded-2xl p-3.5 border border-teal-200/80 shadow-2xs space-y-2.5">
                             <div class="flex items-center justify-between">
@@ -3062,25 +3547,83 @@
                         </div>
                     ` : ''}
 
-                    ${embedVideoUrl ? `
-                        <div class="bg-white rounded-2xl p-3.5 border border-rose-200/80 shadow-2xs space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">
-                                    <span>▶️ Video bài giảng YouTube minh họa</span>
+                    ${videoList.length > 0 ? `
+                        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-rose-200/80 shadow-2xs space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-rose-700 flex items-center gap-1.5">
+                                    <span>▶️ Video bài giảng YouTube theo bài học (${videoList.length} bài)</span>
                                 </span>
-                                <span class="text-[11px] font-semibold text-slate-400">Phát trực tiếp</span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="openVideoManagerModal('${subId}', '${item.id}')"
+                                        class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow-2xs transition">
+                                        ➕ Thêm / Sửa Video chương này
+                                    </button>
+                                    <button type="button" onclick="setTheoryVideoMode('${item.id}', '${playerMode === 'embed' ? 'preview' : 'embed'}')"
+                                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+                                        ${playerMode === 'embed' ? '🖼️ Chế độ Xem nhanh' : '📺 Nhúng trực tiếp'}
+                                    </button>
+                                </div>
                             </div>
-                            <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-inner">
-                                <iframe class="w-full h-full"
-                                    src="${escapeHtml(embedVideoUrl)}"
-                                    title="Video bài giảng ${escapeHtml(item.title)}"
-                                    loading="lazy"
-                                    frameborder="0"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                    referrerpolicy="strict-origin-when-cross-origin"
-                                    allowfullscreen>
-                                </iframe>
+
+                            ${videoList.length > 1 ? `
+                                <div class="flex flex-wrap gap-1.5 bg-rose-50/60 p-2 rounded-xl border border-rose-100">
+                                    ${videoList.map((v, vIdx) => {
+                                        const activeVid = vIdx === selectedVidIdx;
+                                        return `
+                                            <button type="button" onclick="selectTheoryVideo('${item.id}', ${vIdx})"
+                                                class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-left transition-all ${activeVid ? 'bg-rose-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200 hover:border-rose-300 hover:text-rose-700'}">
+                                                ${activeVid ? '▶ ' : ''}${escapeHtml(v.title)}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+                                <span class="font-bold truncate">🎬 Đang chọn: ${escapeHtml(currentVid.title)}</span>
+                                <button type="button" onclick="openYouTubePopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
+                                    class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shadow-2xs transition">
+                                    ▶ Mở cửa sổ phát riêng
+                                </button>
                             </div>
+
+                            ${playerMode === 'embed' ? `
+                                <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-inner">
+                                    <iframe class="w-full h-full"
+                                        src="${escapeHtml(embedVideoUrl)}"
+                                        title="Video bài giảng ${escapeHtml(currentVid.title)}"
+                                        loading="lazy"
+                                        frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        referrerpolicy="strict-origin-when-cross-origin"
+                                        allowfullscreen>
+                                    </iframe>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 bg-amber-50/80 border border-amber-200/80 px-3 py-2 rounded-xl">
+                                    <span>💡 Nếu khung video báo lỗi 153 hoặc chủ kênh tắt tính năng nhúng, bấm nút bên cạnh để phát ngay:</span>
+                                    <button type="button" onclick="openYouTubePopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
+                                        class="font-extrabold text-rose-700 hover:underline shrink-0">
+                                        ▶ Phát trên YouTube
+                                    </button>
+                                </div>
+                            ` : `
+                                <div onclick="openYouTubePopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
+                                    class="group relative w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-slate-900 cursor-pointer shadow-inner">
+                                    <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(currentVid.title)}"
+                                        class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/30 to-transparent flex flex-col items-center justify-center p-4 text-center">
+                                        <div class="w-16 h-16 rounded-full bg-rose-600 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-2xl ring-4 ring-white/30 group-hover:scale-110 transition-all mb-3">
+                                            <svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                        <p class="text-white font-display font-extrabold text-sm sm:text-base max-w-md drop-shadow">
+                                            ${escapeHtml(currentVid.title)}
+                                        </p>
+                                        <span class="mt-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-white text-[11px] font-bold">
+                                            Bấm để mở trình phát YouTube HD
+                                        </span>
+                                    </div>
+                                </div>
+                            `}
                         </div>
                     ` : ''}
                 </div>
@@ -3094,7 +3637,10 @@
                         <p class="text-xs sm:text-sm text-slate-500">
                             Kiến thức được hệ thống hóa bám sát <strong>${sub.theory.length} chương</strong> (Học kỳ I &amp; Học kỳ II).
                         </p>
-                        <div class="flex gap-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="openVideoManagerModal('${sub.id}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+                                🎬 + Thêm Video bài giảng
+                            </button>
                             <button onclick="toggleAllTheory('${sub.id}', true)" class="text-xs font-bold text-teal-700 hover:underline">Mở tất cả chương</button>
                             <span class="text-slate-300">|</span>
                             <button onclick="toggleAllTheory('${sub.id}', false)" class="text-xs font-bold text-slate-500 hover:underline">Thu gọn</button>
@@ -3106,7 +3652,7 @@
                         const hasInfographic = Array.isArray(item.infographicUrl)
                             ? item.infographicUrl.some(u => u && u.trim() !== '')
                             : Boolean(item.infographicUrl && item.infographicUrl.trim() !== '');
-                        const hasVideo = Boolean(getYouTubeEmbedUrl(item.videoUrl));
+                        const videoCount = getTheoryVideoList(item).length;
 
                         const semBadge = item.semester === 'HK1'
                             ? 'bg-sky-100 text-sky-800'
@@ -3127,7 +3673,7 @@
                                                 ${item.chapter}
                                             </span>
                                             ${hasInfographic ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">📊 Infographic</span>` : ''}
-                                            ${hasVideo ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">▶️ Video YouTube</span>` : ''}
+                                            ${videoCount > 0 ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">▶️ ${videoCount} Video bài giảng</span>` : ''}
                                         </div>
                                         <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">${item.title}</h3>
                                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${item.summary}</p>
@@ -3150,16 +3696,20 @@
                                             `).join('')}
                                         </ul>
 
-                                        ${renderTheoryMediaBlock(item)}
+                                        ${renderTheoryMediaBlock(sub.id, item)}
 
-                                        ${item.quizTopicId ? `
-                                            <div class="pt-3 border-t border-slate-200/80 flex items-center justify-end">
+                                        <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                                            <button type="button" onclick="openVideoManagerModal('${sub.id}', '${item.id}')"
+                                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition-colors">
+                                                <span>🎬 + Thêm link Video YouTube cho chương này</span>
+                                            </button>
+                                            ${item.quizTopicId ? `
                                                 <button type="button" onclick="jumpToChapterQuiz('${sub.id}', '${item.quizTopicId}')"
                                                     class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition-colors">
                                                     <span>🎯 Luyện trắc nghiệm chương này →</span>
                                                 </button>
-                                            </div>
-                                        ` : ''}
+                                            ` : ''}
+                                        </div>
                                     </div>
                                 ` : ''}
                             </div>
@@ -3200,7 +3750,6 @@
                         </button>
                     </div>
 
-                    <!-- KHU VỰC ĐỀ THI TỰ ĐỘNG ĐỒNG BỘ TỪ THƯ MỤC de_thi/ TRÊN GITHUB -->
                     <div class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-3xl p-5 sm:p-6 border-2 border-blue-200 shadow-sm space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-3.5">
                             <div>
@@ -3264,34 +3813,53 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        ${sub.docs.map((doc, idx) => `
-                            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm hover:border-teal-400 transition-all flex flex-col justify-between gap-4">
-                                <div class="flex items-start gap-3.5">
-                                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 border-rose-200 border flex items-center justify-center font-extrabold text-xs shrink-0">
-                                        PDF
+                        ${sub.docs.map((doc, idx) => {
+                            const isDocx = doc.type.toUpperCase().includes('DOCX') || doc.action;
+                            return `
+                                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm hover:border-teal-400 transition-all flex flex-col justify-between gap-4">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="w-11 h-11 rounded-xl ${isDocx ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-rose-50 text-rose-600 border-rose-200'} border flex items-center justify-center font-extrabold text-xs shrink-0">
+                                            ${isDocx ? 'DOCX' : 'PDF'}
+                                        </div>
+                                        <div>
+                                            <span class="text-[11px] font-bold text-teal-700">${doc.type}</span>
+                                            <h3 class="font-bold text-sm sm:text-base text-slate-800 mt-0.5 leading-snug">${doc.title}</h3>
+                                            <p class="text-xs text-slate-500 mt-1">Dung lượng: ${doc.size} • Độ dài: ${doc.pages}</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <span class="text-[11px] font-bold text-teal-700">${doc.type}</span>
-                                        <h3 class="font-bold text-sm sm:text-base text-slate-800 mt-0.5 leading-snug">${doc.title}</h3>
-                                        <p class="text-xs text-slate-500 mt-1">Dung lượng: ${doc.size} • Độ dài: ${doc.pages}</p>
-                                    </div>
-                                </div>
 
-                                <button onclick="downloadStudyDoc('${sub.id}', ${idx})"
-                                    class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95">
-                                    <span>⬇️ Tải xuống tài liệu</span>
-                                </button>
-                            </div>
-                        `).join('')}
+                                    <button onclick="downloadStudyDoc('${sub.id}', ${idx})"
+                                        class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95">
+                                        <span>⬇️ Tải xuống tài liệu</span>
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 </div>
             `;
         }
 
-        function downloadStudyDoc(subId, docIdx) {
+        async function downloadStudyDoc(subId, docIdx) {
             const sub = SUBJECTS.find(s => s.id === subId);
             if (!sub || !sub.docs[docIdx]) return;
             const doc = sub.docs[docIdx];
+
+            if (doc.action === 'downloadSampleExamDocx') {
+                const examPayload = {
+                    code: 'ĐỀ ÔN TẬP TỔNG HỢP',
+                    title: `ĐỀ ÔN TẬP KIỂM TRA MÔN ${sub.name.toUpperCase()} 8`,
+                    subjectName: `Môn: ${sub.name} 8`,
+                    duration: 'Thời gian: 45 phút (không kể thời gian giao đề)',
+                    mcqs: sub.quiz.map(q => ({ q: q.q, options: q.options })),
+                    essays: [
+                        'Câu 1. Trình bày các công thức trọng tâm đã học trong chương trình học kỳ I.',
+                        'Câu 2. Vận dụng kiến thức giải bài toán thực tế theo hướng dẫn của giáo viên.'
+                    ]
+                };
+                await generateCleanDocxFromJsonExam(examPayload, `De_On_Tap_${sub.name}_Lop_8`);
+                return;
+            }
 
             if (doc.url && doc.url.trim() !== '') {
                 const a = document.createElement('a');
@@ -3302,7 +3870,7 @@
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                showToast(`📥 Đang mở/tải file PDF: "${doc.title}"`);
+                showToast(`📥 Đang mở/tải file: "${doc.title}"`);
                 return;
             }
 
@@ -3340,6 +3908,7 @@
             const sess = getActiveSession();
             const activeSt = getActiveStudent();
             const activeTopic = sess.selectedQuizTopic[sub.id] || 'all';
+            const wrongOnlyIndices = Array.isArray(sess.quizWrongFilter?.[sub.id]) ? sess.quizWrongFilter[sub.id] : null;
             const subAnswers = sess.quizAnswers[sub.id] || {};
             const isSubmitted = !!sess.quizSubmitted[sub.id];
 
@@ -3358,7 +3927,11 @@
             const shuffledOrder = sess.quizQuestionOrders[sub.id];
             const filteredItems = shuffledOrder
                 .map(globalIdx => ({ qObj: sub.quiz[globalIdx], globalIdx }))
-                .filter(item => item.qObj && (activeTopic === 'all' || item.qObj.topicId === activeTopic));
+                .filter(item => {
+                    if (!item.qObj) return false;
+                    if (wrongOnlyIndices) return wrongOnlyIndices.includes(item.globalIdx);
+                    return activeTopic === 'all' || item.qObj.topicId === activeTopic;
+                });
 
             const totalQ = filteredItems.length;
             const answeredCount = filteredItems.filter(item => subAnswers[item.globalIdx] !== undefined).length;
@@ -3375,6 +3948,9 @@
             const letters = ['A', 'B', 'C', 'D'];
             const topicTitleMap = Object.fromEntries((sub.quizTopics || []).map(t => [t.id, t.name]));
 
+            const startTs = sess.quizStartTimes?.[sub.id] || Date.now();
+            const displaySec = isSubmitted ? (sess.quizDurations?.[sub.id] || 0) : Math.floor((Date.now() - startTs) / 1000);
+
             return `
                 <div class="space-y-5">
                     <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-3.5">
@@ -3385,6 +3961,9 @@
                                 </span>
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                     ${activeSt.avatar} Ghi điểm cho: ${escapeHtml(activeSt.name)}
+                                </span>
+                                <span id="live-quiz-timer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-extrabold bg-slate-100 text-slate-800 border border-slate-300">
+                                    ⏱️ ${formatElapsedSeconds(displaySec)}
                                 </span>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -3405,12 +3984,12 @@
 
                         <div class="flex flex-wrap gap-2">
                             <button type="button" onclick="selectQuizTopicFilter('${sub.id}', 'all')"
-                                class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${activeTopic === 'all' ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800'}">
+                                class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${!wrongOnlyIndices && activeTopic === 'all' ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800'}">
                                 Tất cả các chương (${sub.quiz.length} câu)
                             </button>
                             ${(sub.quizTopics || []).map(tp => {
                                 const countInTp = sub.quiz.filter(q => q.topicId === tp.id).length;
-                                const isSel = activeTopic === tp.id;
+                                const isSel = !wrongOnlyIndices && activeTopic === tp.id;
                                 return `
                                     <button type="button" onclick="selectQuizTopicFilter('${sub.id}', '${tp.id}')"
                                         class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all text-left ${isSel ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800'}">
@@ -3427,10 +4006,13 @@
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2 mb-2">
                                         <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-100 text-teal-800">
-                                            ${activeSt.avatar} ${escapeHtml(activeSt.name)} • ${activeTopic === 'all' ? 'Tổng hợp ' + sub.name : (topicTitleMap[activeTopic] || sub.name)}
+                                            ${activeSt.avatar} ${escapeHtml(activeSt.name)} • ${wrongOnlyIndices ? 'Ôn tập câu làm sai' : (activeTopic === 'all' ? 'Tổng hợp ' + sub.name : (topicTitleMap[activeTopic] || sub.name))}
                                         </span>
                                         <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
                                             ✓ Đã lưu vào Log điểm ${githubConfig.token ? '& GitHub' : ''}
+                                        </span>
+                                        <span class="inline-block text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                                            ⏱️ Thời gian: ${formatElapsedSeconds(displaySec)}
                                         </span>
                                     </div>
                                     <div class="flex flex-wrap items-baseline gap-4">
@@ -3447,13 +4029,19 @@
                                     </p>
                                 </div>
                                 <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+                                    ${wrongCount > 0 ? `
+                                        <button onclick="retryWrongQuestions('${sub.id}')"
+                                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition-all">
+                                            <span>🎯 Luyện lại ${wrongCount} câu làm sai</span>
+                                        </button>
+                                    ` : ''}
                                     <button onclick="openScoreLogModal()"
                                         class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition-all">
                                         <span>📊 Mở bảng Log điểm</span>
                                     </button>
                                     <button onclick="resetSubjectQuiz('${sub.id}')"
                                         class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition-all">
-                                        <span>🔄 Làm lại nội dung này</span>
+                                        <span>🔄 Làm lại toàn bộ chương này</span>
                                     </button>
                                 </div>
                             </div>
@@ -3461,7 +4049,7 @@
                     ` : `
                         <div class="bg-white rounded-2xl p-4 border border-slate-200/90 flex flex-wrap items-center justify-between gap-3">
                             <p class="text-xs sm:text-sm text-slate-600">
-                                Đang luyện: <strong class="text-slate-800">${activeTopic === 'all' ? 'Tất cả nội dung' : (topicTitleMap[activeTopic] || '')}</strong>. Chọn đáp án A, B, C hoặc D rồi bấm <strong>Nộp bài</strong>.
+                                Đang luyện: <strong class="text-slate-800">${wrongOnlyIndices ? `Ôn tập ${totalQ} câu làm sai` : (activeTopic === 'all' ? 'Tất cả nội dung' : (topicTitleMap[activeTopic] || ''))}</strong>. Chọn đáp án A, B, C hoặc D rồi bấm <strong>Nộp bài</strong>.
                             </p>
                             <span class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
                                 Đã chọn: ${answeredCount}/${totalQ} câu
@@ -3585,9 +4173,42 @@
         function selectQuizTopicFilter(subId, topicId) {
             const sess = getActiveSession();
             sess.selectedQuizTopic[subId] = topicId;
+            sess.quizWrongFilter[subId] = null;
             sess.quizSubmitted[subId] = false;
             randomizeSubjectQuizOrder(subId, sess);
+            startQuizTimerForSubject(subId, true);
             renderContent();
+        }
+
+        function retryWrongQuestions(subId) {
+            const sub = SUBJECTS.find(s => s.id === subId);
+            if (!sub) return;
+            const sess = getActiveSession();
+            const activeTopic = sess.selectedQuizTopic[subId] || 'all';
+            const prevWrongFilter = Array.isArray(sess.quizWrongFilter?.[subId]) ? sess.quizWrongFilter[subId] : null;
+            const ansObj = sess.quizAnswers[subId] || {};
+
+            const wrongIndices = [];
+            sub.quiz.forEach((q, idx) => {
+                const inScope = prevWrongFilter ? prevWrongFilter.includes(idx) : (activeTopic === 'all' || q.topicId === activeTopic);
+                if (inScope && ansObj[idx] !== q.ans) {
+                    wrongIndices.push(idx);
+                    delete ansObj[idx];
+                }
+            });
+
+            if (wrongIndices.length === 0) {
+                showToast('Tuyệt vời! Bạn không có câu nào làm sai.');
+                return;
+            }
+
+            sess.quizWrongFilter[subId] = wrongIndices;
+            sess.quizSubmitted[subId] = false;
+            randomizeSubjectQuizOrder(subId, sess);
+            startQuizTimerForSubject(subId, true);
+            renderContent();
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+            showToast(`🎯 Đã lọc ${wrongIndices.length} câu làm sai để bạn luyện lại!`);
         }
 
         function reshuffleSubjectQuiz(subId) {
@@ -3617,11 +4238,12 @@
             if (!sub) return;
             const sess = getActiveSession();
             const activeTopic = sess.selectedQuizTopic[subId] || 'all';
+            const wrongOnlyIndices = Array.isArray(sess.quizWrongFilter?.[subId]) ? sess.quizWrongFilter[subId] : null;
             const ansObj = sess.quizAnswers[subId] || {};
 
             const filteredItems = sub.quiz
                 .map((q, idx) => ({ q, idx }))
-                .filter(item => activeTopic === 'all' || item.q.topicId === activeTopic);
+                .filter(item => wrongOnlyIndices ? wrongOnlyIndices.includes(item.idx) : (activeTopic === 'all' || item.q.topicId === activeTopic));
 
             const answeredInFilter = filteredItems.filter(item => ansObj[item.idx] !== undefined).length;
             if (answeredInFilter === 0) {
@@ -3636,16 +4258,23 @@
             const totalQ = filteredItems.length;
             const score10 = totalQ > 0 ? ((correctCount / totalQ) * 10).toFixed(1) : '0.0';
 
+            const startTs = sess.quizStartTimes?.[subId] || Date.now();
+            const durationSec = Math.max(1, Math.round((Date.now() - startTs) / 1000));
+            if (!sess.quizDurations) sess.quizDurations = {};
+            sess.quizDurations[subId] = durationSec;
+
             const topicTitleMap = Object.fromEntries((sub.quizTopics || []).map(t => [t.id, t.name]));
-            const topicLabel = activeTopic === 'all' ? 'Tổng hợp tất cả chương' : (topicTitleMap[activeTopic] || activeTopic);
+            const topicLabel = wrongOnlyIndices
+                ? `Ôn tập ${totalQ} câu làm sai`
+                : (activeTopic === 'all' ? 'Tổng hợp tất cả chương' : (topicTitleMap[activeTopic] || activeTopic));
 
             sess.quizSubmitted[subId] = true;
             renderContent();
             window.scrollTo({ top: 180, behavior: 'smooth' });
 
             const activeSt = getActiveStudent();
-            showToast(`📊 Đã ghi điểm ${score10}/10 cho ${activeSt.name} vào Nhật ký Log điểm!`);
-            await recordScoreLog(sub, topicLabel, score10, correctCount, totalQ);
+            showToast(`📊 Đã ghi điểm ${score10}/10 (${formatElapsedSeconds(durationSec)}) cho ${activeSt.name} vào Nhật ký Log điểm!`);
+            await recordScoreLog(sub, topicLabel, score10, correctCount, totalQ, durationSec);
         }
 
         function resetSubjectQuiz(subId) {
@@ -3660,8 +4289,10 @@
                     delete sess.quizAnswers[subId][idx];
                 }
             });
+            sess.quizWrongFilter[subId] = null;
             sess.quizSubmitted[subId] = false;
             randomizeSubjectQuizOrder(subId, sess);
+            startQuizTimerForSubject(subId, true);
             renderContent();
         }
 
@@ -4200,6 +4831,7 @@
                     sess.quizAnswers[subId] = {};
                     sess.quizSubmitted[subId] = false;
                     sess.selectedQuizTopic[subId] = 'all';
+                    sess.quizWrongFilter[subId] = null;
                     randomizeSubjectQuizOrder(subId, sess);
                 });
             });
@@ -4263,6 +4895,7 @@
                     sess.quizAnswers[sub.id] = {};
                     sess.quizSubmitted[sub.id] = false;
                     sess.selectedQuizTopic[sub.id] = 'all';
+                    sess.quizWrongFilter[sub.id] = null;
                     randomizeSubjectQuizOrder(sub.id, sess);
                 });
             });
@@ -4355,8 +4988,14 @@
             loadStudentDataFromStorage();
             await loadExternalGitHubScoreLogs();
             renderStudentSwitcher();
-            await loadExternalGitHubQuestions();
+
+            loadCustomVideosFromStorage();
+            await loadExternalGitHubVideos();
+
             loadCustomQuizzesFromStorage();
+            await loadExternalGitHubQuestions();
+            updateCustomQuizHeaderBadge();
+
             initAllStudentSessions();
             renderNavigation();
             renderContent();
