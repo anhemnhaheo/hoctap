@@ -212,7 +212,7 @@
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span class="text-[11px] text-slate-500">
-                            ✨ Mọi thay đổi được lưu đồng bộ đám mây (không lưu cứng trong code)
+                            ✨ Mọi thay đổi được lưu đồng bộ đám mây (không lưu trong bộ nhớ trình duyệt)
                         </span>
                         <button type="button" id="vm-save-btn" onclick="handleSaveVideoToChapter()"
                             class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
@@ -339,7 +339,7 @@
 
                 <button id="qm-btn-reset-default" onclick="restoreDefaultQuizzes()"
                     class="hidden mb-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
-                    ↺ Xóa cache trình duyệt
+                    ↺ Tải lại từ đám mây
                 </button>
             </div>
 
@@ -549,11 +549,11 @@
     <!-- ================= JAVASCRIPT DATA & LOGIC ================= -->
     <script>
         // ---------------------------------------------------------------------
-        // 0. ĐƯỜNG DẪN ĐỒNG BỘ DỮ LIỆU CHẠY NGẦM TỰ ĐỘNG
+        // 0. ĐƯỜNG DẪN ĐỒNG BỘ DỮ LIỆU CHẠY NGẦM TỰ ĐỘNG (100% LƯU TRÊN GOOGLE DRIVE)
         // ---------------------------------------------------------------------
         const CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwHwf3YPvea7-5R1sNGqwizzo-YeiyMb4GcEX-YihAiaoMUegb-apEMjLy_LGmiMqn8DA/exec';
 
-        // Bộ 20 video bài giảng khởi tạo ban đầu (sẽ tự động đẩy lên Google Drive ở lần đầu tiên và quản lý động hoàn toàn)
+        // Bộ 24 video bài giảng khởi tạo ban đầu (tự động đẩy lên Google Drive ở lần đầu tiên và quản lý động hoàn toàn)
         const INITIAL_SEED_VIDEOS = [
             { id: 'seed-1', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 1: Đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=TC0pph9uBe4' },
             { id: 'seed-2', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 2: Đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=Dk1KNo88UHU' },
@@ -1574,7 +1574,7 @@
         ];
 
         // ---------------------------------------------------------------------
-        // 1B. HỆ THỐNG TỰ ĐỘNG QUÉT KHO ĐỀ THI (FOLDER: de_thi/)
+        // 1B. HỆ THỐNG TỰ ĐỘNG QUÉT KHO ĐỀ THI (FOLDER: de_thi/ TRÊN GOOGLE DRIVE)
         // ---------------------------------------------------------------------
         const CLOUD_EXAMS_FOLDER = 'de_thi';
         let cloudFolderExams = [];
@@ -1786,10 +1786,9 @@
         }
 
         // ---------------------------------------------------------------------
-        // 2. HỆ THỐNG ĐỒNG BỘ DỮ LIỆU CHẠY NGẦM TỰ ĐỘNG
+        // 2. HỆ THỐNG ĐỒNG BỘ DỮ LIỆU 100% TRÊN GOOGLE DRIVE (KHÔNG LƯU LOCALSTORAGE)
         // ---------------------------------------------------------------------
-        const CUSTOM_VIDEOS_STORAGE_KEY = 'hoc_tot_lop_8_cloud_videos_v2';
-        let videosStore = []; // Toàn bộ video của mọi chương được lưu hoàn toàn trên Google Drive
+        let videosStore = JSON.parse(JSON.stringify(INITIAL_SEED_VIDEOS));
         let editingVideoId = null;
 
         async function postActionToCloud(action, dataPayload) {
@@ -1857,7 +1856,7 @@
                 const res = await postActionToCloud('save_logs', payload);
                 if (res && res.data && Array.isArray(res.data.logs)) {
                     studentState.logs = res.data.logs;
-                    saveScoreLogs();
+                    updateLogCountBadge();
                     renderScoreLogModalContent();
                 }
                 if (manualTrigger) showToast(`☁️ Đã đồng bộ Nhật ký điểm (${studentState.logs.length} lượt)!`);
@@ -1875,7 +1874,7 @@
             const data = await res.json();
             if (!data.ok) throw new Error(data.error || 'Lỗi tải dữ liệu đồng bộ');
 
-            // 1. Gộp Log điểm & tên Bảo An / Phúc An
+            // 1. Nạp Log điểm & tên Bảo An / Phúc An từ Google Drive
             if (data.scoreLogs) {
                 if (Array.isArray(data.scoreLogs.profiles)) {
                     data.scoreLogs.profiles.forEach(remoteProf => {
@@ -1884,22 +1883,24 @@
                             localProf.name = remoteProf.name;
                         }
                     });
-                    saveStudentProfiles();
                 }
                 if (Array.isArray(data.scoreLogs.logs)) {
                     const existingIds = new Set(studentState.logs.map(l => String(l.id)));
                     data.scoreLogs.logs.forEach(item => {
                         if (!existingIds.has(String(item.id))) {
-                            studentState.logs.push(item);
+                            studentState.logs.push({
+                                ...item,
+                                studentName: item.studentName === 'Học sinh 1' ? 'Bảo An' : (item.studentName === 'Học sinh 2' ? 'Phúc An' : item.studentName)
+                            });
                             existingIds.add(String(item.id));
                         }
                     });
                     studentState.logs.sort((a, b) => Number(b.id) - Number(a.id));
-                    saveScoreLogs();
+                    updateLogCountBadge();
                 }
             }
 
-            // 2. Đồng bộ danh sách Video từ Google Drive (bai_giang_bo_sung.json)
+            // 2. Nạp danh sách Video từ Google Drive (bai_giang_bo_sung.json)
             if (Array.isArray(data.videos)) {
                 if (data.videos.length > 0) {
                     videosStore = data.videos.map((item, idx) => ({
@@ -1909,24 +1910,19 @@
                         title: item.title || `Bài giảng #${idx + 1}`,
                         url: item.url || ''
                     })).filter(v => extractYouTubeVideoId(v.url));
-                    saveVideosToStorage();
                 } else {
-                    // Lần đầu tiên trên Google Drive chưa có file video -> tự động khởi tạo & đẩy bộ video mẫu lên Google Drive
-                    if (videosStore.length === 0) {
-                        videosStore = JSON.parse(JSON.stringify(INITIAL_SEED_VIDEOS));
-                        saveVideosToStorage();
-                    }
+                    // Lần đầu tiên trên Google Drive chưa có file video -> tự động khởi tạo & đẩy bộ 24 video mẫu lên Google Drive
+                    videosStore = JSON.parse(JSON.stringify(INITIAL_SEED_VIDEOS));
                     await pushVideosToCloud(false);
                 }
             }
 
-            // 3. Gộp Câu hỏi bổ sung
+            // 3. Nạp Câu hỏi bổ sung từ Google Drive (cau_hoi_bo_sung.json)
             if (Array.isArray(data.questions) && data.questions.length > 0) {
                 const parsed = validateQmJson(JSON.stringify(data.questions));
                 if (parsed.valid.length > 0) {
                     cloudSyncedQuestions = parsed.valid;
                     mergeQuestionsIntoSubjects(parsed.valid, 'append');
-                    saveCustomQuizzesToStorage();
                 }
             }
 
@@ -1946,27 +1942,6 @@
         // ---------------------------------------------------------------------
         // 2B. QUẢN LÝ (THÊM / SỬA / XÓA) VIDEO YOUTUBE LƯU TRÊN GOOGLE DRIVE
         // ---------------------------------------------------------------------
-        function loadVideosFromStorage() {
-            try {
-                const raw = localStorage.getItem(CUSTOM_VIDEOS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        videosStore = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {}
-            videosStore = JSON.parse(JSON.stringify(INITIAL_SEED_VIDEOS));
-            saveVideosToStorage();
-        }
-
-        function saveVideosToStorage() {
-            try {
-                localStorage.setItem(CUSTOM_VIDEOS_STORAGE_KEY, JSON.stringify(videosStore));
-            } catch (e) {}
-        }
-
         async function pushVideosToCloud(manualTrigger = false) {
             if (!CLOUD_WEBAPP_URL) return false;
             try {
@@ -2143,7 +2118,6 @@
                     target.theoryId = theoryId;
                     target.title = rawTitle || target.title;
                     target.url = cleanUrl;
-                    saveVideosToStorage();
                     cancelEditVideo();
                     renderContent();
                     showToast(`💾 Đã cập nhật video "${target.title}"!`);
@@ -2169,7 +2143,6 @@
             };
 
             videosStore.push(newEntry);
-            saveVideosToStorage();
 
             const updatedList = getTheoryVideoList(th || { id: theoryId });
             appState.expandedTheory[theoryId] = true;
@@ -2189,7 +2162,6 @@
                 cancelEditVideo();
             }
             videosStore = videosStore.filter(v => String(v.id) !== String(videoId));
-            saveVideosToStorage();
             renderVmExistingList();
             renderContent();
             showToast('🗑️ Đã xóa video bài giảng và cập nhật đồng bộ.');
@@ -2200,9 +2172,6 @@
         // ---------------------------------------------------------------------
         // 3. QUẢN LÝ BẢO AN & PHÚC AN, ĐỒNG HỒ LÀM BÀI & NHẬT KÝ LOG ĐIỂM
         // ---------------------------------------------------------------------
-        const STUDENT_PROFILES_KEY = 'hoc_tot_lop_8_student_profiles_v1';
-        const SCORE_LOGS_KEY = 'hoc_tot_lop_8_score_logs_v1';
-
         let studentState = {
             activeStudentId: 'hs1',
             profiles: [
@@ -2244,49 +2213,6 @@
             }, 1000);
         }
 
-        function loadStudentDataFromStorage() {
-            try {
-                const rawProfiles = localStorage.getItem(STUDENT_PROFILES_KEY);
-                if (rawProfiles) {
-                    const parsed = JSON.parse(rawProfiles);
-                    if (Array.isArray(parsed.profiles) && parsed.profiles.length === 2) {
-                        if (parsed.profiles[0].name === 'Học sinh 1') parsed.profiles[0].name = 'Bảo An';
-                        if (parsed.profiles[1].name === 'Học sinh 2') parsed.profiles[1].name = 'Phúc An';
-                        studentState.profiles = parsed.profiles;
-                    }
-                    if (parsed.activeStudentId === 'hs1' || parsed.activeStudentId === 'hs2') {
-                        studentState.activeStudentId = parsed.activeStudentId;
-                    }
-                }
-                const rawLogs = localStorage.getItem(SCORE_LOGS_KEY);
-                if (rawLogs) {
-                    const parsedLogs = JSON.parse(rawLogs);
-                    if (Array.isArray(parsedLogs)) {
-                        studentState.logs = parsedLogs.map(l => ({
-                            ...l,
-                            studentName: l.studentName === 'Học sinh 1' ? 'Bảo An' : (l.studentName === 'Học sinh 2' ? 'Phúc An' : l.studentName)
-                        }));
-                    }
-                }
-            } catch (e) {}
-        }
-
-        function saveStudentProfiles() {
-            try {
-                localStorage.setItem(STUDENT_PROFILES_KEY, JSON.stringify({
-                    activeStudentId: studentState.activeStudentId,
-                    profiles: studentState.profiles
-                }));
-            } catch (e) {}
-        }
-
-        function saveScoreLogs() {
-            try {
-                localStorage.setItem(SCORE_LOGS_KEY, JSON.stringify(studentState.logs));
-            } catch (e) {}
-            updateLogCountBadge();
-        }
-
         function getActiveStudent() {
             return studentState.profiles.find(p => p.id === studentState.activeStudentId) || studentState.profiles[0];
         }
@@ -2305,7 +2231,6 @@
         function switchActiveStudent(studentId) {
             if (studentState.activeStudentId === studentId) return;
             studentState.activeStudentId = studentId;
-            saveStudentProfiles();
             renderStudentSwitcher();
             if (appState.currentView !== 'home' && appState.currentTab === 'quiz') {
                 startQuizTimerForSubject(appState.currentView, false);
@@ -2327,8 +2252,6 @@
             studentState.logs.forEach(l => {
                 if (l.studentId === studentId) l.studentName = trimmed;
             });
-            saveStudentProfiles();
-            saveScoreLogs();
             renderStudentSwitcher();
             renderScoreLogModalContent();
             renderContent();
@@ -2385,7 +2308,7 @@
             };
 
             studentState.logs.unshift(entry);
-            saveScoreLogs();
+            updateLogCountBadge();
             await pushScoreLogsToCloud(false);
         }
 
@@ -2561,7 +2484,7 @@
         async function clearScoreLogs() {
             if (studentState.logs.length === 0) return;
             studentState.logs = [];
-            saveScoreLogs();
+            updateLogCountBadge();
             renderScoreLogModalContent();
             showToast('🗑️ Đã xóa toàn bộ nhật ký điểm số.');
             await pushScoreLogsToCloud(false);
@@ -2718,7 +2641,6 @@
             const termInfo = PERIODIC_EXAM_TERMS.find(t => t.id === termId);
             if (!termInfo) return [];
 
-            // 1. Lấy các câu hỏi được gắn trực tiếp mã kỳ thi (VD: toan-gk1 hoặc gk1)
             const directIndices = [];
             sub.quiz.forEach((q, idx) => {
                 const tid = String(q.topicId || '').toLowerCase();
@@ -2727,7 +2649,6 @@
                 }
             });
 
-            // 2. Lấy các câu hỏi thuộc các chương của học kỳ tương ứng
             const matchingChapterIds = new Set(
                 (sub.theory || [])
                     .filter(th => !th.semester || th.semester.includes(termInfo.semesterMatch) || th.semester.includes('HK1 & HK2'))
@@ -2740,12 +2661,10 @@
                 }
             });
 
-            // 3. Nếu ngân hàng câu hỏi của môn còn ít hơn 20 câu, bổ sung thêm câu từ toàn môn để đủ 20 câu mỗi đề
             const allIndices = sub.quiz.map((_, idx) => idx);
             let basePool = [...directIndices, ...semesterIndices];
             if (basePool.length === 0) basePool = [...allIndices];
 
-            // Tính số lượng đề thi (tối thiểu 4 đề mẫu để học sinh luyện tập)
             const totalExams = Math.max(4, Math.ceil(basePool.length / EXAM_SIZE_QUESTIONS));
             const exams = [];
 
@@ -2757,12 +2676,10 @@
                         chosen.push(basePool[(start + k) % basePool.length]);
                     }
                 } else {
-                    // Xoay vòng danh sách pool để mỗi đề có thứ tự/tổ hợp khác nhau, đủ 20 câu (hoặc tối đa số câu hiện có)
                     const rotated = basePool.map((_, i) => basePool[(i + eIdx * 3) % basePool.length]);
                     for (const idx of rotated) {
                         if (chosen.length < EXAM_SIZE_QUESTIONS && !chosen.includes(idx)) chosen.push(idx);
                     }
-                    // Bổ sung từ toàn môn nếu chưa đủ 20 câu
                     const rotatedAll = allIndices.map((_, i) => allIndices[(i + eIdx * 2) % allIndices.length]);
                     for (const idx of rotatedAll) {
                         if (chosen.length < EXAM_SIZE_QUESTIONS && !chosen.includes(idx)) chosen.push(idx);
@@ -4136,9 +4053,8 @@
         }
 
         // ---------------------------------------------------------------------
-        // 10. QUẢN LÝ NHẬP / XUẤT ĐỀ + TỰ ĐỘNG ĐỒNG BỘ
+        // 10. QUẢN LÝ NHẬP / XUẤT ĐỀ + ĐỒNG BỘ 100% TRÊN GOOGLE DRIVE
         // ---------------------------------------------------------------------
-        const CUSTOM_QUIZ_STORAGE_KEY = 'hoc_tot_lop_8_custom_quizzes_v2';
         const DEFAULT_QUIZ_SNAPSHOT = {};
         SUBJECTS.forEach(s => {
             DEFAULT_QUIZ_SNAPSHOT[s.id] = {
@@ -4190,38 +4106,6 @@
             return affectedSubIds;
         }
 
-        function loadCustomQuizzesFromStorage() {
-            try {
-                const raw = localStorage.getItem(CUSTOM_QUIZ_STORAGE_KEY);
-                if (!raw) {
-                    updateCustomQuizHeaderBadge();
-                    return;
-                }
-                const savedMap = JSON.parse(raw);
-                SUBJECTS.forEach(sub => {
-                    if (savedMap[sub.id]) {
-                        sub.quizTopics = savedMap[sub.id].quizTopics || sub.quizTopics;
-                        sub.quiz = savedMap[sub.id].quiz || sub.quiz;
-                    }
-                });
-            } catch (e) {}
-            updateCustomQuizHeaderBadge();
-        }
-
-        function saveCustomQuizzesToStorage() {
-            try {
-                const payload = {};
-                SUBJECTS.forEach(sub => {
-                    payload[sub.id] = {
-                        quizTopics: sub.quizTopics,
-                        quiz: sub.quiz
-                    };
-                });
-                localStorage.setItem(CUSTOM_QUIZ_STORAGE_KEY, JSON.stringify(payload));
-            } catch (e) {}
-            updateCustomQuizHeaderBadge();
-        }
-
         function getTotalDefaultQuestionCount() {
             return Object.values(DEFAULT_QUIZ_SNAPSHOT).reduce((sum, item) => sum + item.quiz.length, 0);
         }
@@ -4234,7 +4118,6 @@
             const totalNow = getTotalCurrentQuestionCount();
             const totalDef = getTotalDefaultQuestionCount();
             const diff = totalNow - totalDef;
-            const hasLocalCustom = !!localStorage.getItem(CUSTOM_QUIZ_STORAGE_KEY);
 
             const badge = document.getElementById('header-custom-quiz-badge');
             const resetBtn = document.getElementById('qm-btn-reset-default');
@@ -4242,18 +4125,15 @@
 
             if (expTotalEl) expTotalEl.textContent = totalNow;
 
-            if (diff > 0 || hasLocalCustom) {
+            if (diff > 0) {
                 if (badge) {
                     badge.classList.remove('hidden');
-                    badge.textContent = diff > 0 ? `+${diff}` : `${totalNow}`;
+                    badge.textContent = `+${diff}`;
                 }
-            } else if (badge) {
-                badge.classList.add('hidden');
-            }
-
-            if (resetBtn) {
-                if (hasLocalCustom) resetBtn.classList.remove('hidden');
-                else resetBtn.classList.add('hidden');
+                if (resetBtn) resetBtn.classList.remove('hidden');
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (resetBtn) resetBtn.classList.add('hidden');
             }
         }
 
@@ -4628,13 +4508,13 @@
                 });
             });
 
-            saveCustomQuizzesToStorage();
+            updateCustomQuizHeaderBadge();
             clearQmPreview();
             closeQuizManagerModal();
 
             const targetSubId = affectedSubIds[0];
             navigateTo(targetSubId, 'quiz');
-            showToast(`🎉 Đã nạp ${countAdded} câu hỏi mới và tự động lưu đồng bộ!`);
+            showToast(`🎉 Đã nạp ${countAdded} câu hỏi mới và tự động lưu lên Google Drive!`);
 
             await pushQuestionsToCloud(false);
         }
@@ -4667,32 +4547,16 @@
             document.getElementById('qm-paste-textarea').value = JSON.stringify(sample, null, 2);
         }
 
-        function restoreDefaultQuizzes() {
-            localStorage.removeItem(CUSTOM_QUIZ_STORAGE_KEY);
+        async function restoreDefaultQuizzes() {
             SUBJECTS.forEach(sub => {
                 if (DEFAULT_QUIZ_SNAPSHOT[sub.id]) {
                     sub.quizTopics = JSON.parse(JSON.stringify(DEFAULT_QUIZ_SNAPSHOT[sub.id].quizTopics));
                     sub.quiz = JSON.parse(JSON.stringify(DEFAULT_QUIZ_SNAPSHOT[sub.id].quiz));
                 }
             });
-            if (cloudSyncedQuestions.length > 0) {
-                mergeQuestionsIntoSubjects(cloudSyncedQuestions, 'append');
-            }
-            ['hs1', 'hs2'].forEach(stId => {
-                const sess = studentState.sessions[stId];
-                SUBJECTS.forEach(sub => {
-                    sess.quizAnswers[sub.id] = {};
-                    sess.quizSubmitted[sub.id] = false;
-                    sess.selectedQuizTopic[sub.id] = 'all';
-                    sess.selectedExamIndex[sub.id] = 0;
-                    sess.quizWrongFilter[sub.id] = null;
-                    randomizeSubjectQuizOrder(sub.id, sess);
-                });
-            });
             updateCustomQuizHeaderBadge();
             closeQuizManagerModal();
-            renderContent();
-            showToast('↺ Đã xóa bộ nhớ tạm trình duyệt và tải lại dữ liệu chuẩn!');
+            await pullAllFromCloud(true);
         }
 
         function escapeCsvVal(val) {
@@ -4774,11 +4638,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            loadStudentDataFromStorage();
             renderStudentSwitcher();
-
-            loadVideosFromStorage();
-            loadCustomQuizzesFromStorage();
             updateCustomQuizHeaderBadge();
 
             initAllStudentSessions();
