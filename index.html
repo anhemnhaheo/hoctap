@@ -132,8 +132,8 @@
 
                     <button onclick="openVideoManagerModal()"
                         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-extrabold transition-all active:scale-95"
-                        title="Bổ sung link Video YouTube vào các chương lý thuyết">
-                        <span>🎬 Thêm Video</span>
+                        title="Quản lý, thêm, sửa và xóa link Video YouTube theo chương">
+                        <span>🎬 Video bài giảng</span>
                     </button>
 
                     <button onclick="openQuizManagerModal('import')"
@@ -156,17 +156,17 @@
     <!-- ================= TOAST NOTIFICATION ================= -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ================= MODAL BỔ SUNG & QUẢN LÝ VIDEO BÀI GIẢNG YOUTUBE ================= -->
+    <!-- ================= MODAL QUẢN LÝ (THÊM / SỬA / XÓA) VIDEO BÀI GIẢNG YOUTUBE ================= -->
     <div id="video-manager-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeVideoManagerModal()"></div>
         <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
             <div class="bg-gradient-to-r from-rose-700 via-rose-600 to-pink-600 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div>
                     <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>🎬 Bổ Sung Video Bài Giảng YouTube Theo Chương</span>
+                        <span>🎬 Quản Lý Video Bài Giảng YouTube Theo Chương</span>
                     </h3>
                     <p class="text-xs text-rose-100 mt-0.5">
-                        Dán link YouTube để thêm vào chương học &amp; tự động lưu đồng bộ đám mây
+                        Thêm mới, chỉnh sửa link/tiêu đề hoặc xóa video — tự động đồng bộ trên mọi thiết bị
                     </p>
                 </div>
                 <button onclick="closeVideoManagerModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -184,14 +184,21 @@
                     </div>
                     <div>
                         <label class="block text-xs font-extrabold text-slate-700 mb-1">2. Chọn Chương lý thuyết</label>
-                        <select id="vm-chapter-select" onchange="renderVmExistingList()"
+                        <select id="vm-chapter-select" onchange="onVmChapterChange()"
                             class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-rose-500 outline-none font-bold text-slate-800">
                         </select>
                     </div>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-3">
-                    <p class="text-xs font-extrabold text-rose-900">➕ Thêm Video YouTube mới vào chương đang chọn:</p>
+                <!-- Form Thêm mới hoặc Sửa (Edit) Video -->
+                <div id="vm-form-box" class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-3 transition-all">
+                    <div class="flex items-center justify-between gap-2">
+                        <p id="vm-form-heading" class="text-xs font-extrabold text-rose-900">➕ Thêm Video YouTube mới vào chương đang chọn:</p>
+                        <button type="button" id="vm-cancel-edit-btn" onclick="cancelEditVideo()"
+                            class="hidden px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold transition">
+                            ✕ Hủy chỉnh sửa
+                        </button>
+                    </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Tiêu đề bài giảng (VD: Bài 1: Đơn thức – Cô Vương Hạnh)</label>
                         <input type="text" id="vm-title-input" placeholder="Nhập tên bài giảng hiển thị trên nút chọn..."
@@ -200,14 +207,14 @@
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Đường dẫn Video YouTube (hỗ trợ youtube.com/watch?v=..., youtu.be/..., shorts/...)</label>
                         <input type="url" id="vm-url-input" placeholder="https://www.youtube.com/watch?v=..."
-                            onkeydown="if(event.key==='Enter') handleAddVideoToChapter()"
+                            onkeydown="if(event.key==='Enter') handleSaveVideoToChapter()"
                             class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-rose-500 outline-none font-mono">
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span class="text-[11px] text-slate-500">
-                            ✨ Video sẽ tự động lưu đồng bộ ngay sau khi thêm
+                            ✨ Mọi thay đổi được lưu đồng bộ đám mây (không lưu cứng trong code)
                         </span>
-                        <button type="button" onclick="handleAddVideoToChapter()"
+                        <button type="button" id="vm-save-btn" onclick="handleSaveVideoToChapter()"
                             class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95">
                             ✅ Lưu Video vào chương
                         </button>
@@ -222,7 +229,7 @@
                             ☁️ Đồng bộ toàn bộ Video ngay
                         </button>
                     </div>
-                    <div id="vm-existing-list" class="border border-slate-200 rounded-2xl divide-y divide-slate-100 max-h-56 overflow-y-auto bg-white text-xs"></div>
+                    <div id="vm-existing-list" class="border border-slate-200 rounded-2xl divide-y divide-slate-100 max-h-64 overflow-y-auto bg-white text-xs"></div>
                 </div>
             </div>
         </div>
@@ -473,7 +480,7 @@
                             </div>
                             <div class="bg-white p-2.5 rounded-xl border border-slate-200">
                                 <strong class="text-slate-800">Mã cột ChuyenDe &amp; DapAnDung:</strong><br>
-                                • <code>ChuyenDe</code>: Điền <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code> (hoặc mã như <code>toan-c3</code>, hoặc nhập tên chương mới).<br>
+                                • <code>ChuyenDe</code>: Điền <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>, hoặc <code>gk1</code>, <code>ck1</code>, <code>gk2</code>, <code>ck2</code>.<br>
                                 • <code>DapAnDung</code>: Điền <code>A</code>, <code>B</code>, <code>C</code> hoặc <code>D</code>.
                             </div>
                         </div>
@@ -546,8 +553,36 @@
         // ---------------------------------------------------------------------
         const CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwHwf3YPvea7-5R1sNGqwizzo-YeiyMb4GcEX-YihAiaoMUegb-apEMjLy_LGmiMqn8DA/exec';
 
+        // Bộ 20 video bài giảng khởi tạo ban đầu (sẽ tự động đẩy lên Google Drive ở lần đầu tiên và quản lý động hoàn toàn)
+        const INITIAL_SEED_VIDEOS = [
+            { id: 'seed-1', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 1: Đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=TC0pph9uBe4' },
+            { id: 'seed-2', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 2: Đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=Dk1KNo88UHU' },
+            { id: 'seed-3', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 3: Phép cộng và phép trừ đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=BvhCEVdwKZo' },
+            { id: 'seed-4', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 4: Phép nhân đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=A8keWKg7MKE' },
+            { id: 'seed-5', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 5: Phép chia đa thức cho đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=fIRJTTGyCfQ' },
+            { id: 'seed-6', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 6: Hiệu hai bình phương. Bình phương của một tổng/hiệu', url: 'https://www.youtube.com/watch?v=54RUmXZ1Whg' },
+            { id: 'seed-7', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 7: Lập phương của một tổng. Lập phương của một hiệu', url: 'https://www.youtube.com/watch?v=tltN0TRgiB8' },
+            { id: 'seed-8', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 8: Tổng và hiệu hai lập phương', url: 'https://www.youtube.com/watch?v=4B-6j1wfLh4' },
+            { id: 'seed-9', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 9: Phân tích đa thức thành nhân tử', url: 'https://www.youtube.com/watch?v=UuA9GzhWmo4' },
+            { id: 'seed-10', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 10: Tứ giác (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=ouGQUeExsb0' },
+            { id: 'seed-11', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 11: Hình thang cân (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=zN-xw_-Ihi0' },
+            { id: 'seed-12', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 12: Hình bình hành (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=T4xgjV2io7g' },
+            { id: 'seed-13', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 13: Hình chữ nhật (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=T5XTbRBtHfc' },
+            { id: 'seed-14', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 14: Hình thoi và hình vuông (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=7ausuuIn-UI' },
+            { id: 'seed-15', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 15: Định lí Thalès trong tam giác', url: 'https://www.youtube.com/watch?v=yf8Sy2Uacr8' },
+            { id: 'seed-16', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 16: Đường trung bình của tam giác', url: 'https://www.youtube.com/watch?v=gS54fCk9X0c' },
+            { id: 'seed-17', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 17: Tính chất đường phân giác của tam giác', url: 'https://www.youtube.com/watch?v=RomXaRX1QY8' },
+            { id: 'seed-18', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 33: Hai tam giác đồng dạng', url: 'https://www.youtube.com/watch?v=DSaKTM_Kv-0' },
+            { id: 'seed-19', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 34: Ba trường hợp đồng dạng của hai tam giác', url: 'https://www.youtube.com/watch?v=Cg2oc7-0UIw' },
+            { id: 'seed-20', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 35: Định lí Pythagore và ứng dụng', url: 'https://www.youtube.com/watch?v=FzEG52BEK8c' },
+            { id: 'seed-21', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 27: Khái niệm hàm số và đồ thị của hàm số', url: 'https://www.youtube.com/watch?v=Po1jmH4dEGc' },
+            { id: 'seed-22', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 28: Hàm số bậc nhất và đồ thị của hàm số bậc nhất', url: 'https://www.youtube.com/watch?v=dyczTI2Dy4o' },
+            { id: 'seed-23', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 29: Hệ số góc của đường thẳng', url: 'https://www.youtube.com/watch?v=4nKh_at_ccQ' },
+            { id: 'seed-24', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 30: Kết quả có thể và kết quả thuận lợi', url: 'https://www.youtube.com/watch?v=LK0A51hTVkY' }
+        ];
+
         // ---------------------------------------------------------------------
-        // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (GDPT 2018)
+        // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (GDPT 2018 - KHÔNG GẮN LINK CỨNG TRONG CODE)
         // ---------------------------------------------------------------------
         const SUBJECTS = [
             {
@@ -568,13 +603,6 @@
                         title: 'Chương 1: Đa thức nhiều biến',
                         summary: 'Đơn thức, đa thức nhiều biến, các phép cộng, trừ, nhân đa thức và chia đa thức cho đơn thức.',
                         infographicUrl: '',
-                        videos: [
-                            { title: 'Bài 1: Đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=TC0pph9uBe4' },
-                            { title: 'Bài 2: Đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=Dk1KNo88UHU' },
-                            { title: 'Bài 3: Phép cộng và phép trừ đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=BvhCEVdwKZo' },
-                            { title: 'Bài 4: Phép nhân đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=A8keWKg7MKE' },
-                            { title: 'Bài 5: Phép chia đa thức cho đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=fIRJTTGyCfQ' }
-                        ],
                         points: [
                             '<strong>Đơn thức nhiều biến:</strong> Là biểu thức đại số chỉ gồm một số, một biến hoặc một tích giữa các số và các biến. Bậc của đơn thức (khác 0) là tổng số mũ của tất cả các biến.',
                             '<strong>Thu gọn đa thức:</strong> Nhóm các hạng tử đồng dạng (có cùng phần biến) rồi cộng/trừ các hệ số với nhau.',
@@ -590,12 +618,6 @@
                         title: 'Chương 2: Hằng đẳng thức đáng nhớ & Ứng dụng',
                         summary: 'Bảy hằng đẳng thức cơ bản và các phương pháp phân tích đa thức thành nhân tử.',
                         infographicUrl: '',
-                        videos: [
-                            { title: 'Bài 6: Hiệu hai bình phương. Bình phương của một tổng/hiệu', url: 'https://www.youtube.com/watch?v=54RUmXZ1Whg' },
-                            { title: 'Bài 7: Lập phương của một tổng. Lập phương của một hiệu', url: 'https://www.youtube.com/watch?v=tltN0TRgiB8' },
-                            { title: 'Bài 8: Tổng và hiệu hai lập phương', url: 'https://www.youtube.com/watch?v=4B-6j1wfLh4' },
-                            { title: 'Bài 9: Phân tích đa thức thành nhân tử', url: 'https://www.youtube.com/watch?v=UuA9GzhWmo4' }
-                        ],
                         points: [
                             '<strong>1. Bình phương của một tổng:</strong> <span class="math-formula">(A + B)² = A² + 2AB + B²</span>',
                             '<strong>2. Bình phương của một hiệu:</strong> <span class="math-formula">(A - B)² = A² - 2AB + B²</span>',
@@ -615,13 +637,6 @@
                         title: 'Chương 3: Tứ giác (Hình thang, Hình bình hành, HCN, Hình thoi, Hình vuông)',
                         summary: 'Tổng các góc của tứ giác, bảng phân biệt Tính chất và Dấu hiệu nhận biết các tứ giác đặc biệt.',
                         infographicUrl: '',
-                        videos: [
-                            { title: 'Bài 10: Tứ giác (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=ouGQUeExsb0' },
-                            { title: 'Bài 11: Hình thang cân (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=zN-xw_-Ihi0' },
-                            { title: 'Bài 12: Hình bình hành (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=T4xgjV2io7g' },
-                            { title: 'Bài 13: Hình chữ nhật (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=T5XTbRBtHfc' },
-                            { title: 'Bài 14: Hình thoi và hình vuông (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=7ausuuIn-UI' }
-                        ],
                         points: [
                             '<strong>Định lý tổng các góc tứ giác:</strong> Tổng 4 góc trong bằng <span class="math-formula">360°</span>; tổng 4 góc ngoài (mỗi đỉnh chọn 1 góc ngoài) cũng bằng <span class="math-formula">360°</span>.',
                             `<div class="w-full mt-2 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
@@ -748,14 +763,6 @@
                         title: 'Chương 4: Định lí Thalès & Tam giác đồng dạng',
                         summary: 'Tỉ số đoạn thẳng, đường trung bình tam giác, đường phân giác và 3 trường hợp đồng dạng.',
                         infographicUrl: '',
-                        videos: [
-                            { title: 'Bài 15: Định lí Thalès trong tam giác', url: 'https://www.youtube.com/watch?v=yf8Sy2Uacr8' },
-                            { title: 'Bài 16: Đường trung bình của tam giác', url: 'https://www.youtube.com/watch?v=gS54fCk9X0c' },
-                            { title: 'Bài 17: Tính chất đường phân giác của tam giác', url: 'https://www.youtube.com/watch?v=RomXaRX1QY8' },
-                            { title: 'Bài 33: Hai tam giác đồng dạng', url: 'https://www.youtube.com/watch?v=DSaKTM_Kv-0' },
-                            { title: 'Bài 34: Ba trường hợp đồng dạng của hai tam giác', url: 'https://www.youtube.com/watch?v=Cg2oc7-0UIw' },
-                            { title: 'Bài 35: Định lí Pythagore và ứng dụng', url: 'https://www.youtube.com/watch?v=FzEG52BEK8c' }
-                        ],
                         points: [
                             '<strong>Định lí Thalès:</strong> Đường thẳng song song với một cạnh của tam giác và cắt hai cạnh còn lại định ra trên hai cạnh đó các đoạn thẳng tương ứng tỉ lệ: <span class="math-formula">AD/AB = AE/AC</span>.',
                             '<strong>Đường trung bình của tam giác:</strong> Song song với cạnh thứ ba và bằng nửa cạnh ấy: <span class="math-formula">MN = ½ BC</span>.',
@@ -771,12 +778,6 @@
                         title: 'Chương 5: Hàm số bậc nhất & Dữ liệu - Xác suất',
                         summary: 'Tọa độ trong mặt phẳng Oxy, đồ thị hàm số y = ax + b (a ≠ 0) và xác suất thực nghiệm.',
                         infographicUrl: '',
-                        videos: [
-                            { title: 'Bài 27: Khái niệm hàm số và đồ thị của hàm số', url: 'https://www.youtube.com/watch?v=Po1jmH4dEGc' },
-                            { title: 'Bài 28: Hàm số bậc nhất và đồ thị của hàm số bậc nhất', url: 'https://www.youtube.com/watch?v=dyczTI2Dy4o' },
-                            { title: 'Bài 29: Hệ số góc của đường thẳng', url: 'https://www.youtube.com/watch?v=4nKh_at_ccQ' },
-                            { title: 'Bài 30: Kết quả có thể và kết quả thuận lợi', url: 'https://www.youtube.com/watch?v=LK0A51hTVkY' }
-                        ],
                         points: [
                             '<strong>Hàm số bậc nhất:</strong> Có dạng <span class="math-formula">y = ax + b (a ≠ 0)</span>. Đồ thị là một đường thẳng cắt trục tung tại điểm <span class="math-formula">(0; b)</span>.',
                             '<strong>Vị trí tương đối 2 đường thẳng:</strong> Song song khi <span class="math-formula">a = a\', b ≠ b\'</span>; Cắt nhau khi <span class="math-formula">a ≠ a\'</span>; Trùng nhau khi <span class="math-formula">a = a\', b = b\'</span>.',
@@ -885,7 +886,6 @@
                         title: 'Chương 1: Truyện lịch sử & Thơ Đường luật',
                         summary: 'Đặc trưng cốt truyện, nhân vật lịch sử và quy tắc niêm, luật, đối trong thơ thất ngôn bát cú / tứ tuyệt.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Truyện lịch sử:</strong> Lấy đề tài từ các sự kiện, nhân vật có thật trong lịch sử; kết hợp giữa sự thật lịch sử và hư cấu nghệ thuật nhằm tái hiện không khí thời đại.',
                             '<strong>Thơ thất ngôn bát cú Đường luật:</strong> Gồm 8 câu, mỗi câu 7 chữ; chia 4 phần: <em>Đề (1-2) – Thực (3-4) – Luận (5-6) – Kết (7-8)</em>.',
@@ -900,7 +900,6 @@
                         title: 'Chương 2: Văn bản nghị luận & Văn bản thông tin',
                         summary: 'Mối quan hệ giữa luận đề, luận điểm, lí lẽ, bằng chứng và cách trình bày văn bản thông tin giải thích hiện tượng tự nhiên.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Cấu trúc văn bản nghị luận:</strong> Luận đề (vấn đề trung tâm) → Các luận điểm chính → Lí lẽ sắc bén + Bằng chứng xác thực.',
                             '<strong>Văn bản thông tin giải thích hiện tượng tự nhiên:</strong> Thường triển khai theo trình tự nguyên nhân – kết quả, sử dụng thuật ngữ khoa học và phương tiện phi ngôn ngữ.'
@@ -914,7 +913,6 @@
                         title: 'Chương 3: Truyện cười, Hài kịch & Thơ tự do',
                         summary: 'Thủ pháp gây cười, xung đột kịch và mạch cảm xúc phóng khoáng trong thơ tự do.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Truyện cười & Hài kịch:</strong> Tạo tiếng cười thông qua sự mâu thuẫn giữa cái bên trong và cái bên ngoài, thói hư tật xấu của con người.',
                             '<strong>Thơ tự do:</strong> Không bị ràng buộc bởi số chữ trong một dòng, số dòng trong một khổ hay quy tắc niêm luật cố định.'
@@ -928,7 +926,6 @@
                         title: 'Chương 4: Thực hành Tiếng Việt & Tập làm văn',
                         summary: 'Biện pháp tu từ đảo ngữ, câu hỏi tu từ, nghĩa tường minh - hàm ý và dàn ý bài văn nghị luận.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Đảo ngữ:</strong> Thay đổi trật tự thông thường của từ ngữ trong câu để nhấn mạnh đặc điểm, cảm xúc.',
                             '<strong>Nghĩa tường minh & Hàm ý:</strong> Nghĩa tường minh diễn đạt trực tiếp; hàm ý suy ra từ ngữ cảnh.',
@@ -1000,7 +997,6 @@
                         title: 'Chương 1: Leisure Time, Life in the Countryside & Teenagers',
                         summary: 'Động từ chỉ sự yêu thích (V-ing / to-V), So sánh hơn của trạng từ và Câu ghép (Compound sentences).',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Unit 1 (Verbs of liking):</strong> <em>detest, fancy, dislike, enjoy, mind</em> + <span class="math-formula">V-ing</span>; <em>like, love, hate, prefer</em> + <span class="math-formula">V-ing / to-V</span>.',
                             '<strong>Unit 2 (Comparative adverbs):</strong> Trạng từ ngắn: <span class="math-formula">adv + -er + than</span>; Trạng từ dài: <span class="math-formula">more/less + adv + than</span>.',
@@ -1015,7 +1011,6 @@
                         title: 'Chương 2: Ethnic Groups, Customs & Traditions, Lifestyles',
                         summary: 'Danh từ đếm được/không đếm được, Mạo từ (a/an/the/zero) & Thì tương lai đơn / Câu điều kiện loại 1.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Unit 4 (Nouns & Questions):</strong> Phân biệt danh từ đếm được (<em>a stilt house</em>) và không đếm được (<em>sticky rice</em>).',
                             '<strong>Unit 5 (Articles):</strong> Dùng <em>the</em> trước nhạc cụ, tên dân tộc; dùng <em>zero article (Ø)</em> trước bữa ăn, môn thể thao.',
@@ -1030,7 +1025,6 @@
                         title: 'Chương 3: Environmental Protection, Shopping & Natural Disasters',
                         summary: 'Mệnh đề trạng ngữ chỉ thời gian, Hiện tại đơn mang nghĩa tương lai & Quá khứ tiếp diễn.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Unit 7 (Time clauses):</strong> Dùng liên từ <em>when, while, before, after, as soon as, until</em>.',
                             '<strong>Unit 8 (Present Simple for future):</strong> Diễn tả lịch trình tàu xe, giờ mở/đóng cửa cố định.',
@@ -1045,7 +1039,6 @@
                         title: 'Chương 4: Communication, Science & Technology, Life on Other Planets',
                         summary: 'Giới từ chỉ thời gian & nơi chốn, Đại từ sở hữu (mine, yours, ours...) và Câu tường thuật.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Unit 10 (Possessive pronouns):</strong> <span class="math-formula">mine, yours, his, hers, ours, theirs</span>.',
                             '<strong>Unit 11–12 (Reported Speech):</strong> Lùi thì động từ và đổi trạng từ thời gian/nơi chốn.'
@@ -1111,7 +1104,6 @@
                         title: 'Chương 1: Phản ứng hóa học & Mol - Nồng độ dung dịch',
                         summary: 'Biến đổi vật lí – hóa học, lập phương trình hóa học, định luật bảo toàn khối lượng, mol, tỉ khối khí, độ tan, nồng độ dung dịch và hiệu suất phản ứng.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>1. Biến đổi vật lí &amp; Biến đổi hóa học:</strong><br>• <em>Biến đổi vật lí:</em> Chất chỉ biến đổi về trạng thái, hình dạng, kích thước (ví dụ: nước đá tan chảy, hòa tan đường vào nước), <strong>không</strong> tạo ra chất mới.<br>• <em>Biến đổi hóa học:</em> Có sự tạo thành <strong>chất mới</strong> có tính chất khác chất ban đầu (ví dụ: sắt bị gỉ, đốt cháy than).',
                             '<strong>2. Định luật bảo toàn khối lượng (ĐLBTKL):</strong><br><span class="math-formula">m<sub>A</sub> + m<sub>B</sub> = m<sub>C</sub> + m<sub>D</sub></span> (với phản ứng A + B → C + D).',
@@ -1127,7 +1119,6 @@
                         title: 'Chương 2: Acid – Base – pH – Oxide – Muối',
                         summary: 'Tính chất hóa học đặc trưng và cách nhận biết các hợp chất vô cơ cơ bản.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Acid (HCl, H₂SO₄...):</strong> Làm quỳ tím hóa <strong>đỏ</strong>; tác dụng với nhiều kim loại (Mg, Zn, Fe...) giải phóng khí H₂.',
                             '<strong>Base (NaOH, Ca(OH)₂...):</strong> Base tan (kiềm) làm quỳ tím hóa <strong>xanh</strong>, làm phenolphthalein không màu hóa <strong>hồng</strong>.',
@@ -1142,7 +1133,6 @@
                         title: 'Chương 3: Khối lượng riêng & Áp suất',
                         summary: 'Khối lượng riêng của chất, áp suất trên một bề mặt, áp suất chất lỏng, khí quyển và lực đẩy Archimedes.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Khối lượng riêng:</strong> <span class="math-formula">D = m / V</span> (kg/m³ hoặc g/cm³).',
                             '<strong>Áp suất chất rắn:</strong> <span class="math-formula">p = F / S</span> (đơn vị: Pa hoặc N/m²).',
@@ -1157,7 +1147,6 @@
                         title: 'Chương 4: Tác dụng làm quay của lực & Điện học',
                         summary: 'Moment lực, đòn bẩy, dòng điện, nguồn điện và tác dụng của dòng điện.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Moment lực:</strong> Đặc trưng cho tác dụng làm quay của lực quanh một trục.',
                             '<strong>Chiều dòng điện quy ước:</strong> Đi từ cực dương qua dây dẫn tới cực âm của nguồn điện.'
@@ -1171,7 +1160,6 @@
                         title: 'Chương 5: Nhiệt học & Sinh học cơ thể người',
                         summary: 'Năng lượng nhiệt, truyền nhiệt, sự nở vì nhiệt và các hệ cơ quan trong cơ thể người.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Truyền nhiệt:</strong> Dẫn nhiệt, Đối lưu và Bức xạ nhiệt.',
                             '<strong>Máu & Hệ tuần hoàn:</strong> Hồng cầu vận chuyển O₂/CO₂; Bạch cầu bảo vệ cơ thể; Tiểu cầu giúp đông máu.'
@@ -1251,7 +1239,6 @@
                         title: 'Chương 1: Lịch sử thế giới cận đại & Cách mạng công nghiệp',
                         summary: 'Các cuộc cách mạng tư sản tiêu biểu (Anh, Mỹ, Pháp) và tác động của Cách mạng công nghiệp thế kỷ XVIII–XIX.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Cách mạng tư sản Anh, Bắc Mỹ & Pháp (1789):</strong> Lật đổ chế độ phong kiến/thực dân, mở đường cho chủ nghĩa tư bản phát triển.',
                             '<strong>Cách mạng công nghiệp (bắt đầu từ nước Anh):</strong> Chuyển từ lao động thủ công sang lao động bằng máy móc.'
@@ -1265,7 +1252,6 @@
                         title: 'Chương 2: Việt Nam từ thế kỷ XVI đến đầu thế kỷ XX',
                         summary: 'Phong trào Tây Sơn và cuộc kháng chiến chống thực dân Pháp xâm lược.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Phong trào Tây Sơn (1771–1789):</strong> Đánh tan quân Xiêm tại <em>Rạch Gầm – Xoài Mút (1785)</em> và đại phá 29 vạn quân Thanh tại <em>Ngọc Hồi – Đống Đa (1789)</em>.',
                             '<strong>Kháng chiến chống Pháp (1858–cuối TK XIX):</strong> Phong trào Cần vương và khởi nghĩa Yên Thế.'
@@ -1279,7 +1265,6 @@
                         title: 'Chương 3: Vị trí địa lý, Địa hình & Khí hậu Việt Nam',
                         summary: 'Đặc điểm vị trí chiến lược, cấu trúc địa hình đồi núi và tính chất nhiệt đới ẩm gió mùa.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Địa hình:</strong> Đồi núi chiếm 3/4 diện tích; hai hướng chính là Tây Bắc – Đông Nam và vòng cung.',
                             '<strong>Khí hậu:</strong> Nhiệt đới ẩm gió mùa, phân hóa đa dạng.'
@@ -1293,7 +1278,6 @@
                         title: 'Chương 4: Thủy văn, Thổ nhưỡng & Biển đảo Việt Nam',
                         summary: 'Mạng lưới sông ngòi, ba nhóm đất chính và chủ quyền biển đảo Việt Nam.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Ba nhóm đất chính:</strong> Đất feralit ở đồi núi, đất phù sa ở đồng bằng và đất mùn núi cao.',
                             '<strong>Biển đảo Việt Nam:</strong> Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa).'
@@ -1359,7 +1343,6 @@
                         title: 'Chương 1: Lịch sử phát triển máy tính & Thông tin số',
                         summary: 'Các thế hệ máy tính điện tử và đặc điểm thông tin trong môi trường số.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>5 thế hệ máy tính:</strong> Đèn điện tử chân không → Bóng bán dẫn → Mạch tích hợp IC → Vi xử lý → Trí tuệ nhân tạo AI.',
                             '<strong>Thông tin số:</strong> Dễ sao chép, lan truyền nhanh, cần kiểm chứng độ tin cậy.'
@@ -1373,7 +1356,6 @@
                         title: 'Chương 2: Đạo đức, Pháp luật & Văn hóa trong môi trường số',
                         summary: 'Ứng xử văn minh trên mạng và tôn trọng bản quyền.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Tôn trọng bản quyền:</strong> Ghi rõ nguồn trích dẫn, không sao chép hoặc phát tán trái phép sản phẩm số có bản quyền.'
                         ]
@@ -1386,7 +1368,6 @@
                         title: 'Chương 3: Bảng tính điện tử nâng cao (Excel)',
                         summary: 'Địa chỉ tương đối/tuyệt đối, Sắp xếp và Lọc dữ liệu (Filter).',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Địa chỉ tuyệt đối ($A$1):</strong> Cố định cả cột và hàng bằng dấu <span class="math-formula">$</span> (phím tắt <strong>F4</strong>).'
                         ]
@@ -1399,7 +1380,6 @@
                         title: 'Chương 4: Lập trình trực quan Scratch (Biến, Rẽ nhánh & Lặp)',
                         summary: 'Sử dụng biến nhớ, biểu thức điều kiện và các cấu trúc điều khiển.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Biến (Variable):</strong> Vùng nhớ được đặt tên lưu trữ giá trị thay đổi trong quá trình chạy chương trình.'
                         ]
@@ -1462,7 +1442,6 @@
                         title: 'Chương 1: Tự hào truyền thống dân tộc & Tôn trọng sự đa dạng',
                         summary: 'Giữ gìn bản sắc văn hóa dân tộc Việt Nam và tôn trọng sự đa dạng của các dân tộc.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Truyền thống dân tộc:</strong> Yêu nước, đoàn kết, hiếu học, tôn sư trọng đạo, cần cù lao động.'
                         ]
@@ -1475,7 +1454,6 @@
                         title: 'Chương 2: Lao động cần cù, sáng tạo & Bảo vệ lẽ phải',
                         summary: 'Rèn luyện thái độ học tập tích cực và bản lĩnh bảo vệ điều đúng đắn.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Bảo vệ lẽ phải:</strong> Ủng hộ, tuân theo và bảo vệ những điều đúng đắn, phù hợp với đạo lý và pháp luật.'
                         ]
@@ -1488,7 +1466,6 @@
                         title: 'Chương 3: Bảo vệ môi trường & Phòng chống bạo lực gia đình',
                         summary: 'Trách nhiệm bảo vệ tài nguyên thiên nhiên và kỹ năng tự bảo vệ trước bạo lực.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Đường dây nóng bảo vệ trẻ em miễn phí 24/7:</strong> <strong>111</strong>.'
                         ]
@@ -1501,7 +1478,6 @@
                         title: 'Chương 4: Lập kế hoạch chi tiêu & Phòng ngừa tai nạn vũ khí, cháy nổ',
                         summary: 'Quản lý tiền tiêu vặt hợp lý và tuân thủ quy định an toàn phòng cháy chữa cháy.',
                         infographicUrl: '',
-                        videoUrl: '',
                         points: [
                             '<strong>Số điện thoại cứu hỏa khẩn cấp:</strong> <strong>114</strong>.'
                         ]
@@ -1812,8 +1788,9 @@
         // ---------------------------------------------------------------------
         // 2. HỆ THỐNG ĐỒNG BỘ DỮ LIỆU CHẠY NGẦM TỰ ĐỘNG
         // ---------------------------------------------------------------------
-        const CUSTOM_VIDEOS_STORAGE_KEY = 'hoc_tot_lop_8_custom_videos_v1';
-        let customVideosStore = []; // [{ id, subjectId, theoryId, title, url }]
+        const CUSTOM_VIDEOS_STORAGE_KEY = 'hoc_tot_lop_8_cloud_videos_v2';
+        let videosStore = []; // Toàn bộ video của mọi chương được lưu hoàn toàn trên Google Drive
+        let editingVideoId = null;
 
         async function postActionToCloud(action, dataPayload) {
             if (!CLOUD_WEBAPP_URL) return null;
@@ -1922,28 +1899,25 @@
                 }
             }
 
-            // 2. Gộp Video bổ sung
+            // 2. Đồng bộ danh sách Video từ Google Drive (bai_giang_bo_sung.json)
             if (Array.isArray(data.videos)) {
-                const existingKeys = new Set(customVideosStore.map(v => `${v.theoryId}::${extractYouTubeVideoId(v.url)}`));
-                let vidChanged = false;
-                data.videos.forEach(item => {
-                    const vidId = extractYouTubeVideoId(item?.url);
-                    if (item && item.theoryId && vidId) {
-                        const key = `${item.theoryId}::${vidId}`;
-                        if (!existingKeys.has(key)) {
-                            customVideosStore.push({
-                                id: item.id || (Date.now() + Math.floor(Math.random() * 10000)),
-                                subjectId: item.subjectId || item.theoryId.split('-')[0],
-                                theoryId: item.theoryId,
-                                title: item.title || 'Video bài giảng bổ sung',
-                                url: item.url
-                            });
-                            existingKeys.add(key);
-                            vidChanged = true;
-                        }
+                if (data.videos.length > 0) {
+                    videosStore = data.videos.map((item, idx) => ({
+                        id: String(item.id || `drv-${idx}-${Date.now()}`),
+                        subjectId: item.subjectId || (item.theoryId ? item.theoryId.split('-')[0] : 'toan'),
+                        theoryId: item.theoryId || 'toan-c1',
+                        title: item.title || `Bài giảng #${idx + 1}`,
+                        url: item.url || ''
+                    })).filter(v => extractYouTubeVideoId(v.url));
+                    saveVideosToStorage();
+                } else {
+                    // Lần đầu tiên trên Google Drive chưa có file video -> tự động khởi tạo & đẩy bộ video mẫu lên Google Drive
+                    if (videosStore.length === 0) {
+                        videosStore = JSON.parse(JSON.stringify(INITIAL_SEED_VIDEOS));
+                        saveVideosToStorage();
                     }
-                });
-                if (vidChanged) saveCustomVideosToStorage();
+                    await pushVideosToCloud(false);
+                }
             }
 
             // 3. Gộp Câu hỏi bổ sung
@@ -1970,23 +1944,26 @@
         }
 
         // ---------------------------------------------------------------------
-        // 2B. QUẢN LÝ BỔ SUNG VIDEO YOUTUBE THEO CHƯƠNG
+        // 2B. QUẢN LÝ (THÊM / SỬA / XÓA) VIDEO YOUTUBE LƯU TRÊN GOOGLE DRIVE
         // ---------------------------------------------------------------------
-        function loadCustomVideosFromStorage() {
+        function loadVideosFromStorage() {
             try {
                 const raw = localStorage.getItem(CUSTOM_VIDEOS_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        customVideosStore = parsed;
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        videosStore = parsed;
+                        return;
                     }
                 }
             } catch (e) {}
+            videosStore = JSON.parse(JSON.stringify(INITIAL_SEED_VIDEOS));
+            saveVideosToStorage();
         }
 
-        function saveCustomVideosToStorage() {
+        function saveVideosToStorage() {
             try {
-                localStorage.setItem(CUSTOM_VIDEOS_STORAGE_KEY, JSON.stringify(customVideosStore));
+                localStorage.setItem(CUSTOM_VIDEOS_STORAGE_KEY, JSON.stringify(videosStore));
             } catch (e) {}
         }
 
@@ -1994,8 +1971,8 @@
             if (!CLOUD_WEBAPP_URL) return false;
             try {
                 if (manualTrigger) showToast('⏳ Đang đồng bộ danh sách Video...');
-                await postActionToCloud('save_videos', customVideosStore);
-                if (manualTrigger) showToast(`☁️ Đã đồng bộ ${customVideosStore.length} video bài giảng!`);
+                await postActionToCloud('save_videos', videosStore);
+                if (manualTrigger) showToast(`☁️ Đã đồng bộ ${videosStore.length} video bài giảng!`);
                 return true;
             } catch (e) {
                 if (manualTrigger) showToast(`❌ Lỗi đồng bộ Video: ${e.message}`, 'warning');
@@ -2014,18 +1991,19 @@
                 `<option value="${s.id}" ${s.id === targetSub ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
             ).join('');
 
+            cancelEditVideo();
             onVmSubjectChange(defaultTheoryId);
-            document.getElementById('vm-title-input').value = '';
-            document.getElementById('vm-url-input').value = '';
         }
 
         function closeVideoManagerModal() {
+            cancelEditVideo();
             const modal = document.getElementById('video-manager-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
         function onVmSubjectChange(preferredTheoryId = null) {
+            cancelEditVideo();
             const subId = document.getElementById('vm-subject-select').value;
             const sub = SUBJECTS.find(s => s.id === subId);
             const chSelect = document.getElementById('vm-chapter-select');
@@ -2034,6 +2012,66 @@
             chSelect.innerHTML = sub.theory.map(th =>
                 `<option value="${th.id}" ${th.id === preferredTheoryId ? 'selected' : ''}>${escapeHtml(th.title)}</option>`
             ).join('');
+            renderVmExistingList();
+        }
+
+        function onVmChapterChange() {
+            cancelEditVideo();
+            renderVmExistingList();
+        }
+
+        function startEditVideo(videoId) {
+            const target = videosStore.find(v => String(v.id) === String(videoId));
+            if (!target) return;
+
+            editingVideoId = String(target.id);
+            document.getElementById('vm-title-input').value = target.title;
+            document.getElementById('vm-url-input').value = target.url;
+
+            const box = document.getElementById('vm-form-box');
+            const heading = document.getElementById('vm-form-heading');
+            const saveBtn = document.getElementById('vm-save-btn');
+            const cancelBtn = document.getElementById('vm-cancel-edit-btn');
+
+            if (box) {
+                box.classList.remove('bg-rose-50/60', 'border-rose-200');
+                box.classList.add('bg-amber-50', 'border-amber-400', 'ring-2', 'ring-amber-300/40');
+            }
+            if (heading) heading.textContent = `✏️ Đang chỉnh sửa video: "${target.title}"`;
+            if (saveBtn) {
+                saveBtn.textContent = '💾 Cập nhật Video';
+                saveBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+                saveBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            }
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+            document.getElementById('vm-title-input').focus();
+            renderVmExistingList();
+        }
+
+        function cancelEditVideo() {
+            editingVideoId = null;
+            const titleEl = document.getElementById('vm-title-input');
+            const urlEl = document.getElementById('vm-url-input');
+            if (titleEl) titleEl.value = '';
+            if (urlEl) urlEl.value = '';
+
+            const box = document.getElementById('vm-form-box');
+            const heading = document.getElementById('vm-form-heading');
+            const saveBtn = document.getElementById('vm-save-btn');
+            const cancelBtn = document.getElementById('vm-cancel-edit-btn');
+
+            if (box) {
+                box.classList.add('bg-rose-50/60', 'border-rose-200');
+                box.classList.remove('bg-amber-50', 'border-amber-400', 'ring-2', 'ring-amber-300/40');
+            }
+            if (heading) heading.textContent = '➕ Thêm Video YouTube mới vào chương đang chọn:';
+            if (saveBtn) {
+                saveBtn.textContent = '✅ Lưu Video vào chương';
+                saveBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+                saveBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+            }
+            if (cancelBtn) cancelBtn.classList.add('hidden');
             renderVmExistingList();
         }
 
@@ -2051,32 +2089,37 @@
                 return;
             }
 
-            listEl.innerHTML = allVideos.map((v, idx) => `
-                <div class="p-3 flex items-center justify-between gap-2 hover:bg-slate-50">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-bold text-slate-800 truncate">${idx + 1}. ${escapeHtml(v.title)}</span>
-                            ${v.isCustom ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">Mới thêm</span>' : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold shrink-0">Mặc định</span>'}
+            listEl.innerHTML = allVideos.map((v, idx) => {
+                const isEditingThis = editingVideoId && String(v.id) === String(editingVideoId);
+                return `
+                    <div class="p-3 flex items-center justify-between gap-2 transition ${isEditingThis ? 'bg-amber-50/90' : 'hover:bg-slate-50'}">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-slate-800 truncate">${idx + 1}. ${escapeHtml(v.title)}</span>
+                                ${isEditingThis ? '<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-extrabold shrink-0">Đang sửa</span>' : ''}
+                            </div>
+                            <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(v.url)}</p>
                         </div>
-                        <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(v.url)}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="openYouTubePopup('${escapeHtml(v.url)}', '${escapeHtml(v.title)}')"
-                            class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 font-bold text-[11px] transition">
-                            ▶ Xem
-                        </button>
-                        ${v.isCustom ? `
-                            <button type="button" onclick="deleteCustomVideo('${v.customId}')"
-                                class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 font-bold text-[11px] transition" title="Xóa video này">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openYouTubePopup('${escapeHtml(v.url)}', '${escapeHtml(v.title)}')"
+                                class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 font-bold text-[11px] transition" title="Xem thử video">
+                                ▶ Xem
+                            </button>
+                            <button type="button" onclick="startEditVideo('${escapeHtml(v.id)}')"
+                                class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-800 border border-amber-200 font-bold text-[11px] transition" title="Chỉnh sửa tiêu đề hoặc link YouTube">
+                                ✏️ Sửa
+                            </button>
+                            <button type="button" onclick="deleteStoredVideo('${escapeHtml(v.id)}')"
+                                class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 font-bold text-[11px] transition" title="Xóa video này">
                                 🗑️
                             </button>
-                        ` : ''}
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
-        async function handleAddVideoToChapter() {
+        async function handleSaveVideoToChapter() {
             const subId = document.getElementById('vm-subject-select').value;
             const theoryId = document.getElementById('vm-chapter-select').value;
             const rawTitle = document.getElementById('vm-title-input').value.trim();
@@ -2090,23 +2133,43 @@
 
             const sub = SUBJECTS.find(s => s.id === subId);
             const th = sub?.theory.find(t => t.id === theoryId);
+            const cleanUrl = `https://www.youtube.com/watch?v=${vidId}`;
+
+            // Chế độ Cập nhật (Edit) video đang có
+            if (editingVideoId) {
+                const target = videosStore.find(v => String(v.id) === String(editingVideoId));
+                if (target) {
+                    target.subjectId = subId;
+                    target.theoryId = theoryId;
+                    target.title = rawTitle || target.title;
+                    target.url = cleanUrl;
+                    saveVideosToStorage();
+                    cancelEditVideo();
+                    renderContent();
+                    showToast(`💾 Đã cập nhật video "${target.title}"!`);
+                    await pushVideosToCloud(false);
+                }
+                return;
+            }
+
+            // Chế độ Thêm mới video
             const existing = getTheoryVideoList(th || { id: theoryId });
             if (existing.some(v => extractYouTubeVideoId(v.url) === vidId)) {
                 showToast('Video này đã có sẵn trong chương đang chọn rồi!', 'warning');
                 return;
             }
 
-            const finalTitle = rawTitle || `Bài giảng bổ sung #${existing.length + 1}`;
+            const finalTitle = rawTitle || `Bài giảng #${existing.length + 1}`;
             const newEntry = {
-                id: String(Date.now() + Math.floor(Math.random() * 1000)),
+                id: 'vid-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                 subjectId: subId,
                 theoryId: theoryId,
                 title: finalTitle,
-                url: `https://www.youtube.com/watch?v=${vidId}`
+                url: cleanUrl
             };
 
-            customVideosStore.push(newEntry);
-            saveCustomVideosToStorage();
+            videosStore.push(newEntry);
+            saveVideosToStorage();
 
             const updatedList = getTheoryVideoList(th || { id: theoryId });
             appState.expandedTheory[theoryId] = true;
@@ -2116,17 +2179,20 @@
             document.getElementById('vm-url-input').value = '';
             renderVmExistingList();
             renderContent();
-            showToast(`🎬 Đã thêm "${finalTitle}" vào chương học!`);
+            showToast(`🎬 Đã thêm "${finalTitle}" và lưu đồng bộ!`);
 
             await pushVideosToCloud(false);
         }
 
-        async function deleteCustomVideo(customId) {
-            customVideosStore = customVideosStore.filter(v => String(v.id) !== String(customId));
-            saveCustomVideosToStorage();
+        async function deleteStoredVideo(videoId) {
+            if (editingVideoId && String(editingVideoId) === String(videoId)) {
+                cancelEditVideo();
+            }
+            videosStore = videosStore.filter(v => String(v.id) !== String(videoId));
+            saveVideosToStorage();
             renderVmExistingList();
             renderContent();
-            showToast('🗑️ Đã xóa video bài giảng bổ sung.');
+            showToast('🗑️ Đã xóa video bài giảng và cập nhật đồng bộ.');
 
             await pushVideosToCloud(false);
         }
@@ -2144,8 +2210,8 @@
                 { id: 'hs2', name: 'Phúc An', badgeBg: 'bg-amber-500', lightBg: 'bg-amber-50 border-amber-200 text-amber-900', avatar: '👩‍🎓' }
             ],
             sessions: {
-                hs1: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} },
-                hs2: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} }
+                hs1: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, selectedExamIndex: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} },
+                hs2: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, selectedExamIndex: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} }
             },
             logs: [],
             logFilterStudent: 'all'
@@ -2184,7 +2250,6 @@
                 if (rawProfiles) {
                     const parsed = JSON.parse(rawProfiles);
                     if (Array.isArray(parsed.profiles) && parsed.profiles.length === 2) {
-                        // Tự động nâng cấp nếu trình duyệt đang lưu tên mặc định cũ "Học sinh 1" / "Học sinh 2"
                         if (parsed.profiles[0].name === 'Học sinh 1') parsed.profiles[0].name = 'Bảo An';
                         if (parsed.profiles[1].name === 'Học sinh 2') parsed.profiles[1].name = 'Phúc An';
                         studentState.profiles = parsed.profiles;
@@ -2229,7 +2294,10 @@
         function getActiveSession() {
             const id = studentState.activeStudentId;
             if (!studentState.sessions[id]) {
-                studentState.sessions[id] = { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} };
+                studentState.sessions[id] = { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, selectedExamIndex: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} };
+            }
+            if (!studentState.sessions[id].selectedExamIndex) {
+                studentState.sessions[id].selectedExamIndex = {};
             }
             return studentState.sessions[id];
         }
@@ -2418,7 +2486,7 @@
                             <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
                                 <th class="py-3 px-3.5 font-extrabold">Học sinh</th>
                                 <th class="py-3 px-3.5 font-extrabold">Môn học</th>
-                                <th class="py-3 px-3.5 font-extrabold">Nội dung / Chương</th>
+                                <th class="py-3 px-3.5 font-extrabold">Nội dung / Đề thi</th>
                                 <th class="py-3 px-3.5 font-extrabold text-center">Kết quả</th>
                                 <th class="py-3 px-3.5 font-extrabold text-center">Thời gian làm</th>
                                 <th class="py-3 px-3.5 font-extrabold text-center">Điểm (/10)</th>
@@ -2470,7 +2538,7 @@
                 return;
             }
             const rows = [
-                ['STT', 'HocSinh', 'MonHoc', 'NoiDungChuong', 'SoCauDung', 'TongSoCau', 'ThoiGianLamBai', 'DiemThang10', 'ThoiDiemNop']
+                ['STT', 'HocSinh', 'MonHoc', 'NoiDungChuongDe', 'SoCauDung', 'TongSoCau', 'ThoiGianLamBai', 'DiemThang10', 'ThoiDiemNop']
             ];
             studentState.logs.forEach((l, idx) => {
                 rows.push([
@@ -2539,40 +2607,7 @@
         }
 
         function getTheoryVideoList(item) {
-            const baseList = [];
-            if (Array.isArray(item.videos) && item.videos.length > 0) {
-                item.videos.forEach(v => {
-                    if (v && getYouTubeEmbedUrl(v.url)) {
-                        baseList.push({ title: v.title, url: v.url, isCustom: false });
-                    }
-                });
-            } else if (Array.isArray(item.videoUrl)) {
-                item.videoUrl.forEach((u, idx) => {
-                    if (u && getYouTubeEmbedUrl(u)) {
-                        baseList.push({ title: `Video bài giảng ${idx + 1}`, url: u, isCustom: false });
-                    }
-                });
-            } else if (item.videoUrl && getYouTubeEmbedUrl(item.videoUrl)) {
-                baseList.push({ title: item.title, url: item.videoUrl, isCustom: false });
-            }
-
-            const seenIds = new Set(baseList.map(v => extractYouTubeVideoId(v.url)));
-            customVideosStore.forEach(cv => {
-                if (cv.theoryId === item.id) {
-                    const vidId = extractYouTubeVideoId(cv.url);
-                    if (vidId && !seenIds.has(vidId)) {
-                        seenIds.add(vidId);
-                        baseList.push({
-                            title: cv.title,
-                            url: cv.url,
-                            isCustom: true,
-                            customId: cv.id
-                        });
-                    }
-                }
-            });
-
-            return baseList;
+            return videosStore.filter(v => v.theoryId === item.id && getYouTubeEmbedUrl(v.url));
         }
 
         function selectTheoryVideo(theoryId, vidIdx) {
@@ -2619,8 +2654,17 @@
         });
 
         // ---------------------------------------------------------------------
-        // 5. TRẠNG THÁI GIAO DIỆN & XÁO TRỘN THEO TỪNG HỌC SINH
+        // 5. TRẠNG THÁI GIAO DIỆN & ÔN TẬP KỲ THI (MỖI ĐỀ 20 CÂU)
         // ---------------------------------------------------------------------
+        const PERIODIC_EXAM_TERMS = [
+            { id: 'gk1', label: 'Ôn tập Giữa kì 1', shortLabel: 'Giữa kì 1', semesterMatch: 'HK1' },
+            { id: 'ck1', label: 'Ôn tập Cuối kỳ 1', shortLabel: 'Cuối kỳ 1', semesterMatch: 'HK1' },
+            { id: 'gk2', label: 'Ôn tập Giữa kỳ 2', shortLabel: 'Giữa kỳ 2', semesterMatch: 'HK2' },
+            { id: 'ck2', label: 'Ôn tập Cuối kỳ 2', shortLabel: 'Cuối kỳ 2', semesterMatch: 'HK2' }
+        ];
+
+        const EXAM_SIZE_QUESTIONS = 20;
+
         let appState = {
             currentView: 'home',
             currentTab: 'theory',
@@ -2655,6 +2699,7 @@
                 const sess = studentState.sessions[stId];
                 SUBJECTS.forEach(s => {
                     sess.selectedQuizTopic[s.id] = 'all';
+                    sess.selectedExamIndex[s.id] = 0;
                     sess.quizWrongFilter[s.id] = null;
                     randomizeSubjectQuizOrder(s.id, sess);
                 });
@@ -2667,6 +2712,70 @@
         }
 
         initAllStudentSessions();
+
+        // Tổ hợp danh sách đề (mỗi đề tối đa 20 câu) cho kỳ thi (gk1, ck1, gk2, ck2)
+        function buildPeriodicExamSets(sub, termId) {
+            const termInfo = PERIODIC_EXAM_TERMS.find(t => t.id === termId);
+            if (!termInfo) return [];
+
+            // 1. Lấy các câu hỏi được gắn trực tiếp mã kỳ thi (VD: toan-gk1 hoặc gk1)
+            const directIndices = [];
+            sub.quiz.forEach((q, idx) => {
+                const tid = String(q.topicId || '').toLowerCase();
+                if (tid === termId || tid === `${sub.id}-${termId}`) {
+                    directIndices.push(idx);
+                }
+            });
+
+            // 2. Lấy các câu hỏi thuộc các chương của học kỳ tương ứng
+            const matchingChapterIds = new Set(
+                (sub.theory || [])
+                    .filter(th => !th.semester || th.semester.includes(termInfo.semesterMatch) || th.semester.includes('HK1 & HK2'))
+                    .map(th => th.quizTopicId)
+            );
+            const semesterIndices = [];
+            sub.quiz.forEach((q, idx) => {
+                if (!directIndices.includes(idx) && matchingChapterIds.has(q.topicId)) {
+                    semesterIndices.push(idx);
+                }
+            });
+
+            // 3. Nếu ngân hàng câu hỏi của môn còn ít hơn 20 câu, bổ sung thêm câu từ toàn môn để đủ 20 câu mỗi đề
+            const allIndices = sub.quiz.map((_, idx) => idx);
+            let basePool = [...directIndices, ...semesterIndices];
+            if (basePool.length === 0) basePool = [...allIndices];
+
+            // Tính số lượng đề thi (tối thiểu 4 đề mẫu để học sinh luyện tập)
+            const totalExams = Math.max(4, Math.ceil(basePool.length / EXAM_SIZE_QUESTIONS));
+            const exams = [];
+
+            for (let eIdx = 0; eIdx < totalExams; eIdx++) {
+                const chosen = [];
+                if (basePool.length >= EXAM_SIZE_QUESTIONS) {
+                    const start = (eIdx * EXAM_SIZE_QUESTIONS) % basePool.length;
+                    for (let k = 0; k < EXAM_SIZE_QUESTIONS; k++) {
+                        chosen.push(basePool[(start + k) % basePool.length]);
+                    }
+                } else {
+                    // Xoay vòng danh sách pool để mỗi đề có thứ tự/tổ hợp khác nhau, đủ 20 câu (hoặc tối đa số câu hiện có)
+                    const rotated = basePool.map((_, i) => basePool[(i + eIdx * 3) % basePool.length]);
+                    for (const idx of rotated) {
+                        if (chosen.length < EXAM_SIZE_QUESTIONS && !chosen.includes(idx)) chosen.push(idx);
+                    }
+                    // Bổ sung từ toàn môn nếu chưa đủ 20 câu
+                    const rotatedAll = allIndices.map((_, i) => allIndices[(i + eIdx * 2) % allIndices.length]);
+                    for (const idx of rotatedAll) {
+                        if (chosen.length < EXAM_SIZE_QUESTIONS && !chosen.includes(idx)) chosen.push(idx);
+                    }
+                }
+                exams.push({
+                    examIndex: eIdx,
+                    title: `Đề số ${eIdx + 1}`,
+                    indices: chosen
+                });
+            }
+            return exams;
+        }
 
         // ---------------------------------------------------------------------
         // 6. ĐIỀU HƯỚNG & RENDER MENU
@@ -2709,6 +2818,7 @@
                 } else if (tabId === 'quiz') {
                     if (targetId) {
                         sess.selectedQuizTopic[viewId] = targetId;
+                        sess.selectedExamIndex[viewId] = 0;
                         sess.quizWrongFilter[viewId] = null;
                         randomizeSubjectQuizOrder(viewId, sess);
                     }
@@ -2729,6 +2839,7 @@
             appState.currentView = subId;
             appState.currentTab = 'quiz';
             sess.selectedQuizTopic[subId] = quizTopicId || 'all';
+            sess.selectedExamIndex[subId] = 0;
             sess.quizWrongFilter[subId] = null;
             sess.quizSubmitted[subId] = false;
             randomizeSubjectQuizOrder(subId, sess);
@@ -2805,8 +2916,6 @@
             return index;
         }
 
-        const SEARCH_INDEX = buildSearchIndex();
-
         function handleGlobalSearch(query, dropdownId) {
             const dropdown = document.getElementById(dropdownId);
             if (!dropdown) return;
@@ -2818,7 +2927,8 @@
                 return;
             }
 
-            const matches = SEARCH_INDEX.filter(item => item.normalizedText.includes(kw)).slice(0, 8);
+            const currentIndex = buildSearchIndex();
+            const matches = currentIndex.filter(item => item.normalizedText.includes(kw)).slice(0, 8);
 
             dropdown.classList.remove('hidden');
             if (matches.length === 0) {
@@ -2893,7 +3003,7 @@
                                 Chào mừng <span class="text-amber-300">${escapeHtml(activeSt.name)}</span> đến với HọcTốt8!
                             </h1>
                             <p class="text-teal-50 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
-                                Hệ thống tóm tắt lý thuyết trọng tâm (kèm trọn bộ Video bài giảng từng bài theo chương), kho đề cương miễn phí và phòng luyện trắc nghiệm lưu điểm tự động.
+                                Hệ thống tóm tắt lý thuyết trọng tâm (kèm trọn bộ Video bài giảng từng bài theo chương), kho đề cương miễn phí và phòng luyện trắc nghiệm theo từng chương &amp; đề ôn thi định kỳ.
                             </p>
 
                             <div class="relative max-w-2xl">
@@ -2960,7 +3070,7 @@
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <h2 class="font-display text-xl font-extrabold text-slate-800">Khám phá 7 Môn học Lớp 8</h2>
-                                <p class="text-xs sm:text-sm text-slate-500">Chọn môn học để xem lý thuyết, Infographic, video bài giảng và làm bài trắc nghiệm</p>
+                                <p class="text-xs sm:text-sm text-slate-500">Chọn môn học để xem lý thuyết, video bài giảng, tải đề cương và làm bài trắc nghiệm</p>
                             </div>
                         </div>
 
@@ -3020,8 +3130,8 @@
                                             <p class="text-xs font-semibold text-teal-700">⏰ Thời gian: ${item.time}</p>
                                             <p class="text-xs text-slate-500 leading-relaxed">${item.scope}</p>
                                         </div>
-                                        <button onclick="navigateTo('toan', 'docs')" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:text-teal-700 text-xs font-bold text-slate-600 transition-colors">
-                                            Xem đề cương
+                                        <button onclick="navigateTo('toan', 'quiz')" class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:text-teal-700 text-xs font-bold text-slate-600 transition-colors">
+                                            Luyện đề ngay
                                         </button>
                                     </div>
                                 `).join('')}
@@ -3162,7 +3272,7 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <button type="button" onclick="openVideoManagerModal('${subId}', '${item.id}')"
                                         class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow-2xs transition">
-                                        ➕ Thêm / Sửa Video chương này
+                                        ✏️ Thêm / Sửa Video
                                     </button>
                                     <button type="button" onclick="setTheoryVideoMode('${item.id}', '${playerMode === 'embed' ? 'preview' : 'embed'}')"
                                         class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
@@ -3245,7 +3355,7 @@
                         </p>
                         <div class="flex items-center gap-2">
                             <button onclick="openVideoManagerModal('${sub.id}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
-                                🎬 + Thêm Video bài giảng
+                                🎬 Quản lý / Sửa link Video
                             </button>
                             <button onclick="toggleAllTheory('${sub.id}', true)" class="text-xs font-bold text-teal-700 hover:underline">Mở tất cả chương</button>
                             <span class="text-slate-300">|</span>
@@ -3307,7 +3417,7 @@
                                         <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                                             <button type="button" onclick="openVideoManagerModal('${sub.id}', '${item.id}')"
                                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition-colors">
-                                                <span>🎬 + Thêm link Video YouTube cho chương này</span>
+                                                <span>🎬 Thêm / Sửa link Video YouTube chương này</span>
                                             </button>
                                             ${item.quizTopicId ? `
                                                 <button type="button" onclick="jumpToChapterQuiz('${sub.id}', '${item.quizTopicId}')"
@@ -3501,6 +3611,8 @@
             const sess = getActiveSession();
             const activeSt = getActiveStudent();
             const activeTopic = sess.selectedQuizTopic[sub.id] || 'all';
+            const isPeriodicTerm = PERIODIC_EXAM_TERMS.some(t => t.id === activeTopic);
+            const activeTermObj = PERIODIC_EXAM_TERMS.find(t => t.id === activeTopic);
             const wrongOnlyIndices = Array.isArray(sess.quizWrongFilter?.[sub.id]) ? sess.quizWrongFilter[sub.id] : null;
             const subAnswers = sess.quizAnswers[sub.id] || {};
             const isSubmitted = !!sess.quizSubmitted[sub.id];
@@ -3517,14 +3629,28 @@
                 }
             });
 
+            const periodicExams = isPeriodicTerm ? buildPeriodicExamSets(sub, activeTopic) : [];
+            const selectedExamIdx = Math.min(sess.selectedExamIndex?.[sub.id] || 0, Math.max(0, periodicExams.length - 1));
+            const currentExamObj = periodicExams[selectedExamIdx] || null;
+
             const shuffledOrder = sess.quizQuestionOrders[sub.id];
-            const filteredItems = shuffledOrder
-                .map(globalIdx => ({ qObj: sub.quiz[globalIdx], globalIdx }))
-                .filter(item => {
-                    if (!item.qObj) return false;
-                    if (wrongOnlyIndices) return wrongOnlyIndices.includes(item.globalIdx);
-                    return activeTopic === 'all' || item.qObj.topicId === activeTopic;
-                });
+            let filteredItems = [];
+
+            if (wrongOnlyIndices) {
+                filteredItems = shuffledOrder
+                    .map(globalIdx => ({ qObj: sub.quiz[globalIdx], globalIdx }))
+                    .filter(item => item.qObj && wrongOnlyIndices.includes(item.globalIdx));
+            } else if (isPeriodicTerm && currentExamObj) {
+                const examSetIndices = new Set(currentExamObj.indices);
+                filteredItems = shuffledOrder
+                    .filter(globalIdx => examSetIndices.has(globalIdx))
+                    .map(globalIdx => ({ qObj: sub.quiz[globalIdx], globalIdx }))
+                    .filter(item => item.qObj);
+            } else {
+                filteredItems = shuffledOrder
+                    .map(globalIdx => ({ qObj: sub.quiz[globalIdx], globalIdx }))
+                    .filter(item => item.qObj && (activeTopic === 'all' || item.qObj.topicId === activeTopic));
+            }
 
             const totalQ = filteredItems.length;
             const answeredCount = filteredItems.filter(item => subAnswers[item.globalIdx] !== undefined).length;
@@ -3541,16 +3667,22 @@
             const letters = ['A', 'B', 'C', 'D'];
             const topicTitleMap = Object.fromEntries((sub.quizTopics || []).map(t => [t.id, t.name]));
 
+            const currentModeLabel = wrongOnlyIndices
+                ? `Ôn tập ${totalQ} câu làm sai`
+                : isPeriodicTerm && currentExamObj
+                    ? `${activeTermObj.label} — ${currentExamObj.title} (${totalQ} câu)`
+                    : (activeTopic === 'all' ? 'Tất cả các chương' : (topicTitleMap[activeTopic] || ''));
+
             const startTs = sess.quizStartTimes?.[sub.id] || Date.now();
             const displaySec = isSubmitted ? (sess.quizDurations?.[sub.id] || 0) : Math.floor((Date.now() - startTs) / 1000);
 
             return `
                 <div class="space-y-5">
-                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-3.5">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-xs sm:text-sm font-extrabold text-slate-800">
-                                    📚 Chọn Chương luyện tập:
+                                    📚 Chọn Chương hoặc Kỳ Ôn Tập:
                                 </span>
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                     ${activeSt.avatar} Ghi điểm cho: ${escapeHtml(activeSt.name)}
@@ -3575,21 +3707,56 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="selectQuizTopicFilter('${sub.id}', 'all')"
-                                class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${!wrongOnlyIndices && activeTopic === 'all' ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800'}">
-                                Tất cả các chương (${sub.quiz.length} câu)
-                            </button>
-                            ${(sub.quizTopics || []).map(tp => {
-                                const countInTp = sub.quiz.filter(q => q.topicId === tp.id).length;
-                                const isSel = !wrongOnlyIndices && activeTopic === tp.id;
-                                return `
-                                    <button type="button" onclick="selectQuizTopicFilter('${sub.id}', '${tp.id}')"
-                                        class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all text-left ${isSel ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800'}">
-                                        ${tp.name} (${countInTp} câu)
-                                    </button>
-                                `;
-                            }).join('')}
+                        <!-- Phần 1: Luyện theo từng Chương -->
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">1. Luyện tập theo từng Chương học:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="selectQuizTopicFilter('${sub.id}', 'all')"
+                                    class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${!wrongOnlyIndices && activeTopic === 'all' ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800'}">
+                                    Tất cả các chương (${sub.quiz.length} câu)
+                                </button>
+                                ${(sub.quizTopics || []).map(tp => {
+                                    const countInTp = sub.quiz.filter(q => q.topicId === tp.id).length;
+                                    const isSel = !wrongOnlyIndices && activeTopic === tp.id;
+                                    return `
+                                        <button type="button" onclick="selectQuizTopicFilter('${sub.id}', '${tp.id}')"
+                                            class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all text-left ${isSel ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800'}">
+                                            ${tp.name} (${countInTp} câu)
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Phần 2: Ôn tập kiểm tra định kỳ (Giữa kỳ 1, Cuối kỳ 1, Giữa kỳ 2, Cuối kỳ 2) -->
+                        <div class="pt-3 border-t border-slate-100 space-y-2">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">2. Ôn tập Kiểm tra định kỳ (Mỗi đề 20 câu):</p>
+                            <div class="flex flex-wrap gap-2">
+                                ${PERIODIC_EXAM_TERMS.map(term => {
+                                    const isSelTerm = !wrongOnlyIndices && activeTopic === term.id;
+                                    return `
+                                        <button type="button" onclick="selectQuizTopicFilter('${sub.id}', '${term.id}')"
+                                            class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${isSelTerm ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100'}">
+                                            📝 ${term.label}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${isPeriodicTerm && periodicExams.length > 0 ? `
+                                <div class="mt-2.5 p-3 rounded-2xl bg-amber-50/80 border border-amber-200 flex flex-wrap items-center gap-2 animate-fade-in">
+                                    <span class="text-xs font-extrabold text-amber-950 mr-1">Chọn đề luyện tập (${activeTermObj.shortLabel}):</span>
+                                    ${periodicExams.map(ex => {
+                                        const activeEx = ex.examIndex === selectedExamIdx;
+                                        return `
+                                            <button type="button" onclick="selectPeriodicExamIndex('${sub.id}', ${ex.examIndex})"
+                                                class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${activeEx ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-slate-700 border-amber-300 hover:bg-amber-100'}">
+                                                ${ex.title} (${ex.indices.length} câu)
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
 
@@ -3599,7 +3766,7 @@
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2 mb-2">
                                         <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-100 text-teal-800">
-                                            ${activeSt.avatar} ${escapeHtml(activeSt.name)} • ${wrongOnlyIndices ? 'Ôn tập câu làm sai' : (activeTopic === 'all' ? 'Tổng hợp ' + sub.name : (topicTitleMap[activeTopic] || sub.name))}
+                                            ${activeSt.avatar} ${escapeHtml(activeSt.name)} • ${escapeHtml(currentModeLabel)}
                                         </span>
                                         <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
                                             ✓ Đã lưu vào Log điểm
@@ -3634,7 +3801,7 @@
                                     </button>
                                     <button onclick="resetSubjectQuiz('${sub.id}')"
                                         class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition-all">
-                                        <span>🔄 Làm lại toàn bộ chương này</span>
+                                        <span>🔄 Làm lại đề này</span>
                                     </button>
                                 </div>
                             </div>
@@ -3642,7 +3809,7 @@
                     ` : `
                         <div class="bg-white rounded-2xl p-4 border border-slate-200/90 flex flex-wrap items-center justify-between gap-3">
                             <p class="text-xs sm:text-sm text-slate-600">
-                                Đang luyện: <strong class="text-slate-800">${wrongOnlyIndices ? `Ôn tập ${totalQ} câu làm sai` : (activeTopic === 'all' ? 'Tất cả nội dung' : (topicTitleMap[activeTopic] || ''))}</strong>. Chọn đáp án A, B, C hoặc D rồi bấm <strong>Nộp bài</strong>.
+                                Đang làm: <strong class="text-slate-800">${escapeHtml(currentModeLabel)}</strong>. Chọn đáp án A, B, C hoặc D rồi bấm <strong>Nộp bài</strong>.
                             </p>
                             <span class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
                                 Đã chọn: ${answeredCount}/${totalQ} câu
@@ -3749,7 +3916,7 @@
                             ${isSubmitted ? `
                                 <button onclick="resetSubjectQuiz('${sub.id}')"
                                     class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition-all">
-                                    🔄 Làm lại nội dung này
+                                    🔄 Làm lại đề này
                                 </button>
                             ` : `
                                 <button onclick="submitSubjectQuiz('${sub.id}')"
@@ -3766,8 +3933,20 @@
         function selectQuizTopicFilter(subId, topicId) {
             const sess = getActiveSession();
             sess.selectedQuizTopic[subId] = topicId;
+            sess.selectedExamIndex[subId] = 0;
             sess.quizWrongFilter[subId] = null;
             sess.quizSubmitted[subId] = false;
+            randomizeSubjectQuizOrder(subId, sess);
+            startQuizTimerForSubject(subId, true);
+            renderContent();
+        }
+
+        function selectPeriodicExamIndex(subId, examIdx) {
+            const sess = getActiveSession();
+            sess.selectedExamIndex[subId] = examIdx;
+            sess.quizWrongFilter[subId] = null;
+            sess.quizSubmitted[subId] = false;
+            sess.quizAnswers[subId] = {};
             randomizeSubjectQuizOrder(subId, sess);
             startQuizTimerForSubject(subId, true);
             renderContent();
@@ -3778,12 +3957,24 @@
             if (!sub) return;
             const sess = getActiveSession();
             const activeTopic = sess.selectedQuizTopic[subId] || 'all';
+            const isPeriodicTerm = PERIODIC_EXAM_TERMS.some(t => t.id === activeTopic);
             const prevWrongFilter = Array.isArray(sess.quizWrongFilter?.[subId]) ? sess.quizWrongFilter[subId] : null;
             const ansObj = sess.quizAnswers[subId] || {};
 
+            let scopeSet = null;
+            if (isPeriodicTerm) {
+                const exams = buildPeriodicExamSets(sub, activeTopic);
+                const eIdx = Math.min(sess.selectedExamIndex?.[subId] || 0, Math.max(0, exams.length - 1));
+                scopeSet = new Set(exams[eIdx]?.indices || []);
+            }
+
             const wrongIndices = [];
             sub.quiz.forEach((q, idx) => {
-                const inScope = prevWrongFilter ? prevWrongFilter.includes(idx) : (activeTopic === 'all' || q.topicId === activeTopic);
+                const inScope = prevWrongFilter
+                    ? prevWrongFilter.includes(idx)
+                    : scopeSet
+                        ? scopeSet.has(idx)
+                        : (activeTopic === 'all' || q.topicId === activeTopic);
                 if (inScope && ansObj[idx] !== q.ans) {
                     wrongIndices.push(idx);
                     delete ansObj[idx];
@@ -3831,16 +4022,31 @@
             if (!sub) return;
             const sess = getActiveSession();
             const activeTopic = sess.selectedQuizTopic[subId] || 'all';
+            const isPeriodicTerm = PERIODIC_EXAM_TERMS.some(t => t.id === activeTopic);
+            const activeTermObj = PERIODIC_EXAM_TERMS.find(t => t.id === activeTopic);
             const wrongOnlyIndices = Array.isArray(sess.quizWrongFilter?.[subId]) ? sess.quizWrongFilter[subId] : null;
             const ansObj = sess.quizAnswers[subId] || {};
 
+            let scopeSet = null;
+            let currentExamObj = null;
+            if (isPeriodicTerm) {
+                const exams = buildPeriodicExamSets(sub, activeTopic);
+                const eIdx = Math.min(sess.selectedExamIndex?.[subId] || 0, Math.max(0, exams.length - 1));
+                currentExamObj = exams[eIdx] || null;
+                scopeSet = new Set(currentExamObj?.indices || []);
+            }
+
             const filteredItems = sub.quiz
                 .map((q, idx) => ({ q, idx }))
-                .filter(item => wrongOnlyIndices ? wrongOnlyIndices.includes(item.idx) : (activeTopic === 'all' || item.q.topicId === activeTopic));
+                .filter(item => wrongOnlyIndices
+                    ? wrongOnlyIndices.includes(item.idx)
+                    : scopeSet
+                        ? scopeSet.has(item.idx)
+                        : (activeTopic === 'all' || item.q.topicId === activeTopic));
 
             const answeredInFilter = filteredItems.filter(item => ansObj[item.idx] !== undefined).length;
             if (answeredInFilter === 0) {
-                showToast('Bạn hãy chọn ít nhất 1 đáp án trong nội dung này trước khi bấm Nộp bài nhé!', 'warning');
+                showToast('Bạn hãy chọn ít nhất 1 đáp án trước khi bấm Nộp bài nhé!', 'warning');
                 return;
             }
 
@@ -3859,7 +4065,9 @@
             const topicTitleMap = Object.fromEntries((sub.quizTopics || []).map(t => [t.id, t.name]));
             const topicLabel = wrongOnlyIndices
                 ? `Ôn tập ${totalQ} câu làm sai`
-                : (activeTopic === 'all' ? 'Tổng hợp tất cả chương' : (topicTitleMap[activeTopic] || activeTopic));
+                : isPeriodicTerm && currentExamObj
+                    ? `${activeTermObj.label} - ${currentExamObj.title}`
+                    : (activeTopic === 'all' ? 'Tổng hợp tất cả chương' : (topicTitleMap[activeTopic] || activeTopic));
 
             sess.quizSubmitted[subId] = true;
             renderContent();
@@ -3875,13 +4083,18 @@
             if (!sub) return;
             const sess = getActiveSession();
             const activeTopic = sess.selectedQuizTopic[subId] || 'all';
+            const isPeriodicTerm = PERIODIC_EXAM_TERMS.some(t => t.id === activeTopic);
             if (!sess.quizAnswers[subId]) sess.quizAnswers[subId] = {};
 
-            sub.quiz.forEach((q, idx) => {
-                if (activeTopic === 'all' || q.topicId === activeTopic) {
-                    delete sess.quizAnswers[subId][idx];
-                }
-            });
+            if (isPeriodicTerm) {
+                sess.quizAnswers[subId] = {};
+            } else {
+                sub.quiz.forEach((q, idx) => {
+                    if (activeTopic === 'all' || q.topicId === activeTopic) {
+                        delete sess.quizAnswers[subId][idx];
+                    }
+                });
+            }
             sess.quizWrongFilter[subId] = null;
             sess.quizSubmitted[subId] = false;
             randomizeSubjectQuizOrder(subId, sess);
@@ -3958,7 +4171,8 @@
 
                 const existingQTexts = new Set(sub.quiz.map(q => q.q.trim()));
                 incoming.forEach(item => {
-                    if (!sub.quizTopics.some(t => t.id === item.topicId)) {
+                    const isPeriodicTag = ['gk1', 'ck1', 'gk2', 'ck2'].includes(item.topicId.toLowerCase());
+                    if (!isPeriodicTag && !sub.quizTopics.some(t => t.id === item.topicId)) {
                         sub.quizTopics.push({ id: item.topicId, name: item.topicName });
                     }
                     if (!existingQTexts.has(item.q.trim())) {
@@ -4135,6 +4349,12 @@
             const sub = SUBJECTS.find(s => s.id === subId);
             const topics = sub ? (sub.quizTopics || []) : [];
             const val = String(rawTopic ?? '').trim();
+            const lower = val.toLowerCase();
+
+            if (['gk1', 'ck1', 'gk2', 'ck2'].includes(lower)) {
+                const term = PERIODIC_EXAM_TERMS.find(t => t.id === lower);
+                return { id: lower, name: term ? term.label : val };
+            }
 
             if (!val) {
                 return topics[0] ? { id: topics[0].id, name: topics[0].name } : { id: `${subId}-c1`, name: 'Chương 1' };
@@ -4148,7 +4368,6 @@
                 return { id: `${subId}-c${val}`, name: `Chương ${val}` };
             }
 
-            const lower = val.toLowerCase();
             const matched = topics.find(t => t.id.toLowerCase() === lower || t.name.toLowerCase() === lower || t.name.toLowerCase().includes(lower));
             if (matched) {
                 return { id: matched.id, name: matched.name };
@@ -4403,6 +4622,7 @@
                     sess.quizAnswers[subId] = {};
                     sess.quizSubmitted[subId] = false;
                     sess.selectedQuizTopic[subId] = 'all';
+                    sess.selectedExamIndex[subId] = 0;
                     sess.quizWrongFilter[subId] = null;
                     randomizeSubjectQuizOrder(subId, sess);
                 });
@@ -4464,6 +4684,7 @@
                     sess.quizAnswers[sub.id] = {};
                     sess.quizSubmitted[sub.id] = false;
                     sess.selectedQuizTopic[sub.id] = 'all';
+                    sess.selectedExamIndex[sub.id] = 0;
                     sess.quizWrongFilter[sub.id] = null;
                     randomizeSubjectQuizOrder(sub.id, sess);
                 });
@@ -4556,7 +4777,7 @@
             loadStudentDataFromStorage();
             renderStudentSwitcher();
 
-            loadCustomVideosFromStorage();
+            loadVideosFromStorage();
             loadCustomQuizzesFromStorage();
             updateCustomQuizHeaderBadge();
 
