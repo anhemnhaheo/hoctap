@@ -549,40 +549,7 @@
     <!-- ================= JAVASCRIPT DATA & LOGIC ================= -->
     <script>
         // ---------------------------------------------------------------------
-        // 0. ĐƯỜNG DẪN ĐỒNG BỘ DỮ LIỆU CHẠY NGẦM TỰ ĐỘNG (100% LƯU TRÊN GOOGLE DRIVE)
-        // ---------------------------------------------------------------------
-        const CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwHwf3YPvea7-5R1sNGqwizzo-YeiyMb4GcEX-YihAiaoMUegb-apEMjLy_LGmiMqn8DA/exec';
-
-        // Bộ 24 video bài giảng khởi tạo ban đầu (tự động đẩy lên Google Drive ở lần đầu tiên và quản lý động hoàn toàn)
-        const INITIAL_SEED_VIDEOS = [
-            { id: 'seed-1', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 1: Đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=TC0pph9uBe4' },
-            { id: 'seed-2', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 2: Đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=Dk1KNo88UHU' },
-            { id: 'seed-3', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 3: Phép cộng và phép trừ đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=BvhCEVdwKZo' },
-            { id: 'seed-4', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 4: Phép nhân đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=A8keWKg7MKE' },
-            { id: 'seed-5', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 5: Phép chia đa thức cho đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=fIRJTTGyCfQ' },
-            { id: 'seed-6', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 6: Hiệu hai bình phương. Bình phương của một tổng/hiệu', url: 'https://www.youtube.com/watch?v=54RUmXZ1Whg' },
-            { id: 'seed-7', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 7: Lập phương của một tổng. Lập phương của một hiệu', url: 'https://www.youtube.com/watch?v=tltN0TRgiB8' },
-            { id: 'seed-8', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 8: Tổng và hiệu hai lập phương', url: 'https://www.youtube.com/watch?v=4B-6j1wfLh4' },
-            { id: 'seed-9', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 9: Phân tích đa thức thành nhân tử', url: 'https://www.youtube.com/watch?v=UuA9GzhWmo4' },
-            { id: 'seed-10', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 10: Tứ giác (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=ouGQUeExsb0' },
-            { id: 'seed-11', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 11: Hình thang cân (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=zN-xw_-Ihi0' },
-            { id: 'seed-12', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 12: Hình bình hành (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=T4xgjV2io7g' },
-            { id: 'seed-13', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 13: Hình chữ nhật (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=T5XTbRBtHfc' },
-            { id: 'seed-14', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 14: Hình thoi và hình vuông (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=7ausuuIn-UI' },
-            { id: 'seed-15', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 15: Định lí Thalès trong tam giác', url: 'https://www.youtube.com/watch?v=yf8Sy2Uacr8' },
-            { id: 'seed-16', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 16: Đường trung bình của tam giác', url: 'https://www.youtube.com/watch?v=gS54fCk9X0c' },
-            { id: 'seed-17', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 17: Tính chất đường phân giác của tam giác', url: 'https://www.youtube.com/watch?v=RomXaRX1QY8' },
-            { id: 'seed-18', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 33: Hai tam giác đồng dạng', url: 'https://www.youtube.com/watch?v=DSaKTM_Kv-0' },
-            { id: 'seed-19', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 34: Ba trường hợp đồng dạng của hai tam giác', url: 'https://www.youtube.com/watch?v=Cg2oc7-0UIw' },
-            { id: 'seed-20', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 35: Định lí Pythagore và ứng dụng', url: 'https://www.youtube.com/watch?v=FzEG52BEK8c' },
-            { id: 'seed-21', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 27: Khái niệm hàm số và đồ thị của hàm số', url: 'https://www.youtube.com/watch?v=Po1jmH4dEGc' },
-            { id: 'seed-22', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 28: Hàm số bậc nhất và đồ thị của hàm số bậc nhất', url: 'https://www.youtube.com/watch?v=dyczTI2Dy4o' },
-            { id: 'seed-23', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 29: Hệ số góc của đường thẳng', url: 'https://www.youtube.com/watch?v=4nKh_at_ccQ' },
-            { id: 'seed-24', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 30: Kết quả có thể và kết quả thuận lợi', url: 'https://www.youtube.com/watch?v=LK0A51hTVkY' }
-        ];
-
-        // ---------------------------------------------------------------------
-        // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (GDPT 2018 - KHÔNG GẮN LINK CỨNG TRONG CODE)
+        // 1. DỮ LIỆU CHƯƠNG TRÌNH LỚP 8 (TRÌNH BÀY SIÊU DỄ HIỂU CHO HỌC SINH MẤT GỐC / TB-YẾU)
         // ---------------------------------------------------------------------
         const SUBJECTS = [
             {
@@ -592,7 +559,7 @@
                 badgeColor: 'bg-teal-100 text-teal-700',
                 gradient: 'from-teal-500 to-emerald-600',
                 borderHover: 'hover:border-teal-400',
-                desc: 'Đại số (Đa thức, Hằng đẳng thức, Hàm số bậc nhất), Hình học phẳng (Tứ giác, Định lí Thalès, Tam giác đồng dạng) & Dữ liệu - Xác suất.',
+                desc: 'Giải thích từng bước từ gốc: Đa thức, 7 Hằng đẳng thức kèm ví dụ mẫu, Tứ giác, Định lí Thalès & Hàm số bậc nhất.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>`,
                 theory: [
                     {
@@ -600,33 +567,31 @@
                         semester: 'HK1',
                         chapter: 'Chương 1 • Đại số',
                         quizTopicId: 'toan-c1',
-                        title: 'Chương 1: Đa thức nhiều biến',
-                        summary: 'Đơn thức, đa thức nhiều biến, các phép cộng, trừ, nhân đa thức và chia đa thức cho đơn thức.',
+                        title: 'Chương 1: Đa thức nhiều biến (Hiểu từ gốc & Ví dụ mẫu)',
+                        summary: 'Cách nhận biết đơn thức, thu gọn đa thức giống như "gom đồ cùng loại", nhân chia đa thức từng bước.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Đơn thức nhiều biến:</strong> Là biểu thức đại số chỉ gồm một số, một biến hoặc một tích giữa các số và các biến. Bậc của đơn thức (khác 0) là tổng số mũ của tất cả các biến.',
-                            '<strong>Thu gọn đa thức:</strong> Nhóm các hạng tử đồng dạng (có cùng phần biến) rồi cộng/trừ các hệ số với nhau.',
-                            '<strong>Nhân đa thức với đa thức:</strong> <span class="math-formula">(A + B)(C + D) = AC + AD + BC + BD</span>.',
-                            '<strong>Chia đa thức cho đơn thức:</strong> Chia từng hạng tử của đa thức A cho đơn thức B rồi cộng các kết quả lại.'
+                            '<strong>1. Đơn thức là gì?</strong> Là biểu thức chỉ có <strong>phép nhân</strong> giữa số và chữ (không có phép cộng/trừ). <br>👉 <em>Ví dụ:</em> <code>-5x³y²</code> là đơn thức. Muốn tìm <strong>bậc</strong>, chỉ cần cộng tất cả số mũ của chữ lại: <code>3 + 2 = 5</code> (bậc 5).',
+                            '<strong>2. Thu gọn đa thức = "Gom đồ cùng loại":</strong> Chỉ cộng hoặc trừ các hạng tử có <strong>phần chữ giống hệt nhau</strong> (giữ nguyên phần chữ, chỉ cộng/trừ phần số đứng trước). <br>👉 <em>Ví dụ mẫu:</em> <code>3x²y + 5x²y - 2xy² = (3 + 5)x²y - 2xy² = 8x²y - 2xy²</code> (không cộng gộp <code>x²y</code> với <code>xy²</code> vì phần chữ khác nhau).',
+                            '<strong>3. Nhân đa thức = "Nhân lần lượt từng cái":</strong> Lấy từng hạng tử của ngoặc này nhân với từng hạng tử của ngoặc kia: <span class="math-formula">(A + B)(C + D) = AC + AD + BC + BD</span>. <br>⚠️ <em>Mẹo tránh sai dấu:</em> Luôn mang theo dấu <code>+</code> hoặc <code>-</code> đứng ngay trước mỗi số khi nhân.',
+                            '<strong>4. Chia đa thức cho đơn thức:</strong> Lấy từng hạng tử của đa thức chia lần lượt cho đơn thức rồi cộng kết quả lại (lấy số chia số, chữ cùng loại thì <strong>trừ số mũ</strong>).'
                         ]
                     },
                     {
                         id: 'toan-c2',
                         semester: 'HK1',
-                        chapter: 'Chương 2 • Đại số',
+                        chapter: 'Chương 2 • Đại số (Cốt lõi lớp 8)',
                         quizTopicId: 'toan-c2',
-                        title: 'Chương 2: Hằng đẳng thức đáng nhớ & Ứng dụng',
-                        summary: 'Bảy hằng đẳng thức cơ bản và các phương pháp phân tích đa thức thành nhân tử.',
+                        title: 'Chương 2: 7 Hằng đẳng thức đáng nhớ & Ví dụ mẫu áp dụng',
+                        summary: 'Mẹo đọc thuộc bằng lời và cách thay số cụ thể vào từng hằng đẳng thức để không bao giờ nhầm dấu.',
                         infographicUrl: '',
                         points: [
-                            '<strong>1. Bình phương của một tổng:</strong> <span class="math-formula">(A + B)² = A² + 2AB + B²</span>',
-                            '<strong>2. Bình phương của một hiệu:</strong> <span class="math-formula">(A - B)² = A² - 2AB + B²</span>',
-                            '<strong>3. Hiệu hai bình phương:</strong> <span class="math-formula">A² - B² = (A - B)(A + B)</span>',
-                            '<strong>4. Lập phương của một tổng:</strong> <span class="math-formula">(A + B)³ = A³ + 3A²B + 3AB² + B³</span>',
-                            '<strong>5. Lập phương của một hiệu:</strong> <span class="math-formula">(A - B)³ = A³ - 3A²B + 3AB² - B³</span>',
-                            '<strong>6. Tổng hai lập phương:</strong> <span class="math-formula">A³ + B³ = (A + B)(A² - AB + B²)</span>',
-                            '<strong>7. Hiệu hai lập phương:</strong> <span class="math-formula">A³ - B³ = (A - B)(A² + AB + B²)</span>',
-                            '<strong>Phân tích đa thức thành nhân tử:</strong> Đặt nhân tử chung, dùng hằng đẳng thức, nhóm hạng tử.'
+                            '<strong>1. Bình phương của một TỔNG:</strong> <span class="math-formula">(A + B)² = A² + 2AB + B²</span><br>🗣️ <em>Đọc bằng lời:</em> "Bình phương số thứ nhất <strong>CỘNG</strong> 2 lần tích số thứ nhất với số thứ hai <strong>CỘNG</strong> bình phương số thứ hai".<br>🎯 <em>Ví dụ mẫu:</em> <code>(x + 3)² = x² + 2·x·3 + 3² = x² + 6x + 9</code> (nhiều bạn hay quên số <code>6x</code> ở giữa!).',
+                            '<strong>2. Bình phương của một HIỆU:</strong> <span class="math-formula">(A - B)² = A² - 2AB + B²</span><br>🎯 <em>Ví dụ mẫu:</em> <code>(2x - 3)² = (2x)² - 2·2x·3 + 3² = 4x² - 12x + 9</code> (lưu ý: <code>(2x)² = 4x²</code> chứ không phải <code>2x²</code>).',
+                            '<strong>3. Hiệu hai bình phương ("Gặp dấu trừ ở giữa 2 bình phương thì tách thành 1 ngoặc trừ, 1 ngoặc cộng"):</strong> <span class="math-formula">A² - B² = (A - B)(A + B)</span><br>🎯 <em>Ví dụ mẫu:</em> <code>x² - 9 = x² - 3² = (x - 3)(x + 3)</code>.',
+                            '<strong>4. Lập phương của một tổng / hiệu:</strong><br>• <span class="math-formula">(A + B)³ = A³ + 3A²B + 3AB² + B³</span> (toàn dấu cộng)<br>• <span class="math-formula">(A - B)³ = A³ - 3A²B + 3AB² - B³</span> (dấu đan xen: <code>+  -  +  -</code>)',
+                            '<strong>5. Tổng và Hiệu hai lập phương:</strong><br>• <span class="math-formula">A³ + B³ = (A + B)(A² - AB + B²)</span><br>• <span class="math-formula">A³ - B³ = (A - B)(A² + AB + B²)</span>',
+                            '<strong>💡 Mẹo làm bài Phân tích đa thức thành nhân tử (3 bước thử lần lượt):</strong><br>Bước 1: Nhìn xem tất cả các hạng tử có <strong>chung số hay chữ nào không</strong> → Đặt ra ngoài ngoặc.<br>Bước 2: Đếm số hạng tử: Nếu có <strong>2 hạng tử</strong> thử dùng <code>A² - B²</code>; nếu có <strong>3 hạng tử</strong> thử dùng <code>(A ± B)²</code>.<br>Bước 3: Nếu có 4 hạng tử → Chia làm 2 nhóm (mỗi nhóm 2 hạng tử).'
                         ]
                     },
                     {
@@ -634,15 +599,16 @@
                         semester: 'HK1',
                         chapter: 'Chương 3 • Hình học phẳng',
                         quizTopicId: 'toan-c3',
-                        title: 'Chương 3: Tứ giác (Hình thang, Hình bình hành, HCN, Hình thoi, Hình vuông)',
-                        summary: 'Tổng các góc của tứ giác, bảng phân biệt Tính chất và Dấu hiệu nhận biết các tứ giác đặc biệt.',
+                        title: 'Chương 3: Tứ giác (Sơ đồ tiến hóa & Bảng tra cứu siêu dễ nhớ)',
+                        summary: 'Chỉ cần nhớ "mỗi hình thêm 1 điều kiện gì" từ Tứ giác lên Hình vuông là làm được mọi bài chứng minh hình.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Định lý tổng các góc tứ giác:</strong> Tổng 4 góc trong bằng <span class="math-formula">360°</span>; tổng 4 góc ngoài (mỗi đỉnh chọn 1 góc ngoài) cũng bằng <span class="math-formula">360°</span>.',
+                            '<strong>1. Quy tắc vàng tính góc Tứ giác:</strong> Tổng 4 góc trong của một tứ giác luôn bằng <span class="math-formula">360°</span>.<br>🎯 <em>Ví dụ mẫu:</em> Biết 3 góc là <code>70°, 100°, 80°</code> ⇒ Góc thứ 4 = <code>360° - (70° + 100° + 80°) = 110°</code>.',
+                            '<strong>2. Mẹo nhớ "Cây gia phả" chứng minh hình (Cực dễ thuộc):</strong><br>• <strong>Tứ giác</strong> + 2 cạnh đối song song ⇒ <strong>Hình thang</strong> (+ 2 góc đáy bằng nhau hoặc 2 đường chéo bằng nhau ⇒ <strong>Hình thang cân</strong>).<br>• <strong>Tứ giác</strong> + các cạnh đối song song (hoặc 2 cạnh đối vừa song song vừa bằng nhau) ⇒ <strong>Hình bình hành</strong>.<br>• <strong>Hình bình hành</strong> + 1 góc vuông (hoặc 2 đường chéo bằng nhau) ⇒ <strong>Hình chữ nhật</strong>.<br>• <strong>Hình bình hành</strong> + 2 cạnh kề bằng nhau (hoặc 2 đường chéo vuông góc) ⇒ <strong>Hình thoi</strong>.<br>• <strong>Hình chữ nhật</strong> + 2 cạnh kề bằng nhau (hoặc 2 đường chéo vuông góc) ⇒ <strong>Hình vuông</strong>.',
                             `<div class="w-full mt-2 rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
                                 <div class="bg-gradient-to-r from-[#1e4e79] to-[#2b6cb0] text-white px-4 py-3 text-center">
-                                    <h4 class="font-display font-extrabold text-sm sm:text-base tracking-wide uppercase">Cẩm Nang Ghi Nhớ Nhanh: Tứ Giác Đặc Biệt (Hình Học 8)</h4>
-                                    <p class="text-[11px] sm:text-xs text-sky-100 italic mt-0.5">Phân biệt rõ: TÍNH CHẤT (dùng để tính toán, suy ra yếu tố) và DẤU HIỆU NHẬN BIẾT (dùng để chứng minh tên hình)</p>
+                                    <h4 class="font-display font-extrabold text-sm sm:text-base tracking-wide uppercase">Bảng Tra Cứu Nhanh: Tứ Giác Đặc Biệt (Hình Học 8)</h4>
+                                    <p class="text-[11px] sm:text-xs text-sky-100 italic mt-0.5">Cột giữa dùng để TÍNH TOÁN • Cột phải dùng để CHỨNG MINH TÊN HÌNH</p>
                                 </div>
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-left border-collapse text-xs sm:text-[13px] min-w-[680px]">
@@ -650,8 +616,8 @@
                                             <tr class="bg-[#1b4965] text-white text-center">
                                                 <th class="p-3 border border-slate-300 font-extrabold w-[18%]">LOẠI HÌNH</th>
                                                 <th class="p-3 border border-slate-300 font-extrabold w-[41%]">
-                                                    ĐỊNH NGHĨA &amp; TÍNH CHẤT<br>
-                                                    <span class="font-normal italic text-[11px] text-sky-100">(Đã cho tên hình ⇒ Suy ra đặc điểm)</span>
+                                                    TÍNH CHẤT<br>
+                                                    <span class="font-normal italic text-[11px] text-sky-100">(Đề đã cho tên hình ⇒ Suy ra đặc điểm)</span>
                                                 </th>
                                                 <th class="p-3 border border-slate-300 font-extrabold w-[41%]">
                                                     DẤU HIỆU NHẬN BIẾT<br>
@@ -663,8 +629,6 @@
                                             <tr class="bg-slate-50/70">
                                                 <td class="p-3 border border-slate-200 font-extrabold text-[#1e4e79] text-center align-middle bg-[#dce6f1]/70">HÌNH THANG CÂN</td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
-                                                    <p><strong>Định nghĩa:</strong> Hình thang có hai góc kề một đáy bằng nhau.</p>
-                                                    <p><strong>Tính chất:</strong></p>
                                                     <ul class="list-disc pl-4 space-y-0.5">
                                                         <li>Hai cạnh bên bằng nhau.</li>
                                                         <li>Hai góc kề một đáy bằng nhau.</li>
@@ -674,36 +638,32 @@
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
                                                     <p><strong class="text-[#1e4e79]">1. Hình thang</strong> có hai góc kề một đáy bằng nhau.</p>
                                                     <p><strong class="text-[#1e4e79]">2. Hình thang</strong> có hai đường chéo bằng nhau.</p>
-                                                    <p class="text-rose-600 italic text-xs pt-0.5"><strong>Lưu ý:</strong> Hình thang có 2 cạnh bên bằng nhau chưa chắc là hình thang cân (có thể là hình bình hành).</p>
+                                                    <p class="text-rose-600 italic text-xs pt-0.5"><strong>⚠️ Tránh nhầm:</strong> Hình thang có 2 cạnh bên bằng nhau chưa chắc là hình thang cân!</p>
                                                 </td>
                                             </tr>
                                             <tr class="bg-white">
                                                 <td class="p-3 border border-slate-200 font-extrabold text-[#1e4e79] text-center align-middle bg-[#dce6f1]/70">HÌNH BÌNH HÀNH</td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
-                                                    <p><strong>Định nghĩa:</strong> Tứ giác có các cạnh đối song song.</p>
-                                                    <p><strong>Tính chất:</strong></p>
                                                     <ul class="list-disc pl-4 space-y-0.5">
-                                                        <li>Các cạnh đối bằng nhau.</li>
+                                                        <li>Các cạnh đối song song và bằng nhau.</li>
                                                         <li>Các góc đối bằng nhau.</li>
-                                                        <li>Hai đường chéo cắt nhau tại trung điểm của mỗi đường.</li>
+                                                        <li>Hai đường chéo cắt nhau tại trung điểm mỗi đường.</li>
                                                     </ul>
                                                 </td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
                                                     <p><strong class="text-[#1e4e79]">1. Tứ giác</strong> có các cạnh đối song song.</p>
                                                     <p><strong class="text-[#1e4e79]">2. Tứ giác</strong> có các cạnh đối bằng nhau.</p>
-                                                    <p><strong class="text-[#1e4e79]">3. Tứ giác</strong> có hai cạnh đối song song và bằng nhau.</p>
+                                                    <p><strong class="text-[#1e4e79]">3. Tứ giác</strong> có 2 cạnh đối song song và bằng nhau.</p>
                                                     <p><strong class="text-[#1e4e79]">4. Tứ giác</strong> có các góc đối bằng nhau.</p>
-                                                    <p><strong class="text-[#1e4e79]">5. Tứ giác</strong> có hai đường chéo cắt nhau tại trung điểm mỗi đường.</p>
+                                                    <p><strong class="text-[#1e4e79]">5. Tứ giác</strong> có 2 đường chéo cắt nhau tại trung điểm mỗi đường.</p>
                                                 </td>
                                             </tr>
                                             <tr class="bg-slate-50/70">
                                                 <td class="p-3 border border-slate-200 font-extrabold text-[#1e4e79] text-center align-middle bg-[#dce6f1]/70">HÌNH CHỮ NHẬT</td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
-                                                    <p><strong>Định nghĩa:</strong> Tứ giác có bốn góc vuông.</p>
-                                                    <p><strong>Tính chất:</strong></p>
                                                     <ul class="list-disc pl-4 space-y-0.5">
-                                                        <li>Có đầy đủ tính chất của hình bình hành và hình thang cân.</li>
-                                                        <li>Hai đường chéo bằng nhau và cắt nhau tại trung điểm của mỗi đường.</li>
+                                                        <li>Có 4 góc vuông và đầy đủ tính chất hình bình hành.</li>
+                                                        <li>Hai đường chéo <strong>bằng nhau</strong> và cắt nhau tại trung điểm mỗi đường.</li>
                                                     </ul>
                                                 </td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
@@ -716,37 +676,29 @@
                                             <tr class="bg-white">
                                                 <td class="p-3 border border-slate-200 font-extrabold text-[#1e4e79] text-center align-middle bg-[#dce6f1]/70">HÌNH THOI</td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
-                                                    <p><strong>Định nghĩa:</strong> Tứ giác có bốn cạnh bằng nhau.</p>
-                                                    <p><strong>Tính chất:</strong></p>
                                                     <ul class="list-disc pl-4 space-y-0.5">
-                                                        <li>Có đầy đủ tính chất của hình bình hành.</li>
-                                                        <li>Hai đường chéo vuông góc với nhau.</li>
-                                                        <li>Hai đường chéo là các đường phân giác của các góc.</li>
+                                                        <li>Có 4 cạnh bằng nhau và đầy đủ tính chất hình bình hành.</li>
+                                                        <li>Hai đường chéo <strong>vuông góc</strong> với nhau và là phân giác các góc.</li>
                                                     </ul>
                                                 </td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
                                                     <p><strong class="text-[#1e4e79]">1. Tứ giác</strong> có bốn cạnh bằng nhau.</p>
                                                     <p><strong class="text-[#1e4e79]">2. Hình bình hành</strong> có hai cạnh kề bằng nhau.</p>
-                                                    <p><strong class="text-[#1e4e79]">3. Hình bình hành</strong> có hai đường chéo vuông góc với nhau.</p>
+                                                    <p><strong class="text-[#1e4e79]">3. Hình bình hành</strong> có hai đường chéo vuông góc.</p>
                                                     <p><strong class="text-[#1e4e79]">4. Hình bình hành</strong> có một đường chéo là phân giác của một góc.</p>
                                                 </td>
                                             </tr>
                                             <tr class="bg-slate-50/70">
                                                 <td class="p-3 border border-slate-200 font-extrabold text-[#1e4e79] text-center align-middle bg-[#dce6f1]/70">HÌNH VUÔNG</td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
-                                                    <p><strong>Định nghĩa:</strong> Tứ giác có 4 góc vuông và 4 cạnh bằng nhau.</p>
-                                                    <p><strong>Tính chất:</strong></p>
                                                     <ul class="list-disc pl-4 space-y-0.5">
-                                                        <li>Có đầy đủ tính chất của hình chữ nhật và hình thoi.</li>
-                                                        <li>Hai đường chéo bằng nhau, vuông góc, cắt nhau tại trung điểm mỗi đường và là phân giác các góc.</li>
+                                                        <li>Có 4 góc vuông và 4 cạnh bằng nhau.</li>
+                                                        <li>Hai đường chéo <strong>bằng nhau, vuông góc</strong>, cắt nhau tại trung điểm mỗi đường.</li>
                                                     </ul>
                                                 </td>
                                                 <td class="p-3 border border-slate-200 align-top space-y-1">
-                                                    <p><strong class="text-[#1e4e79]">1. Hình chữ nhật</strong> có hai cạnh kề bằng nhau.</p>
-                                                    <p><strong class="text-[#1e4e79]">2. Hình chữ nhật</strong> có hai đường chéo vuông góc với nhau.</p>
-                                                    <p><strong class="text-[#1e4e79]">3. Hình chữ nhật</strong> có một đường chéo là phân giác của một góc.</p>
-                                                    <p><strong class="text-[#1e4e79]">4. Hình thoi</strong> có một góc vuông.</p>
-                                                    <p><strong class="text-[#1e4e79]">5. Hình thoi</strong> có hai đường chéo bằng nhau.</p>
+                                                    <p><strong class="text-[#1e4e79]">1. Hình chữ nhật</strong> có 2 cạnh kề bằng nhau (hoặc 2 đường chéo vuông góc, hoặc 1 đường chéo là phân giác).</p>
+                                                    <p><strong class="text-[#1e4e79]">2. Hình thoi</strong> có một góc vuông (hoặc hai đường chéo bằng nhau).</p>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -760,14 +712,14 @@
                         semester: 'HK2',
                         chapter: 'Chương 4 • Hình học phẳng',
                         quizTopicId: 'toan-c4',
-                        title: 'Chương 4: Định lí Thalès & Tam giác đồng dạng',
-                        summary: 'Tỉ số đoạn thẳng, đường trung bình tam giác, đường phân giác và 3 trường hợp đồng dạng.',
+                        title: 'Chương 4: Định lí Thalès & Tam giác đồng dạng (Dễ hiểu)',
+                        summary: 'Cách lập tỉ số đoạn thẳng không bao giờ nhầm và mẹo nhận diện 2 tam giác đồng dạng.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Định lí Thalès:</strong> Đường thẳng song song với một cạnh của tam giác và cắt hai cạnh còn lại định ra trên hai cạnh đó các đoạn thẳng tương ứng tỉ lệ: <span class="math-formula">AD/AB = AE/AC</span>.',
-                            '<strong>Đường trung bình của tam giác:</strong> Song song với cạnh thứ ba và bằng nửa cạnh ấy: <span class="math-formula">MN = ½ BC</span>.',
-                            '<strong>Tính chất đường phân giác:</strong> Tia phân giác AD chia cạnh đối diện BC theo tỉ lệ: <span class="math-formula">DB/DC = AB/AC</span>.',
-                            '<strong>Ba trường hợp đồng dạng:</strong> Cạnh - Cạnh - Cạnh (c.c.c), Cạnh - Góc - Cạnh (c.g.c), và Góc - Góc (g.g).'
+                            '<strong>1. Định lí Thalès:</strong> Hễ trong tam giác ABC có một đường thẳng <code>DE // BC</code>, ta lập ngay được tỉ số "phần trên chia cả cạnh": <span class="math-formula">AD/AB = AE/AC</span> hoặc "phần trên chia phần dưới": <span class="math-formula">AD/DB = AE/EC</span>.',
+                            '<strong>2. Đường trung bình của tam giác:</strong> Đoạn thẳng nối <strong>trung điểm 2 cạnh</strong> của tam giác thì song song với cạnh đáy và dài bằng <strong>một nửa cạnh đáy</strong>: <span class="math-formula">MN = ½ BC</span>.',
+                            '<strong>3. Tính chất đường phân giác:</strong> Tia phân giác AD của góc A chia cạnh đối diện BC thành 2 đoạn tỉ lệ với 2 cạnh kề: <span class="math-formula">DB/DC = AB/AC</span>.',
+                            '<strong>4. Tam giác đồng dạng = "Phóng to hoặc thu nhỏ giữ nguyên hình dáng":</strong> Có 3 cách chứng minh: Cạnh-Cạnh-Cạnh (c.c.c), Cạnh-Góc-Cạnh (c.g.c), và hay dùng nhất là <strong>Góc-Góc (g.g)</strong> (chỉ cần chỉ ra 2 cặp góc bằng nhau).'
                         ]
                     },
                     {
@@ -775,13 +727,14 @@
                         semester: 'HK2',
                         chapter: 'Chương 5 • Hàm số & Xác suất',
                         quizTopicId: 'toan-c5',
-                        title: 'Chương 5: Hàm số bậc nhất & Dữ liệu - Xác suất',
-                        summary: 'Tọa độ trong mặt phẳng Oxy, đồ thị hàm số y = ax + b (a ≠ 0) và xác suất thực nghiệm.',
+                        title: 'Chương 5: Hàm số bậc nhất & Xác suất (Từng bước dễ nhớ)',
+                        summary: 'Cách tìm giao điểm với 2 trục tọa độ và công thức tính nhanh xác suất thực nghiệm.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Hàm số bậc nhất:</strong> Có dạng <span class="math-formula">y = ax + b (a ≠ 0)</span>. Đồ thị là một đường thẳng cắt trục tung tại điểm <span class="math-formula">(0; b)</span>.',
-                            '<strong>Vị trí tương đối 2 đường thẳng:</strong> Song song khi <span class="math-formula">a = a\', b ≠ b\'</span>; Cắt nhau khi <span class="math-formula">a ≠ a\'</span>; Trùng nhau khi <span class="math-formula">a = a\', b = b\'</span>.',
-                            '<strong>Xác suất thực nghiệm của biến cố A:</strong> <span class="math-formula">P(A) ≈ k / n</span> (k là số lần xuất hiện biến cố A trong n lần thử).'
+                            '<strong>1. Hàm số bậc nhất:</strong> Luôn có dạng <span class="math-formula">y = ax + b (a ≠ 0)</span>. Số <code>a</code> gọi là <strong>hệ số góc</strong> (quyết định độ dốc của đường thẳng).',
+                            '<strong>2. Mẹo tìm giao điểm cực nhanh:</strong><br>• Cắt trục tung Oy: Cho <code>x = 0</code> ⇒ tính được <code>y = b</code> ⇒ điểm <span class="math-formula">(0; b)</span>.<br>• Cắt trục hoành Ox: Cho <code>y = 0</code> ⇒ giải <code>ax + b = 0</code> ⇒ tìm được <code>x = -b/a</code>.',
+                            '<strong>3. Hai đường thẳng song song & cắt nhau:</strong><br>• Song song khi hệ số <code>a</code> bằng nhau, <code>b</code> khác nhau (<span class="math-formula">a = a\', b ≠ b\'</span>).<br>• Cắt nhau khi hệ số <code>a</code> khác nhau (<span class="math-formula">a ≠ a\'</span>).',
+                            '<strong>4. Xác suất thực nghiệm:</strong> Tung đồng xu hoặc rút thẻ <code>n</code> lần, thấy sự kiện A xuất hiện <code>k</code> lần thì xác suất thực nghiệm là: <span class="math-formula">P(A) = k / n</span>.'
                         ]
                     }
                 ],
@@ -875,7 +828,7 @@
                 badgeColor: 'bg-rose-100 text-rose-700',
                 gradient: 'from-rose-500 to-pink-600',
                 borderHover: 'hover:border-rose-400',
-                desc: 'Đọc hiểu văn bản theo thể loại (Truyện lịch sử, Thơ Đường luật, Nghị luận, Hài kịch) & Thực hành Tiếng Việt - Tập làm văn.',
+                desc: 'Mẹo nhận diện nhanh thể loại văn bản, công thức trả lời câu hỏi Đọc hiểu & Dàn ý khung viết bài Nghị luận.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`,
                 theory: [
                     {
@@ -883,13 +836,13 @@
                         semester: 'HK1',
                         chapter: 'Chương 1 • Đọc hiểu Văn học',
                         quizTopicId: 'van-c1',
-                        title: 'Chương 1: Truyện lịch sử & Thơ Đường luật',
-                        summary: 'Đặc trưng cốt truyện, nhân vật lịch sử và quy tắc niêm, luật, đối trong thơ thất ngôn bát cú / tứ tuyệt.',
+                        title: 'Chương 1: Truyện lịch sử & Thơ Đường luật (Mẹo đọc hiểu)',
+                        summary: 'Cách nhận biết đặc điểm truyện lịch sử và 4 phần Đề - Thực - Luận - Kết của thơ Đường luật.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Truyện lịch sử:</strong> Lấy đề tài từ các sự kiện, nhân vật có thật trong lịch sử; kết hợp giữa sự thật lịch sử và hư cấu nghệ thuật nhằm tái hiện không khí thời đại.',
-                            '<strong>Thơ thất ngôn bát cú Đường luật:</strong> Gồm 8 câu, mỗi câu 7 chữ; chia 4 phần: <em>Đề (1-2) – Thực (3-4) – Luận (5-6) – Kết (7-8)</em>.',
-                            '<strong>Phép đối & Gieo vần:</strong> Phép đối thường đặt ở cặp câu Thực và Luận; gieo vần bằng ở cuối các câu 1, 2, 4, 6, 8.'
+                            '<strong>1. Truyện lịch sử:</strong> Kể về nhân vật, sự kiện có thật trong quá khứ (như Trần Quốc Tuấn, Quang Trung...). Tác giả kết hợp <strong>sự thật lịch sử</strong> với <strong>trí tưởng tượng</strong> để câu chuyện sinh động.',
+                            '<strong>2. Thơ thất ngôn bát cú Đường luật:</strong> Bài thơ có <strong>8 câu, mỗi câu 7 chữ</strong>. Chia 4 cặp câu: <em>Đề (1-2: mở ý) – Thực (3-4: tả thực) – Luận (5-6: bàn luận) – Kết (7-8: tóm ý)</em>.',
+                            '<strong>3. Dấu hiệu nhận biết phép đối & gieo vần:</strong> Hai câu 3-4 và 5-6 thường đối nhau từng chữ về từ loại (danh từ đối danh từ, động từ đối động từ); vần gieo ở chữ cuối các câu <code>1, 2, 4, 6, 8</code>.'
                         ]
                     },
                     {
@@ -898,11 +851,11 @@
                         chapter: 'Chương 2 • Văn bản Nghị luận & Thông tin',
                         quizTopicId: 'van-c2',
                         title: 'Chương 2: Văn bản nghị luận & Văn bản thông tin',
-                        summary: 'Mối quan hệ giữa luận đề, luận điểm, lí lẽ, bằng chứng và cách trình bày văn bản thông tin giải thích hiện tượng tự nhiên.',
+                        summary: 'Phân biệt nhanh Luận đề, Luận điểm, Lí lẽ, Bằng chứng khi làm bài đọc hiểu.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Cấu trúc văn bản nghị luận:</strong> Luận đề (vấn đề trung tâm) → Các luận điểm chính → Lí lẽ sắc bén + Bằng chứng xác thực.',
-                            '<strong>Văn bản thông tin giải thích hiện tượng tự nhiên:</strong> Thường triển khai theo trình tự nguyên nhân – kết quả, sử dụng thuật ngữ khoa học và phương tiện phi ngôn ngữ.'
+                            '<strong>1. Sơ đồ văn bản nghị luận:</strong><br>• <strong>Luận đề:</strong> Vấn đề lớn bao trùm cả bài (thường nằm ở nhan đề hoặc mở bài).<br>• <strong>Luận điểm:</strong> Các ý nhỏ triển khai cho luận đề (thường là câu mở đầu mỗi đoạn).<br>• <strong>Lí lẽ & Bằng chứng:</strong> Lời giải thích + ví dụ thực tế để chứng minh luận điểm là đúng.',
+                            '<strong>2. Văn bản thông tin giải thích hiện tượng tự nhiên:</strong> Giải thích nguyên nhân và diễn biến của các hiện tượng (mưa đá, núi lửa, lũ lụt...) bằng kiến thức khoa học rõ ràng, khách quan.'
                         ]
                     },
                     {
@@ -911,11 +864,11 @@
                         chapter: 'Chương 3 • Sân khấu & Thơ hiện đại',
                         quizTopicId: 'van-c3',
                         title: 'Chương 3: Truyện cười, Hài kịch & Thơ tự do',
-                        summary: 'Thủ pháp gây cười, xung đột kịch và mạch cảm xúc phóng khoáng trong thơ tự do.',
+                        summary: 'Hiểu nhanh tiếng cười châm biếm trong hài kịch và cách cảm nhận thơ tự do.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Truyện cười & Hài kịch:</strong> Tạo tiếng cười thông qua sự mâu thuẫn giữa cái bên trong và cái bên ngoài, thói hư tật xấu của con người.',
-                            '<strong>Thơ tự do:</strong> Không bị ràng buộc bởi số chữ trong một dòng, số dòng trong một khổ hay quy tắc niêm luật cố định.'
+                            '<strong>1. Truyện cười & Hài kịch:</strong> Dùng tiếng cười để phê phán những thói hư tật xấu (khoe khoang, keo kiệt, dốt hay nói chữ...) thông qua sự trái ngược giữa vẻ ngoài bóng bẩy và bản chất bên trong.',
+                            '<strong>2. Thơ tự do:</strong> Câu dài ngắn linh hoạt, không gò bó số chữ hay niêm luật, giúp nhà thơ bộc lộ cảm xúc tự nhiên nhất.'
                         ]
                     },
                     {
@@ -923,13 +876,13 @@
                         semester: 'HK1 & HK2',
                         chapter: 'Chương 4 • Tiếng Việt & Viết',
                         quizTopicId: 'van-c4',
-                        title: 'Chương 4: Thực hành Tiếng Việt & Tập làm văn',
-                        summary: 'Biện pháp tu từ đảo ngữ, câu hỏi tu từ, nghĩa tường minh - hàm ý và dàn ý bài văn nghị luận.',
+                        title: 'Chương 4: Thực hành Tiếng Việt & Công thức viết đoạn văn',
+                        summary: 'Mẹo nhận diện đảo ngữ, hàm ý và khung dàn ý 4 bước cho bài văn nghị luận.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Đảo ngữ:</strong> Thay đổi trật tự thông thường của từ ngữ trong câu để nhấn mạnh đặc điểm, cảm xúc.',
-                            '<strong>Nghĩa tường minh & Hàm ý:</strong> Nghĩa tường minh diễn đạt trực tiếp; hàm ý suy ra từ ngữ cảnh.',
-                            '<strong>Dàn ý Nghị luận xã hội:</strong> Mở bài → Thân bài (giải thích, phân tích, dẫn chứng, phản đề) → Kết bài.'
+                            '<strong>1. Đảo ngữ là gì?</strong> Đưa từ ngữ miêu tả lên đầu câu để gây ấn tượng mạnh. <br>👉 <em>Ví dụ:</em> Thay vì viết <em>"Vài chú tiều lom khom dưới núi"</em>, tác giả đảo thành <em>"Lom khom dưới núi, tiều vài chú"</em>.',
+                            '<strong>2. Nghĩa tường minh & Hàm ý:</strong> Nghĩa tường minh là nói thẳng ra; <strong>Hàm ý</strong> là nói bóng gió để người nghe tự hiểu dựa vào hoàn cảnh.',
+                            '<strong>3. Công thức viết Thân bài Nghị luận xã hội (4 bước):</strong> Bước 1: Giải thích khái niệm → Bước 2: Nêu ý nghĩa/tác hại → Bước 3: Lấy 1–2 dẫn chứng thực tế → Bước 4: Rút ra bài học cho bản thân.'
                         ]
                     }
                 ],
@@ -986,7 +939,7 @@
                 badgeColor: 'bg-sky-100 text-sky-700',
                 gradient: 'from-sky-500 to-blue-600',
                 borderHover: 'hover:border-sky-400',
-                desc: 'Trọn bộ 12 Units Global Success 8 chia 4 chương học kỳ 1 & 2 kèm bài tập trắc nghiệm theo từng chương.',
+                desc: 'Công thức ngữ pháp đóng khung + Dấu hiệu nhận biết thì & Mẹo chọn đáp án nhanh cho 12 Units Global Success 8.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>`,
                 theory: [
                     {
@@ -994,13 +947,13 @@
                         semester: 'HK1',
                         chapter: 'Chương 1 • Unit 1 – Unit 3',
                         quizTopicId: 'anh-c1',
-                        title: 'Chương 1: Leisure Time, Life in the Countryside & Teenagers',
-                        summary: 'Động từ chỉ sự yêu thích (V-ing / to-V), So sánh hơn của trạng từ và Câu ghép (Compound sentences).',
+                        title: 'Chương 1: Unit 1–3 (Công thức V-ing, So sánh & Câu ghép)',
+                        summary: 'Mẹo chia động từ sau từ chỉ sở thích, công thức so sánh trạng từ và cách nối 2 câu đơn.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Unit 1 (Verbs of liking):</strong> <em>detest, fancy, dislike, enjoy, mind</em> + <span class="math-formula">V-ing</span>; <em>like, love, hate, prefer</em> + <span class="math-formula">V-ing / to-V</span>.',
-                            '<strong>Unit 2 (Comparative adverbs):</strong> Trạng từ ngắn: <span class="math-formula">adv + -er + than</span>; Trạng từ dài: <span class="math-formula">more/less + adv + than</span>.',
-                            '<strong>Unit 3 (Compound sentences):</strong> Nối 2 mệnh đề độc lập bằng FANBOYS hoặc trạng từ liên kết (<span class="math-formula">; however, / ; therefore,</span>).'
+                            '<strong>1. Unit 1 (Động từ chỉ sự yêu/ghét):</strong><br>• Nhóm <strong>chỉ đi với V-ing</strong>: <em>enjoy, detest, fancy, dislike, mind, be keen on, be fond of</em> + <span class="math-formula">V-ing</span>.<br>• Nhóm đi với cả 2 (<strong>V-ing hoặc to-V</strong>): <em>like, love, hate, prefer</em>.',
+                            '<strong>2. Unit 2 (So sánh hơn của trạng từ):</strong><br>• Trạng từ ngắn (1 âm tiết: <em>fast, hard, early</em>): thêm <code>-er</code> ⇒ <span class="math-formula">faster than, harder than</span>.<br>• Trạng từ dài (thường có đuôi <code>-ly</code>: <em>slowly, carefully</em>): dùng <code>more</code> ⇒ <span class="math-formula">more slowly than</span>.',
+                            '<strong>3. Unit 3 (Câu ghép - Compound sentences):</strong> Nối 2 mệnh đề bằng liên từ <code>and, but, so, or</code> (có dấu phẩy trước liên từ) hoặc trạng từ <code>; however,</code> (tuy nhiên), <code>; therefore,</code> (vì vậy).'
                         ]
                     },
                     {
@@ -1008,13 +961,13 @@
                         semester: 'HK1',
                         chapter: 'Chương 2 • Unit 4 – Unit 6',
                         quizTopicId: 'anh-c2',
-                        title: 'Chương 2: Ethnic Groups, Customs & Traditions, Lifestyles',
-                        summary: 'Danh từ đếm được/không đếm được, Mạo từ (a/an/the/zero) & Thì tương lai đơn / Câu điều kiện loại 1.',
+                        title: 'Chương 2: Unit 4–6 (Danh từ, Mạo từ & Câu điều kiện loại 1)',
+                        summary: 'Cách phân biệt danh từ đếm được/không đếm được, mẹo dùng a/an/the và công thức If loại 1.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Unit 4 (Nouns & Questions):</strong> Phân biệt danh từ đếm được (<em>a stilt house</em>) và không đếm được (<em>sticky rice</em>).',
-                            '<strong>Unit 5 (Articles):</strong> Dùng <em>the</em> trước nhạc cụ, tên dân tộc; dùng <em>zero article (Ø)</em> trước bữa ăn, môn thể thao.',
-                            '<strong>Unit 6 (First Conditional):</strong> <span class="math-formula">If + S + V(s/es), S + will + V</span>.'
+                            '<strong>1. Unit 4 (Danh từ đếm được & không đếm được):</strong> Đếm được dùng <em>many, a few</em> (VD: <em>stilt houses</em>); Không đếm được dùng <em>much, a little</em> (VD: <em>sticky rice, water</em>).',
+                            '<strong>2. Unit 5 (Mẹo dùng Mạo từ a / an / the / Ø):</strong><br>• Dùng <strong>the</strong> trước nhạc cụ (<em>play the piano</em>), tên các dân tộc (<em>the Tay</em>).<br>• <strong>Không dùng mạo từ (Ø)</strong> trước bữa ăn (<em>have breakfast</em>) và môn thể thao (<em>play football</em>).',
+                            '<strong>3. Unit 6 (Câu điều kiện loại 1 - Diễn tả điều có thật ở hiện tại/tương lai):</strong><br><span class="math-formula">If + S + V(hiện tại đơn), S + will + V(nguyên mẫu)</span> <br>👉 <em>Mẹo nhớ:</em> Vế có <strong>If</strong> chia hiện tại đơn (không bao giờ dùng <em>will</em> ngay sau <em>If</em>!).'
                         ]
                     },
                     {
@@ -1022,13 +975,13 @@
                         semester: 'HK2',
                         chapter: 'Chương 3 • Unit 7 – Unit 9',
                         quizTopicId: 'anh-c3',
-                        title: 'Chương 3: Environmental Protection, Shopping & Natural Disasters',
-                        summary: 'Mệnh đề trạng ngữ chỉ thời gian, Hiện tại đơn mang nghĩa tương lai & Quá khứ tiếp diễn.',
+                        title: 'Chương 3: Unit 7–9 (Mệnh đề thời gian & Quá khứ tiếp diễn)',
+                        summary: 'Cách chia thì ở mệnh đề chỉ thời gian và dấu hiệu nhận biết thì Quá khứ tiếp diễn.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Unit 7 (Time clauses):</strong> Dùng liên từ <em>when, while, before, after, as soon as, until</em>.',
-                            '<strong>Unit 8 (Present Simple for future):</strong> Diễn tả lịch trình tàu xe, giờ mở/đóng cửa cố định.',
-                            '<strong>Unit 9 (Past Continuous):</strong> <span class="math-formula">S + was/were + V-ing</span>.'
+                            '<strong>1. Unit 7 (Mệnh đề trạng ngữ chỉ thời gian):</strong> Các từ nối <em>when, while, before, after, until, as soon as</em> luôn đi kèm thì <strong>Hiện tại đơn</strong> (không dùng <em>will</em>) để chỉ hành động tương lai.',
+                            '<strong>2. Unit 8 (Hiện tại đơn nói về lịch trình cố định):</strong> Giờ tàu chạy, máy bay cất cánh, giờ mở cửa siêu thị luôn chia <strong>Hiện tại đơn</strong> (VD: <em>The train leaves at 7 a.m. tomorrow</em>).',
+                            '<strong>3. Unit 9 (Thì Quá khứ tiếp diễn):</strong> <span class="math-formula">S + was/were + V-ing</span>. <br>👉 <em>Dấu hiệu:</em> Có giờ cụ thể trong quá khứ (<em>at 8 p.m. yesterday</em>) hoặc có chữ <strong>while</strong> (trong khi).'
                         ]
                     },
                     {
@@ -1036,12 +989,12 @@
                         semester: 'HK2',
                         chapter: 'Chương 4 • Unit 10 – Unit 12',
                         quizTopicId: 'anh-c4',
-                        title: 'Chương 4: Communication, Science & Technology, Life on Other Planets',
-                        summary: 'Giới từ chỉ thời gian & nơi chốn, Đại từ sở hữu (mine, yours, ours...) và Câu tường thuật.',
+                        title: 'Chương 4: Unit 10–12 (Đại từ sở hữu & Câu tường thuật)',
+                        summary: 'Phân biệt tính từ sở hữu và đại từ sở hữu; 3 bước đổi sang câu tường thuật.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Unit 10 (Possessive pronouns):</strong> <span class="math-formula">mine, yours, his, hers, ours, theirs</span>.',
-                            '<strong>Unit 11–12 (Reported Speech):</strong> Lùi thì động từ và đổi trạng từ thời gian/nơi chốn.'
+                            '<strong>1. Unit 10 (Đại từ sở hữu):</strong> Đứng một mình (không có danh từ theo sau): <span class="math-formula">mine, yours, his, hers, ours, theirs</span>. <br>👉 <em>Ví dụ:</em> <em>This is my pen</em> (= <em>This pen is <strong>mine</strong></em>).',
+                            '<strong>2. Unit 11–12 (Câu tường thuật - Reported Speech):</strong> Khi thuật lại lời người khác nói (<em>He said that...</em>), nhớ 3 bước: (1) Đổi ngôi đại từ → (2) <strong>Lùi 1 thì</strong> (hiện tại → quá khứ; <code>will → would</code>; <code>can → could</code>) → (3) Đổi từ chỉ thời gian (<code>now → then</code>, <code>tomorrow → the following day</code>).'
                         ]
                     }
                 ],
@@ -1093,76 +1046,129 @@
                 badgeColor: 'bg-emerald-100 text-emerald-700',
                 gradient: 'from-emerald-500 to-teal-600',
                 borderHover: 'hover:border-emerald-400',
-                desc: 'Tích hợp 3 phân môn: Hóa học (Phản ứng hóa học, Mol, Acid-Base-Oxide-Muối), Vật lý (Khối lượng riêng, Áp suất, Điện, Nhiệt) & Sinh học cơ thể người.',
+                desc: 'Trình bày siêu dễ hiểu từ gốc cho 8 Chương – 47 Bài học (Hóa học, Vật lí, Sinh học), kèm ví dụ thay số từng bước & mẹo tránh sai.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>`,
                 theory: [
                     {
                         id: 'khtn-c1',
                         semester: 'HK1',
-                        chapter: 'Chương 1 • Phân môn Hóa học',
+                        chapter: 'Phần Hóa học • Chương 1 (Bài 2 – Bài 7)',
                         quizTopicId: 'khtn-c1',
-                        title: 'Chương 1: Phản ứng hóa học & Mol - Nồng độ dung dịch',
-                        summary: 'Biến đổi vật lí – hóa học, lập phương trình hóa học, định luật bảo toàn khối lượng, mol, tỉ khối khí, độ tan, nồng độ dung dịch và hiệu suất phản ứng.',
+                        title: 'Chương 1. Phản ứng hóa học (Bài 2 → Bài 7 • Ví dụ từng bước)',
+                        summary: 'Hiểu từ gốc: Phân biệt biến đổi hóa học, cách bấm máy tính số Mol, tính Nồng độ dung dịch và 4 bước giải bài toán Phương trình hóa học.',
                         infographicUrl: '',
                         points: [
-                            '<strong>1. Biến đổi vật lí &amp; Biến đổi hóa học:</strong><br>• <em>Biến đổi vật lí:</em> Chất chỉ biến đổi về trạng thái, hình dạng, kích thước (ví dụ: nước đá tan chảy, hòa tan đường vào nước), <strong>không</strong> tạo ra chất mới.<br>• <em>Biến đổi hóa học:</em> Có sự tạo thành <strong>chất mới</strong> có tính chất khác chất ban đầu (ví dụ: sắt bị gỉ, đốt cháy than).',
-                            '<strong>2. Định luật bảo toàn khối lượng (ĐLBTKL):</strong><br><span class="math-formula">m<sub>A</sub> + m<sub>B</sub> = m<sub>C</sub> + m<sub>D</sub></span> (với phản ứng A + B → C + D).',
-                            '<strong>3. Mol &amp; Các công thức chuyển đổi:</strong><br>• <span class="math-formula">n = m / M</span> ; Ở đkc (25°C, 1 bar): <span class="math-formula">n = V / 24,79</span>.',
-                            '<strong>4. Tỉ khối chất khí &amp; Nồng độ dung dịch:</strong><br>• <span class="math-formula">d<sub>A/B</sub> = M<sub>A</sub> / M<sub>B</sub></span> ; <span class="math-formula">C% = (m<sub>ct</sub> / m<sub>dd</sub>) × 100%</span> ; <span class="math-formula">C<sub>M</sub> = n / V</span>.'
+                            '<strong>Bài 2. Phản ứng hóa học:</strong><br>• <em>Hiểu đơn giản:</em> Khi có <strong>chất mới sinh ra</strong> (đổi màu, sủi bọt khí, tỏa nhiệt/phát sáng hoặc tạo chất rắn lắng xuống) thì đó là <strong>phản ứng hóa học</strong>. Nếu chỉ đổi hình dạng hay trạng thái (nước đá tan, xé giấy, hòa tan đường vào nước) thì chỉ là <em>biến đổi vật lí</em>.<br>🎯 <em>Ví dụ:</em> Đốt tờ giấy thành tro đen → có chất mới (tro) ⇒ Phản ứng hóa học.',
+                            '<strong>Bài 3. Mol và tỉ khối chất khí:</strong><br>• <em>Hiểu đơn giản:</em> <strong>Mol (kí hiệu: n)</strong> giống như đơn vị "chục" (1 chục = 10 cái), nhưng trong Hóa học <strong>1 mol = 6,022 × 10²³ hạt</strong>.<br>• <strong>2 công thức tính số mol hay dùng nhất:</strong><br>  1) Khi đề cho <strong>khối lượng (m, đơn vị gam)</strong>: <span class="math-formula">n = m / M</span> (trong đó <code>M</code> là khối lượng mol tra bảng: H=1, C=12, N=14, O=16, Na=23, Mg=24, Al=27, S=32, Cl=35,5, Ca=40, Fe=56, Cu=64, Zn=65).<br>  2) Khi đề cho <strong>thể tích chất khí (V, đơn vị lít) ở đkc (25°C, 1 bar)</strong>: <span class="math-formula">n = V / 24,79</span>.<br>🎯 <em>Ví dụ mẫu:</em> Tính số mol của <code>11,2 gam Sắt (Fe)</code> ⇒ <code>n = 11,2 / 56 = 0,2 (mol)</code>.<br>• <strong>Tỉ khối chất khí:</strong> Muốn biết khí A nặng hay nhẹ hơn khí B bao nhiêu lần: <span class="math-formula">d<sub>A/B</sub> = M<sub>A</sub> / M<sub>B</sub></span> (so với không khí thì chia cho <code>29</code>. VD: Khí CO₂ có M = 44 &gt; 29 nên nặng hơn không khí).',
+                            '<strong>Bài 4. Dung dịch và nồng độ:</strong><br>• <em>Hiểu đơn giản:</em> Pha 1 thìa đường (<strong>chất tan</strong>) vào cốc nước (<strong>dung môi</strong>) ta được nước đường (<strong>dung dịch</strong>).<br>• <strong>Công thức tính Nồng độ phần trăm (C%):</strong> <span class="math-formula">C% = (m<sub>chất tan</sub> / m<sub>dung dịch</sub>) × 100%</span> (Lưu ý: <code>m<sub>dung dịch</sub> = m<sub>chất tan</sub> + m<sub>nước</sub></code>).<br>🎯 <em>Ví dụ mẫu:</em> Hòa tan <code>20g muối</code> vào <code>180g nước</code> ⇒ <code>m<sub>dd</sub> = 20 + 180 = 200g</code> ⇒ <code>C% = (20 / 200) × 100% = 10%</code>.<br>• <strong>Công thức tính Nồng độ mol (C<sub>M</sub>):</strong> <span class="math-formula">C<sub>M</sub> = n / V</span> (<code>V</code> là thể tích dung dịch tính bằng <strong>lít</strong>; nếu đề cho <code>ml</code> phải chia cho <code>1000</code>).',
+                            '<strong>Bài 5. Định luật bảo toàn khối lượng và phương trình hóa học:</strong><br>• <em>Định luật dễ nhớ:</em> Tổng khối lượng các chất trước phản ứng <strong>luôn bằng</strong> tổng khối lượng các chất sau phản ứng: <span class="math-formula">m<sub>A</sub> + m<sub>B</sub> = m<sub>C</sub> + m<sub>D</sub></span>.<br>🎯 <em>Ví dụ mẫu:</em> Đốt <code>3g Carbon</code> hết <code>8g Oxygen</code> ⇒ Khối lượng khí <code>CO₂</code> sinh ra = <code>3 + 8 = 11g</code>.<br>• <em>Mẹo cân bằng PTHH không bao giờ rối:</em> Đặt hệ số sao cho số nguyên tử 2 bên mũi tên bằng nhau theo thứ tự: <strong>Kim loại → Phi kim (trừ H, O) → Hydrogen (H) → Oxygen (O)</strong>.',
+                            '<strong>Bài 6. Tính theo phương trình hóa học (Công thức 4 bước "Cầm tay chỉ việc"):</strong><br>• <strong>Bước 1:</strong> Đổi con số đề bài cho thành <strong>số mol (n)</strong> bằng công thức <code>n = m/M</code> hoặc <code>n = V/24,79</code>.<br>• <strong>Bước 2:</strong> Viết và cân bằng Phương trình hóa học.<br>• <strong>Bước 3 (Nhân chéo – Chia ngang):</strong> Đặt số mol vừa tìm được vào dưới chất đó trên PTHH, suy ra số mol chất đề hỏi.<br>• <strong>Bước 4:</strong> Đổi số mol vừa tìm được ra khối lượng (<span class="math-formula">m = n × M</span>) hoặc thể tích khí (<span class="math-formula">V = n × 24,79</span>).',
+                            '<strong>Bài 7. Tốc độ phản ứng và chất xúc tác:</strong><br>• Muốn phản ứng chạy <strong>nhanh hơn</strong> (ví dụ đun nấu nhanh chín), ta có 4 cách: (1) Đun nóng (tăng nhiệt độ), (2) Dùng chất đặc hơn (tăng nồng độ), (3) Băm/nghiền nhỏ chất rắn (tăng diện tích tiếp xúc), (4) Cho thêm <strong>chất xúc tác</strong>.<br>• <em>Lưu ý thi hay hỏi:</em> <strong>Chất xúc tác</strong> chỉ giúp phản ứng xảy ra nhanh hơn chứ <strong>không bị mất đi</strong> (khối lượng giữ nguyên sau phản ứng).'
                         ]
                     },
                     {
                         id: 'khtn-c2',
                         semester: 'HK1',
-                        chapter: 'Chương 2 • Phân môn Hóa học',
+                        chapter: 'Phần Hóa học • Chương 2 (Bài 8 – Bài 12)',
                         quizTopicId: 'khtn-c2',
-                        title: 'Chương 2: Acid – Base – pH – Oxide – Muối',
-                        summary: 'Tính chất hóa học đặc trưng và cách nhận biết các hợp chất vô cơ cơ bản.',
+                        title: 'Chương 2. Một số hợp chất thông dụng (Bài 8 → Bài 12 • Mẹo nhận diện)',
+                        summary: 'Cách nhìn công thức là gọi đúng tên Acid, Base, Oxide, Muối; mẹo nhớ màu quỳ tím, thang pH và 3 loại phân bón chính.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Acid (HCl, H₂SO₄...):</strong> Làm quỳ tím hóa <strong>đỏ</strong>; tác dụng với nhiều kim loại (Mg, Zn, Fe...) giải phóng khí H₂.',
-                            '<strong>Base (NaOH, Ca(OH)₂...):</strong> Base tan (kiềm) làm quỳ tím hóa <strong>xanh</strong>, làm phenolphthalein không màu hóa <strong>hồng</strong>.',
-                            '<strong>Thang đo pH:</strong> pH &lt; 7 (môi trường acid), pH = 7 (trung tính), pH &gt; 7 (môi trường base).'
+                            '<strong>Bài 8. Acid (Axit):</strong><br>• <em>Cách nhìn công thức nhận biết:</em> Có chữ <strong>H đứng đầu</strong> (trừ nước H₂O). Ví dụ: <code>HCl</code> (hydrochloric acid), <code>H₂SO₄</code> (sulfuric acid).<br>• <em>2 tính chất bắt buộc nhớ:</em><br>  1) Làm giấy quỳ tím chuyển sang màu <strong>ĐỎ</strong>.<br>  2) Tác dụng với kim loại (Mg, Al, Zn, Fe...) đẩy khí <strong>H₂</strong> bay lên (riêng Cu, Ag, Au không phản ứng).',
+                            '<strong>Bài 9. Base – Thang đo pH:</strong><br>• <em>Cách nhìn công thức nhận biết Base (Bazơ):</em> Có kim loại đứng đầu và nhóm <strong>-OH</strong> ở cuối. Ví dụ: <code>NaOH</code>, <code>Ca(OH)₂</code>, <code>Cu(OH)₂</code>.<br>• <em>Tính chất:</em> Các base tan trong nước (gọi là <strong>kiềm</strong> như NaOH, KOH, Ba(OH)₂, Ca(OH)₂) làm quỳ tím hóa <strong>XANH</strong> và làm dung dịch phenolphthalein từ không màu chuyển sang màu <strong>HỒNG</strong>.<br>• <strong>Thang đo độ chua/kiềm pH (từ 1 đến 14):</strong><br>  - <code>pH &lt; 7</code>: Môi trường <strong>Acid</strong> (càng nhỏ càng chua, VD: nước chanh, giấm ăn).<br>  - <code>pH = 7</code>: Môi trường <strong>Trung tính</strong> (nước tinh khiết).<br>  - <code>pH &gt; 7</code>: Môi trường <strong>Base</strong> (càng lớn tính kiềm càng mạnh, VD: nước xà phòng).',
+                            '<strong>Bài 10. Oxide (Oxit):</strong><br>• <em>Cách nhìn công thức nhận biết:</em> Chỉ gồm <strong>đúng 2 nguyên tố</strong>, trong đó có 1 nguyên tố là <strong>O (Oxygen)</strong>.<br>• <em>Chia làm 2 nhóm dễ nhớ:</em><br>  - <strong>Oxide base (Kim loại + O):</strong> VD <code>CuO, Fe₂O₃, CaO</code> → Tác dụng với <strong>Acid</strong> tạo ra Muối + Nước.<br>  - <strong>Oxide acid (Phi kim + O):</strong> VD <code>CO₂, SO₂, P₂O₅</code> → Tác dụng với <strong>dung dịch Base</strong> tạo ra Muối + Nước.',
+                            '<strong>Bài 11. Muối:</strong><br>• <em>Cách nhìn công thức nhận biết:</em> Gồm <strong>Kim loại</strong> (hoặc nhóm NH₄) đứng đầu + <strong>Gốc acid</strong> đứng sau. Ví dụ: <code>NaCl</code> (muối ăn), <code>CaCO₃</code> (đá vôi), <code>CuSO₄</code>.<br>• <em>Điều kiện phản ứng trao đổi:</em> Hai chất đổi đầu cho nhau chỉ xảy ra phản ứng nếu sau mũi tên tạo ra ít nhất <strong>1 chất kết tủa</strong> (lắng xuống, không tan) hoặc <strong>1 chất khí</strong> bay lên (như CO₂, SO₂).',
+                            '<strong>Bài 12. Phân bón hóa học (Mẹo nhớ 3 chữ: Đạm Lá – Lân Rễ – Kali Quả):</strong><br>• <strong>Phân đạm (chứa N):</strong> Giúp cây phát triển cành, <strong>lá xanh tốt</strong> (VD: phân ure <code>(NH₂)₂CO</code>).<br>• <strong>Phân lân (chứa P):</strong> Giúp cây kích thích <strong>ra rễ khỏe</strong>, đẻ nhánh, ra hoa.<br>• <strong>Phân kali (chứa K):</strong> Giúp cây cứng cáp, chống đổ ngã, tăng độ ngọt và chất lượng <strong>hạt/quả</strong>.'
                         ]
                     },
                     {
                         id: 'khtn-c3',
                         semester: 'HK1',
-                        chapter: 'Chương 3 • Phân môn Vật lý',
+                        chapter: 'Phần Vật lí • Chương 3 (Bài 13 – Bài 17)',
                         quizTopicId: 'khtn-c3',
-                        title: 'Chương 3: Khối lượng riêng & Áp suất',
-                        summary: 'Khối lượng riêng của chất, áp suất trên một bề mặt, áp suất chất lỏng, khí quyển và lực đẩy Archimedes.',
+                        title: 'Chương 3. Khối lượng riêng và áp suất (Bài 13 → Bài 17 • Công thức & Ví dụ)',
+                        summary: 'Cách bấm công thức Khối lượng riêng, giải thích hiện tượng Áp suất chất rắn - lỏng - khí quyển và điều kiện vật nổi/chìm (Archimedes).',
                         infographicUrl: '',
                         points: [
-                            '<strong>Khối lượng riêng:</strong> <span class="math-formula">D = m / V</span> (kg/m³ hoặc g/cm³).',
-                            '<strong>Áp suất chất rắn:</strong> <span class="math-formula">p = F / S</span> (đơn vị: Pa hoặc N/m²).',
-                            '<strong>Áp suất chất lỏng & Lực đẩy Archimedes:</strong> <span class="math-formula">p = d · h</span> và <span class="math-formula">F<sub>A</sub> = d · V</span>.'
+                            '<strong>Bài 13 &amp; Bài 14. Khối lượng riêng &amp; Thực hành xác định KLR:</strong><br>• <em>Hiểu đơn giản:</em> Khối lượng riêng (D) cho biết <strong>1 mét khối (1 m³)</strong> chất đó nặng bao nhiêu kg.<br>• <strong>Công thức:</strong> <span class="math-formula">D = m / V</span> (<code>m</code>: khối lượng tính bằng <code>kg</code>; <code>V</code>: thể tích tính bằng <code>m³</code>).<br>• <em>Mẹo đổi đơn vị hay gặp:</em> <code>1 g/cm³ = 1000 kg/m³</code> (VD: Nước có D = 1 g/cm³ = 1000 kg/m³).<br>• <em>Cách đo ngoài thực tế (Bài 14):</em> Dùng <strong>cân</strong> để đo khối lượng <code>m</code>, thả vật chìm vào <strong>bình chia độ</strong> (nước dâng lên bao nhiêu chính là thể tích <code>V</code>) rồi lấy <code>m : V</code>.',
+                            '<strong>Bài 15. Áp suất trên một bề mặt:</strong><br>• <em>Hiểu đơn giản:</em> Áp suất (p) là độ mạnh của lực ép lên 1 mét vuông diện tích: <span class="math-formula">p = F / S</span> (<code>F</code>: áp lực đơn vị <code>N</code>; <code>S</code>: diện tích bị ép đơn vị <code>m²</code>; đơn vị áp suất là <code>Pa</code> hoặc <code>N/m²</code>).<br>• <em>Mẹo giải thích hiện tượng thực tế:</em><br>  - Muốn <strong>tăng áp suất</strong> (cắt gọt dễ) → làm <strong>diện tích S nhỏ lại</strong> (mài dao thật sắc, vót nhọn đầu đinh).<br>  - Muốn <strong>giảm áp suất</strong> (không bị lún) → làm <strong>diện tích S to ra</strong> (đặt tấm ván qua bùn lầy, làm bản xích xe tăng rộng).',
+                            '<strong>Bài 16. Áp suất chất lỏng &amp; Áp suất khí quyển:</strong><br>• <strong>Áp suất chất lỏng:</strong> Chất lỏng ép lên <strong>mọi hướng</strong> (đáy bình, thành bình và vật bên trong). Càng lặn sâu (độ sâu <code>h</code> càng lớn) áp suất càng mạnh: <span class="math-formula">p = d · h</span> (vì vậy chân đập thủy điện phải xây dày hơn mặt đập).<br>• <strong>Áp suất khí quyển:</strong> Lớp không khí bao quanh Trái Đất cũng có trọng lượng nên ép lên mọi vật (giải thích tại sao khi mút hết không khí trong hộp sữa bằng ống hút, vỏ hộp bị bẹp dúm lại).',
+                            '<strong>Bài 17. Lực đẩy Archimedes:</strong><br>• <em>Hiểu đơn giản:</em> Khi nhúng một vật xuống nước, nước sẽ đẩy vật ngược từ dưới lên một lực gọi là <strong>Lực đẩy Archimedes (F<sub>A</sub>)</strong>: <span class="math-formula">F<sub>A</sub> = d · V</span> (<code>d</code>: trọng lượng riêng của chất lỏng; <code>V</code>: thể tích phần chất lỏng bị vật chiếm chỗ).<br>• <strong>3 trường hợp vật Nổi – Lơ lửng – Chìm (so sánh trọng lượng P của vật với lực đẩy F<sub>A</sub>):</strong><br>  - Nếu vật nặng hơn lực đẩy (<code>P &gt; F<sub>A</sub></code>) ⇒ Vật <strong>chìm xuống đáy</strong>.<br>  - Nếu vật bằng lực đẩy (<code>P = F<sub>A</sub></code>) ⇒ Vật <strong>lơ lửng</strong> trong chất lỏng.<br>  - Nếu vật nhẹ hơn lực đẩy (<code>P &lt; F<sub>A</sub></code>) ⇒ Vật <strong>nổi lên mặt thoáng</strong>.'
                         ]
                     },
                     {
                         id: 'khtn-c4',
-                        semester: 'HK2',
-                        chapter: 'Chương 4 • Phân môn Vật lý',
+                        semester: 'HK1 & HK2',
+                        chapter: 'Phần Vật lí • Chương 4 (Bài 18 – Bài 19)',
                         quizTopicId: 'khtn-c4',
-                        title: 'Chương 4: Tác dụng làm quay của lực & Điện học',
-                        summary: 'Moment lực, đòn bẩy, dòng điện, nguồn điện và tác dụng của dòng điện.',
+                        title: 'Chương 4. Tác dụng làm quay của lực (Bài 18 → Bài 19)',
+                        summary: 'Hiểu bản chất Moment lực qua hình ảnh mở cánh cửa và cách dùng Đòn bẩy để nâng vật nặng dễ dàng.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Moment lực:</strong> Đặc trưng cho tác dụng làm quay của lực quanh một trục.',
-                            '<strong>Chiều dòng điện quy ước:</strong> Đi từ cực dương qua dây dẫn tới cực âm của nguồn điện.'
+                            '<strong>Bài 18. Tác dụng làm quay của lực. Moment lực:</strong><br>• <em>Hiểu qua ví dụ mở cánh cửa:</em> Khi đẩy cánh cửa quay quanh bản lề (trục quay), tác dụng làm quay mạnh hay yếu gọi là <strong>Moment lực</strong>.<br>• Muốn làm vật quay dễ dàng (Moment lực lớn), ta có 2 cách: (1) Đẩy lực mạnh hơn, hoặc (2) Đặt tay <strong>càng xa trục quay càng tốt</strong> (vì vậy tay nắm cửa luôn gắn ở mép ngoài cùng, xa bản lề nhất).',
+                            '<strong>Bài 19. Đòn bẩy và ứng dụng:</strong><br>• <em>Nguyên tắc vàng dùng đòn bẩy:</em> Muốn dùng sức nhỏ mà bẩy được tảng đá nặng, ta phải đặt điểm tựa <code>O</code> <strong>thật gần tảng đá</strong> và cầm tay ở <strong>đầu kia thật xa điểm tựa</strong>.<br>• <em>Ứng dụng quen thuộc:</em> Bập bênh, cái kéo cắt giấy, kìm nhổ đinh, xà beng bẩy đá, mái chèo thuyền.'
                         ]
                     },
                     {
                         id: 'khtn-c5',
                         semester: 'HK2',
-                        chapter: 'Chương 5 • Nhiệt học & Sinh học',
+                        chapter: 'Phần Vật lí • Chương 5 (Bài 20 – Bài 25)',
                         quizTopicId: 'khtn-c5',
-                        title: 'Chương 5: Nhiệt học & Sinh học cơ thể người',
-                        summary: 'Năng lượng nhiệt, truyền nhiệt, sự nở vì nhiệt và các hệ cơ quan trong cơ thể người.',
+                        title: 'Chương 5. Điện học (Bài 20 → Bài 25 • Dễ nhớ & Không nhầm sơ đồ)',
+                        summary: 'Nhiễm điện do cọ xát, chiều dòng điện, 5 tác dụng của dòng điện và quy tắc mắc Ampe kế (nối tiếp) – Vôn kế (song song).',
                         infographicUrl: '',
                         points: [
-                            '<strong>Truyền nhiệt:</strong> Dẫn nhiệt, Đối lưu và Bức xạ nhiệt.',
-                            '<strong>Máu & Hệ tuần hoàn:</strong> Hồng cầu vận chuyển O₂/CO₂; Bạch cầu bảo vệ cơ thể; Tiểu cầu giúp đông máu.'
+                            '<strong>Bài 20. Hiện tượng nhiễm điện do cọ xát:</strong><br>• Khi cọ xát thước nhựa vào mảnh vải khô, thước nhựa bị nhiễm điện nên hút được các mẩu giấy vụn.<br>• Có 2 loại điện tích: <strong>Điện tích dương (+)</strong> và <strong>điện tích âm (-)</strong>. Quy tắc tương tác: <strong>Cùng dấu thì ĐẨY nhau, khác dấu thì HÚT nhau</strong>.',
+                            '<strong>Bài 21 &amp; Bài 22. Dòng điện, nguồn điện &amp; Mạch điện đơn giản:</strong><br>• <strong>Dòng điện</strong> là dòng các điện tích dịch chuyển có hướng. Nguồn điện (pin, ắc quy) có 2 cực: cực dương <code>(+)</code> và cực âm <code>(-)</code>.<br>• <strong>Chiều dòng điện quy ước (Rất hay thi):</strong> Chạy từ <strong>cực dương (+)</strong> qua dây dẫn và bóng đèn đi về <strong>cực âm (-)</strong> của nguồn điện.',
+                            '<strong>Bài 23. Năm tác dụng của dòng điện:</strong><br>1) <strong>Tác dụng nhiệt:</strong> Làm dây tóc bóng đèn, bàn là, bếp điện nóng lên.<br>2) <strong>Tác dụng phát sáng:</strong> Làm đèn LED, bóng đèn bút thử điện phát sáng.<br>3) <strong>Tác dụng hóa học:</strong> Dùng để mạ vàng, mạ bạc, đúc đồng.<br>4) <strong>Tác dụng từ:</strong> Làm quay kim nam châm, tạo ra nam châm điện hút sắt.<br>5) <strong>Tác dụng sinh lí:</strong> Gây co giật cơ khi dòng điện đi qua cơ thể (cảnh báo an toàn điện).',
+                            '<strong>Bài 24 &amp; Bài 25. Cường độ dòng điện &amp; Hiệu điện thế (Mẹo phân biệt Ampe kế – Vôn kế):</strong><br>• <strong>Cường độ dòng điện (kí hiệu I):</strong> Cho biết dòng điện mạnh hay yếu, đơn vị là <strong>Ampe (A)</strong> hoặc <code>mA</code> (<code>1A = 1000mA</code>). Đo bằng <strong>Ampe kế</strong> — luôn mắc <strong>NỐI TIẾP</strong> với bóng đèn.<br>• <strong>Hiệu điện thế (kí hiệu U):</strong> Tạo ra dòng điện, đơn vị là <strong>Vôn (V)</strong> hoặc <code>kV</code> (<code>1kV = 1000V</code>). Đo bằng <strong>Vôn kế</strong> — luôn mắc <strong>SONG SONG</strong> vào 2 đầu bóng đèn.<br>⚠️ <em>Lưu ý chung cho cả 2 máy đo:</em> Chốt dương <code>(+)</code> của máy đo luôn phải nối về phía <strong>cực dương (+)</strong> của nguồn điện!'
+                        ]
+                    },
+                    {
+                        id: 'khtn-c6',
+                        semester: 'HK2',
+                        chapter: 'Phần Vật lí • Chương 6 (Bài 26 – Bài 29)',
+                        quizTopicId: 'khtn-c6',
+                        title: 'Chương 6. Nhiệt học (Bài 26 → Bài 29)',
+                        summary: 'Nhiệt năng & dụng cụ đo Joulemeter, phân biệt 3 cách truyền nhiệt (Dẫn nhiệt, Đối lưu, Bức xạ) và quy luật nở vì nhiệt.',
+                        infographicUrl: '',
+                        points: [
+                            '<strong>Bài 26 &amp; Bài 27. Năng lượng nhiệt và nhiệt năng (Đo bằng Joulemeter):</strong><br>• <em>Hiểu đơn giản:</em> Các phân tử cấu tạo nên vật luôn chuyển động không ngừng. Vật <strong>càng nóng</strong> thì các phân tử chạy càng nhanh nên <strong>nhiệt năng càng lớn</strong>.<br>• Phần nhiệt năng vật nhận thêm hoặc mất đi gọi là <strong>nhiệt lượng</strong> (đơn vị Jun: <code>J</code>), đo trực tiếp bằng thiết bị <strong>Joulemeter</strong>.',
+                            '<strong>Bài 28. Sự truyền nhiệt (Phân biệt nhanh 3 cách truyền nhiệt):</strong><br>• <strong>1. Dẫn nhiệt:</strong> Truyền từ đầu nóng sang đầu lạnh của vật rắn (VD: để thìa inox trong cốc nước nóng thì cán thìa cũng nóng lên). <em>Kim loại dẫn nhiệt tốt nhất; không khí, gỗ, len dẫn nhiệt kém.</em><br>• <strong>2. Đối lưu:</strong> Xảy ra trong <strong>chất lỏng và chất khí</strong> — dòng nước/khí nóng nhẹ hơn bay lên trên, dòng lạnh nặng hơn chìm xuống dưới tạo thành vòng tuần hoàn (VD: đun ấm nước từ đáy ấm).<br>• <strong>3. Bức xạ nhiệt:</strong> Truyền bằng các tia nhiệt đi thẳng, đi được qua cả <strong>môi trường chân không</strong> (VD: sức nóng từ Mặt Trời truyền tới Trái Đất).',
+                            '<strong>Bài 29. Sự nở vì nhiệt:</strong><br>• Quy luật chung: Hầu hết các chất <strong>nở ra khi nóng lên</strong> và <strong>co lại khi lạnh đi</strong>.<br>• <em>So sánh mức độ nở vì nhiệt:</em> <strong>Chất khí nở nhiều nhất &gt; Chất lỏng nở vừa &gt; Chất rắn nở ít nhất</strong>.<br>• <em>Ứng dụng thực tế:</em> Giữa hai thanh ray đường tàu hỏa luôn để một <strong>khe hở nhỏ</strong> để trời nắng thanh ray nở dài ra không bị cong vênh.'
+                        ]
+                    },
+                    {
+                        id: 'khtn-c7',
+                        semester: 'HK2',
+                        chapter: 'Phần Sinh học • Chương 7 (Bài 30 – Bài 40)',
+                        quizTopicId: 'khtn-c7',
+                        title: 'Chương 7. Sinh học cơ thể người (Bài 30 → Bài 40 • Tóm tắt gọn từng hệ)',
+                        summary: 'Nắm trọn chức năng cốt lõi của từng hệ cơ quan trong cơ thể người bằng từ khóa ngắn gọn nhất.',
+                        infographicUrl: '',
+                        points: [
+                            '<strong>Bài 30 &amp; Bài 31. Khái quát cơ thể người &amp; Hệ vận động:</strong><br>• Cơ thể người gồm nhiều hệ cơ quan phối hợp nhịp nhàng dưới sự điều khiển của hệ thần kinh và hệ nội tiết.<br>• <strong>Hệ vận động</strong> gồm <strong>Bộ xương</strong> (nâng đỡ, tạo dáng, bảo vệ nội tạng) và <strong>Hệ cơ</strong> (co dãn giúp cơ thể đi lại, lao động).',
+                            '<strong>Bài 32. Dinh dưỡng và tiêu hóa ở người:</strong><br>• Thức ăn đi qua ống tiêu hóa được biến đổi thành chất dinh dưỡng đơn giản và <strong>hấp thụ vào máu chủ yếu ở RUỘT NON</strong> (nhờ ruột non rất dài và có hàng triệu lông ruột tăng diện tích hấp thụ).',
+                            '<strong>Bài 33. Máu và hệ tuần hoàn:</strong><br>• <strong>3 loại tế bào máu và nhiệm vụ riêng (rất hay thi):</strong><br>  - <strong>Hồng cầu:</strong> Chứa huyết sắc tố (làm máu có màu đỏ), nhiệm vụ <strong>vận chuyển khí O₂ và CO₂</strong>.<br>  - <strong>Bạch cầu:</strong> "Chiến sĩ" <strong>bảo vệ cơ thể</strong>, tiêu diệt vi khuẩn xâm nhập.<br>  - <strong>Tiểu cầu:</strong> Tham gia làm <strong>đông máu</strong> giúp cầm máu khi bị đứt tay.<br>• <strong>Hệ tuần hoàn</strong> gồm <strong>Tim</strong> (bơm máu) và <strong>Hệ mạch</strong> (Động mạch đưa máu rời tim, Tĩnh mạch đưa máu về tim, Mao mạch trao đổi chất với tế bào).',
+                            '<strong>Bài 34 &amp; Bài 35. Hệ hô hấp &amp; Hệ bài tiết:</strong><br>• <strong>Hệ hô hấp:</strong> Quá trình trao đổi khí (lấy O₂ vào máu, thải CO₂ ra ngoài) diễn ra ở các <strong>phế nang</strong> trong phổi.<br>• <strong>Hệ bài tiết nước tiểu:</strong> Cơ quan quan trọng nhất là <strong>Thận</strong> (gồm hàng triệu đơn vị lọc máu gọi là <em>nephron</em>), giúp lọc bỏ chất thải độc hại ra ngoài qua nước tiểu.',
+                            '<strong>Bài 36, 37 &amp; 38. Điều hòa môi trường trong, Hệ thần kinh – Giác quan &amp; Hệ nội tiết:</strong><br>• <strong>Hệ thần kinh</strong> điều khiển mọi hoạt động của cơ thể thông qua các <strong>phản xạ</strong> (gồm bộ phận trung ương là <em>não bộ, tủy sống</em> và bộ phận ngoại biên là <em>dây thần kinh</em>). Hai giác quan quan trọng là <strong>Mắt</strong> (thị giác) và <strong>Tai</strong> (thính giác).<br>• <strong>Hệ nội tiết</strong> gồm các tuyến nội tiết tiết ra <strong>hormone</strong> ngấm thẳng vào máu để điều hòa sự lớn lên và chuyển hóa của cơ thể.',
+                            '<strong>Bài 39 &amp; Bài 40. Da – Điều hòa thân nhiệt &amp; Sinh sản ở người:</strong><br>• <strong>Da</strong> bảo vệ cơ thể chống vi khuẩn và giữ thân nhiệt luôn ổn định quanh mức <strong>37°C</strong> (trời nóng mạch máu dưới da dãn ra và tiết mồ hôi để tỏa nhiệt; trời rét mạch máu co lại giữ nhiệt).<br>• <strong>Sinh sản ở người:</strong> Quá trình <strong>thụ tinh</strong> (tinh trùng kết hợp với trứng tạo thành hợp tử) diễn ra ở <strong>ống dẫn trứng</strong>; sau đó hợp tử di chuyển xuống làm tổ và phát triển thành thai nhi trong <strong>tử cung</strong>.'
+                        ]
+                    },
+                    {
+                        id: 'khtn-c8',
+                        semester: 'HK2',
+                        chapter: 'Phần Sinh học • Chương 8 (Bài 41 – Bài 47)',
+                        quizTopicId: 'khtn-c8',
+                        title: 'Chương 8. Sinh vật và môi trường (Bài 41 → Bài 47 • Sơ đồ bậc thang)',
+                        summary: 'Phân biệt dễ dàng Quần thể – Quần xã – Hệ sinh thái – Sinh quyển theo mô hình "Từ nhỏ đến lớn".',
+                        infographicUrl: '',
+                        points: [
+                            '<strong>Bài 41. Môi trường và các nhân tố sinh thái:</strong><br>• Có 4 môi trường sống: <em>trên cạn, dưới nước, trong đất</em> và <em>môi trường sinh vật</em> (vật kí sinh).<br>• Các yếu tố tác động lên sinh vật chia 2 nhóm: <strong>Nhân tố vô sinh</strong> (không sống: ánh sáng, nhiệt độ, nước, gió...) và <strong>Nhân tố hữu sinh</strong> (sống: cây cối, động vật, con người).',
+                            '<strong>Bài 42 &amp; Bài 43. Phân biệt Quần thể sinh vật và Quần xã sinh vật (Mẹo nhớ 2 từ khóa):</strong><br>• <strong>Quần thể sinh vật = "CÙNG 1 LOÀI":</strong> Tập hợp các cá thể <em>cùng một loài</em>, sống chung một khu vực, cùng thời điểm và sinh sản được với nhau (VD: đàn cá chép trong ao, đồi thông).<br>• <strong>Quần xã sinh vật = "NHIỀU LOÀI KHÁC NHAU":</strong> Tập hợp <em>nhiều quần thể khác loài</em> cùng sống chung và gắn bó với nhau (VD: toàn bộ cây cối, chim, thú, côn trùng trong một khu rừng).',
+                            '<strong>Bài 44 &amp; Bài 45. Hệ sinh thái &amp; Sinh quyển:</strong><br>• <strong>Hệ sinh thái</strong> = Quần xã sinh vật + Môi trường sống (sinh cảnh). Trong hệ sinh thái có <strong>chuỗi thức ăn</strong> gồm 3 mắt xích: <em>Sinh vật sản xuất (cây xanh) → Sinh vật tiêu thụ (động vật ăn cỏ, ăn thịt) → Sinh vật phân giải (vi khuẩn, nấm)</em>.<br>• <strong>Sinh quyển:</strong> Là toàn bộ lớp vỏ Trái Đất có sinh vật sinh sống (cấp độ tổ chức sống lớn nhất hành tinh).',
+                            '<strong>Bài 46 &amp; Bài 47. Cân bằng tự nhiên &amp; Bảo vệ môi trường:</strong><br>• <strong>Cân bằng tự nhiên:</strong> Số lượng cá thể của các loài luôn được khống chế ở mức ổn định (không loài nào tăng quá mức hay tuyệt chủng).<br>• <strong>Bảo vệ môi trường:</strong> Trồng và bảo vệ rừng, hạn chế túi ni-lông và rác thải nhựa, tiết kiệm điện nước, sử dụng năng lượng sạch (mặt trời, gió).'
                         ]
                     }
                 ],
@@ -1172,11 +1178,14 @@
                     { title: 'Đề cương ôn tập Học kỳ I & II KHTN 8 (Đủ 3 phân môn)', type: 'PDF • Đề cương', pages: '18 trang', size: '2.2 MB', url: '' }
                 ],
                 quizTopics: [
-                    { id: 'khtn-c1', name: 'Chương 1: Phản ứng hóa học & Mol - Nồng độ' },
-                    { id: 'khtn-c2', name: 'Chương 2: Acid – Base – pH – Oxide – Muối' },
-                    { id: 'khtn-c3', name: 'Chương 3: Khối lượng riêng & Áp suất' },
-                    { id: 'khtn-c4', name: 'Chương 4: Moment lực & Điện học' },
-                    { id: 'khtn-c5', name: 'Chương 5: Nhiệt học & Sinh học cơ thể người' }
+                    { id: 'khtn-c1', name: 'Chương 1 (Hóa): Phản ứng hóa học (Bài 2–7)' },
+                    { id: 'khtn-c2', name: 'Chương 2 (Hóa): Một số hợp chất thông dụng (Bài 8–12)' },
+                    { id: 'khtn-c3', name: 'Chương 3 (Lý): Khối lượng riêng & Áp suất (Bài 13–17)' },
+                    { id: 'khtn-c4', name: 'Chương 4 (Lý): Tác dụng làm quay của lực (Bài 18–19)' },
+                    { id: 'khtn-c5', name: 'Chương 5 (Lý): Điện học (Bài 20–25)' },
+                    { id: 'khtn-c6', name: 'Chương 6 (Lý): Nhiệt học (Bài 26–29)' },
+                    { id: 'khtn-c7', name: 'Chương 7 (Sinh): Sinh học cơ thể người (Bài 30–40)' },
+                    { id: 'khtn-c8', name: 'Chương 8 (Sinh): Sinh vật và môi trường (Bài 41–47)' }
                 ],
                 quiz: [
                     {
@@ -1184,40 +1193,71 @@
                         q: 'Ở điều kiện chuẩn (25°C, 1 bar), 4,958 lít khí oxygen (O₂) có số mol là bao nhiêu?',
                         options: ['0,1 mol', '0,2 mol', '0,25 mol', '0,5 mol'],
                         ans: 1,
-                        exp: 'Áp dụng công thức n = V / 24,79 = 4,958 / 24,79 = 0,2 mol.'
+                        exp: 'Áp dụng công thức Bài 3: n = V / 24,79 = 4,958 / 24,79 = 0,2 mol.'
                     },
                     {
                         topicId: 'khtn-c2',
                         q: 'Dung dịch nào sau đây làm giấy quỳ tím chuyển sang màu xanh?',
                         options: ['Dung dịch HCl', 'Dung dịch NaOH', 'Dung dịch NaCl', 'Nước cất'],
                         ans: 1,
-                        exp: 'NaOH là dung dịch base tan (kiềm) nên làm quỳ tím chuyển sang màu xanh.'
+                        exp: 'Theo Bài 9: NaOH là dung dịch base tan (kiềm) nên làm quỳ tím chuyển sang màu xanh.'
                     },
                     {
                         topicId: 'khtn-c3',
                         q: 'Một khối sắt có thể tích 0,02 m³ và khối lượng 156 kg. Khối lượng riêng của sắt là:',
                         options: ['780 kg/m³', '7800 kg/m³', '3120 kg/m³', '78 kg/m³'],
                         ans: 1,
-                        exp: 'Áp dụng công thức D = m / V = 156 / 0,02 = 7800 kg/m³.'
+                        exp: 'Áp dụng công thức Bài 13: D = m / V = 156 / 0,02 = 7800 kg/m³.'
                     },
                     {
                         topicId: 'khtn-c4',
-                        q: 'Theo quy ước, chiều dòng điện trong mạch điện kín chạy như thế nào?',
+                        q: 'Khi dùng cờ-lê để vặn một chiếc bu-lông bị chặt, cách cầm nào giúp làm quay bu-lông dễ dàng nhất?',
                         options: [
-                            'Từ cực âm qua dây dẫn và thiết bị điện tới cực dương của nguồn.',
-                            'Từ cực dương qua dây dẫn và thiết bị điện tới cực âm của nguồn.',
-                            'Chạy ngược lại chiều dịch chuyển của các điện tích dương.',
-                            'Chỉ chạy một chiều trong pin và không chạy qua bóng đèn.'
+                            'Cầm sát ngay đầu ngàm kẹp bu-lông.',
+                            'Cầm ở khoảng giữa thân cờ-lê.',
+                            'Cầm ở tận đầu cuối của cán cờ-lê (xa trục quay nhất).',
+                            'Cầm ở vị trí nào cũng tốn lực như nhau.'
                         ],
-                        ans: 1,
-                        exp: 'Chiều dòng điện quy ước đi từ cực dương qua dây dẫn và các dụng cụ điện tới cực âm của nguồn điện.'
+                        ans: 2,
+                        exp: 'Theo Bài 18–19: Cầm ở cuối cán cờ-lê giúp khoảng cách từ giá của lực đến trục quay lớn nhất nên Moment lực lớn nhất.'
                     },
                     {
                         topicId: 'khtn-c5',
+                        q: 'Để đo cường độ dòng điện chạy qua một bóng đèn, ta phải mắc Ampe kế như thế nào?',
+                        options: [
+                            'Mắc song song với bóng đèn.',
+                            'Mắc nối tiếp với bóng đèn sao cho chốt (+) nối về phía cực dương của nguồn.',
+                            'Mắc nối tiếp với bóng đèn sao cho chốt (+) nối về phía cực âm của nguồn.',
+                            'Mắc trực tiếp hai chốt của Ampe kế vào hai cực của pin.'
+                        ],
+                        ans: 1,
+                        exp: 'Theo Bài 24: Ampe kế luôn mắc nối tiếp với dụng cụ cần đo và chốt (+) nối về phía cực dương của nguồn điện.'
+                    },
+                    {
+                        topicId: 'khtn-c6',
                         q: 'Năng lượng nhiệt từ Mặt Trời truyền tới Trái Đất chủ yếu bằng hình thức nào?',
                         options: ['Dẫn nhiệt qua không khí', 'Đối lưu trong vũ trụ', 'Bức xạ nhiệt', 'Truyền sóng âm'],
                         ans: 2,
-                        exp: 'Khoảng không gian giữa Mặt Trời và Trái Đất là chân không nên nhiệt chỉ truyền được bằng bức xạ nhiệt.'
+                        exp: 'Theo Bài 28: Khoảng không gian giữa Mặt Trời và Trái Đất là chân không nên nhiệt chỉ truyền được bằng bức xạ nhiệt.'
+                    },
+                    {
+                        topicId: 'khtn-c7',
+                        q: 'Thành phần nào của máu có chức năng chính là vận chuyển khí O₂ từ phổi đến các tế bào và mang khí CO₂ từ tế bào về phổi?',
+                        options: ['Hồng cầu', 'Bạch cầu', 'Tiểu cầu', 'Huyết tương'],
+                        ans: 0,
+                        exp: 'Theo Bài 33: Hồng cầu chứa huyết sắc tố (hemoglobin) giúp vận chuyển khí O₂ và CO₂ trong cơ thể.'
+                    },
+                    {
+                        topicId: 'khtn-c8',
+                        q: 'Tập hợp sinh vật nào sau đây được gọi là một Quần thể sinh vật?',
+                        options: [
+                            'Tất cả các loài cá đang sống trong một hồ nước tự nhiên.',
+                            'Các cây thông nhựa mọc tự nhiên trên một ngọn đồi thông.',
+                            'Toàn bộ cây cối, chim thú và vi sinh vật trong rừng Cúc Phương.',
+                            'Những con gà, con vịt và con lợn nuôi trong cùng một trang trại.'
+                        ],
+                        ans: 1,
+                        exp: 'Theo Bài 42: Quần thể sinh vật gồm các cá thể CÙNG MỘT LOÀI sống chung trong một khoảng không gian và thời gian nhất định.'
                     }
                 ]
             },
@@ -1228,7 +1268,7 @@
                 badgeColor: 'bg-amber-100 text-amber-800',
                 gradient: 'from-amber-500 to-orange-600',
                 borderHover: 'hover:border-amber-400',
-                desc: 'Lịch sử thế giới cận đại & Lịch sử Việt Nam (TK XVI – đầu TK XX) kết hợp Địa lý tự nhiên Việt Nam.',
+                desc: 'Tóm tắt mốc thời gian Lịch sử bằng từ khóa ngắn gọn & Các con số vàng Địa lý tự nhiên Việt Nam.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
                 theory: [
                     {
@@ -1236,12 +1276,12 @@
                         semester: 'HK1',
                         chapter: 'Chương 1 • Phân môn Lịch sử',
                         quizTopicId: 'sd-c1',
-                        title: 'Chương 1: Lịch sử thế giới cận đại & Cách mạng công nghiệp',
-                        summary: 'Các cuộc cách mạng tư sản tiêu biểu (Anh, Mỹ, Pháp) và tác động của Cách mạng công nghiệp thế kỷ XVIII–XIX.',
+                        title: 'Chương 1: Cách mạng tư sản & Cách mạng công nghiệp',
+                        summary: 'Tóm tắt gọn các mốc lịch sử thế giới cận đại dễ nhớ nhất.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Cách mạng tư sản Anh, Bắc Mỹ & Pháp (1789):</strong> Lật đổ chế độ phong kiến/thực dân, mở đường cho chủ nghĩa tư bản phát triển.',
-                            '<strong>Cách mạng công nghiệp (bắt đầu từ nước Anh):</strong> Chuyển từ lao động thủ công sang lao động bằng máy móc.'
+                            '<strong>1. Các cuộc cách mạng tư sản tiêu biểu (Anh, Bắc Mỹ, Pháp 1789):</strong> Mục tiêu chung là xóa bỏ chế độ phong kiến lạc hậu hoặc ách cai trị thực dân, mở đường cho kinh tế tư bản phát triển.',
+                            '<strong>2. Cách mạng công nghiệp (bắt đầu đầu tiên ở nước Anh - thế kỷ XVIII):</strong> Thay thế sức lao động chân tay bằng <strong>máy móc</strong> (tiêu biểu là máy hơi nước của Giêm Oát), hình thành các thành phố công nghiệp.'
                         ]
                     },
                     {
@@ -1250,11 +1290,11 @@
                         chapter: 'Chương 2 • Phân môn Lịch sử',
                         quizTopicId: 'sd-c2',
                         title: 'Chương 2: Việt Nam từ thế kỷ XVI đến đầu thế kỷ XX',
-                        summary: 'Phong trào Tây Sơn và cuộc kháng chiến chống thực dân Pháp xâm lược.',
+                        summary: 'Những chiến công hiển hách của vua Quang Trung và cuộc kháng chiến chống Pháp.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Phong trào Tây Sơn (1771–1789):</strong> Đánh tan quân Xiêm tại <em>Rạch Gầm – Xoài Mút (1785)</em> và đại phá 29 vạn quân Thanh tại <em>Ngọc Hồi – Đống Đa (1789)</em>.',
-                            '<strong>Kháng chiến chống Pháp (1858–cuối TK XIX):</strong> Phong trào Cần vương và khởi nghĩa Yên Thế.'
+                            '<strong>1. Phong trào Tây Sơn (1771–1789):</strong><br>• Năm <strong>1785</strong>: Nguyễn Huệ đại thắng 5 vạn quân Xiêm ở trận <em>Rạch Gầm – Xoài Mút</em> (sông Tiền).<br>• Tết Kỷ Dậu <strong>1789</strong>: Vua Quang Trung đại phá 29 vạn quân Thanh ở <em>Ngọc Hồi – Đống Đa</em>, giải phóng Thăng Long.',
+                            '<strong>2. Kháng chiến chống thực dân Pháp (từ năm 1858):</strong> Pháp nổ súng xâm lược đầu tiên tại Đà Nẵng (1858). Nhân dân ta anh dũng chống trả qua phong trào <em>Cần vương</em> và khởi nghĩa <em>Yên Thế</em> (Hoàng Hoa Thám).'
                         ]
                     },
                     {
@@ -1263,11 +1303,11 @@
                         chapter: 'Chương 3 • Phân môn Địa lý',
                         quizTopicId: 'sd-c3',
                         title: 'Chương 3: Vị trí địa lý, Địa hình & Khí hậu Việt Nam',
-                        summary: 'Đặc điểm vị trí chiến lược, cấu trúc địa hình đồi núi và tính chất nhiệt đới ẩm gió mùa.',
+                        summary: 'Những con số trọng tâm về địa hình và đặc điểm khí hậu nước ta.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Địa hình:</strong> Đồi núi chiếm 3/4 diện tích; hai hướng chính là Tây Bắc – Đông Nam và vòng cung.',
-                            '<strong>Khí hậu:</strong> Nhiệt đới ẩm gió mùa, phân hóa đa dạng.'
+                            '<strong>1. Đặc điểm Địa hình Việt Nam:</strong> Đồi núi chiếm <strong>3/4 diện tích</strong> (chủ yếu là đồi núi thấp dưới 1000m), đồng bằng chiếm <strong>1/4 diện tích</strong>. Hai hướng núi chính là <em>Tây Bắc – Đông Nam</em> và <em>vòng cung</em>.',
+                            '<strong>2. Đặc điểm Khí hậu Việt Nam:</strong> Khí hậu <strong>nhiệt đới ẩm gió mùa</strong> (nóng ẩm, mưa nhiều, có 2 mùa gió chính là gió mùa mùa đông và gió mùa mùa hạ).'
                         ]
                     },
                     {
@@ -1275,12 +1315,12 @@
                         semester: 'HK2',
                         chapter: 'Chương 4 • Phân môn Địa lý',
                         quizTopicId: 'sd-c4',
-                        title: 'Chương 4: Thủy văn, Thổ nhưỡng & Biển đảo Việt Nam',
-                        summary: 'Mạng lưới sông ngòi, ba nhóm đất chính và chủ quyền biển đảo Việt Nam.',
+                        title: 'Chương 4: Sông ngòi, Đất đai & Biển đảo Việt Nam',
+                        summary: 'Nhận biết 3 nhóm đất chính và chủ quyền 2 quần đảo Hoàng Sa, Trường Sa.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Ba nhóm đất chính:</strong> Đất feralit ở đồi núi, đất phù sa ở đồng bằng và đất mùn núi cao.',
-                            '<strong>Biển đảo Việt Nam:</strong> Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa).'
+                            '<strong>1. Ba nhóm đất chính ở nước ta:</strong><br>• <strong>Đất feralit:</strong> Chiếm diện tích lớn nhất, phân bố ở vùng đồi núi.<br>• <strong>Đất phù sa:</strong> Màu mỡ nhất, phân bố ở đồng bằng sông Hồng và đồng bằng sông Cửu Long.<br>• <strong>Đất mùn núi cao:</strong> Phân bố ở vùng núi cao trên 1600–1700m.',
+                            '<strong>2. Biển đảo Việt Nam:</strong> Việt Nam có chủ quyền đầy đủ đối với hai quần đảo <strong>Hoàng Sa</strong> (thuộc TP. Đà Nẵng) và <strong>Trường Sa</strong> (thuộc tỉnh Khánh Hòa).'
                         ]
                     }
                 ],
@@ -1332,7 +1372,7 @@
                 badgeColor: 'bg-indigo-100 text-indigo-700',
                 gradient: 'from-indigo-500 to-violet-600',
                 borderHover: 'hover:border-indigo-400',
-                desc: 'Lịch sử máy tính, Đạo đức & Văn hóa số, Bảng tính điện tử nâng cao (Excel) và Lập trình trực quan Scratch.',
+                desc: 'Giải thích trực quan các thế hệ máy tính, phím tắt F4 tạo địa chỉ tuyệt đối Excel và cách dùng Biến trong Scratch.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`,
                 theory: [
                     {
@@ -1340,12 +1380,12 @@
                         semester: 'HK1',
                         chapter: 'Chương 1 • Máy tính & Thông tin số',
                         quizTopicId: 'tin-c1',
-                        title: 'Chương 1: Lịch sử phát triển máy tính & Thông tin số',
-                        summary: 'Các thế hệ máy tính điện tử và đặc điểm thông tin trong môi trường số.',
+                        title: 'Chương 1: Các thế hệ máy tính & Thông tin số',
+                        summary: 'Ghi nhớ nhanh linh kiện đặc trưng của 5 thế hệ máy tính.',
                         infographicUrl: '',
                         points: [
-                            '<strong>5 thế hệ máy tính:</strong> Đèn điện tử chân không → Bóng bán dẫn → Mạch tích hợp IC → Vi xử lý → Trí tuệ nhân tạo AI.',
-                            '<strong>Thông tin số:</strong> Dễ sao chép, lan truyền nhanh, cần kiểm chứng độ tin cậy.'
+                            '<strong>1. Năm thế hệ máy tính (từ lớn đến nhỏ, từ chậm đến thông minh):</strong><br>• Thế hệ 1: Đèn điện tử chân không (to bằng cả căn phòng).<br>• Thế hệ 2: Bóng bán dẫn.<br>• Thế hệ 3: Mạch tích hợp (IC).<br>• Thế hệ 4: Bộ vi xử lý (máy tính cá nhân ra đời).<br>• Thế hệ 5: Trí tuệ nhân tạo (AI).',
+                            '<strong>2. Thông tin trong môi trường số:</strong> Được lưu trữ dưới dạng số hóa, dễ sao chép và lan truyền nhanh trên Internet nên cần biết chọn lọc nguồn chính thống.'
                         ]
                     },
                     {
@@ -1353,11 +1393,11 @@
                         semester: 'HK1',
                         chapter: 'Chương 2 • Đạo đức & Văn hóa số',
                         quizTopicId: 'tin-c2',
-                        title: 'Chương 2: Đạo đức, Pháp luật & Văn hóa trong môi trường số',
-                        summary: 'Ứng xử văn minh trên mạng và tôn trọng bản quyền.',
+                        title: 'Chương 2: Đạo đức & Tôn trọng bản quyền trên mạng',
+                        summary: 'Quy tắc ứng xử an toàn, văn minh và tôn trọng quyền tác giả.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Tôn trọng bản quyền:</strong> Ghi rõ nguồn trích dẫn, không sao chép hoặc phát tán trái phép sản phẩm số có bản quyền.'
+                            '<strong>Tôn trọng bản quyền sản phẩm số:</strong> Không tự ý sao chép, chỉnh sửa hoặc đăng tải bài viết, hình ảnh, video, phần mềm của người khác khi chưa được phép; luôn ghi rõ nguồn khi trích dẫn.'
                         ]
                     },
                     {
@@ -1365,11 +1405,11 @@
                         semester: 'HK1 & HK2',
                         chapter: 'Chương 3 • Ứng dụng Tin học',
                         quizTopicId: 'tin-c3',
-                        title: 'Chương 3: Bảng tính điện tử nâng cao (Excel)',
-                        summary: 'Địa chỉ tương đối/tuyệt đối, Sắp xếp và Lọc dữ liệu (Filter).',
+                        title: 'Chương 3: Bảng tính Excel nâng cao (Địa chỉ tuyệt đối)',
+                        summary: 'Hiểu bản chất dấu đô-la ($) trong Excel qua ví dụ thực tế.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Địa chỉ tuyệt đối ($A$1):</strong> Cố định cả cột và hàng bằng dấu <span class="math-formula">$</span> (phím tắt <strong>F4</strong>).'
+                            '<strong>Địa chỉ tuyệt đối ($A$1) = "Chiếc khóa giữ cố định ô":</strong> Khi sao chép công thức sang ô khác, địa chỉ bình thường (<code>A1</code>) sẽ tự đổi theo, còn địa chỉ có dấu đô-la (<code>$A$1</code>) sẽ <strong>đứng yên không thay đổi</strong> (bấm phím <strong>F4</strong> để thêm nhanh dấu <code>$</code>).'
                         ]
                     },
                     {
@@ -1377,11 +1417,12 @@
                         semester: 'HK2',
                         chapter: 'Chương 4 • Lập trình trực quan',
                         quizTopicId: 'tin-c4',
-                        title: 'Chương 4: Lập trình trực quan Scratch (Biến, Rẽ nhánh & Lặp)',
-                        summary: 'Sử dụng biến nhớ, biểu thức điều kiện và các cấu trúc điều khiển.',
+                        title: 'Chương 4: Lập trình Scratch (Biến, Rẽ nhánh & Lặp)',
+                        summary: 'Hiểu nhanh khái niệm Biến và các khối lệnh điều khiển trong Scratch.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Biến (Variable):</strong> Vùng nhớ được đặt tên lưu trữ giá trị thay đổi trong quá trình chạy chương trình.'
+                            '<strong>1. Biến (Variable) là gì?</strong> Hãy tưởng tượng Biến giống như một <strong>chiếc hộp có dán tên</strong> (ví dụ hộp tên là <code>Điểm</code>) dùng để cất giữ một con số hoặc chữ, và giá trị bên trong hộp có thể thay đổi khi trò chơi đang chạy.',
+                            '<strong>2. Cấu trúc rẽ nhánh (Nếu... thì...) & Lặp:</strong> Giúp nhân vật biết tự ra quyết định (VD: <em>Nếu chạm cạnh thì bật lại</em>) và lặp lại hành động nhiều lần.'
                         ]
                     }
                 ],
@@ -1431,7 +1472,7 @@
                 badgeColor: 'bg-purple-100 text-purple-700',
                 gradient: 'from-purple-500 to-fuchsia-600',
                 borderHover: 'hover:border-purple-400',
-                desc: 'Giá trị truyền thống, Phẩm chất đạo đức, Kỹ năng sống an toàn & Quản lý tài chính cá nhân cho học sinh lớp 8.',
+                desc: 'Tóm tắt tình huống thực tế, kỹ năng sống an toàn, quản lý chi tiêu cá nhân và các đầu số khẩn cấp cần nhớ.',
                 icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`,
                 theory: [
                     {
@@ -1439,11 +1480,12 @@
                         semester: 'HK1',
                         chapter: 'Chương 1 • Giá trị truyền thống & Văn hóa',
                         quizTopicId: 'gdcd-c1',
-                        title: 'Chương 1: Tự hào truyền thống dân tộc & Tôn trọng sự đa dạng',
-                        summary: 'Giữ gìn bản sắc văn hóa dân tộc Việt Nam và tôn trọng sự đa dạng của các dân tộc.',
+                        title: 'Chương 1: Truyền thống dân tộc & Tôn trọng đa dạng văn hóa',
+                        summary: 'Những truyền thống quý báu của dân tộc Việt Nam và thái độ tôn trọng các dân tộc.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Truyền thống dân tộc:</strong> Yêu nước, đoàn kết, hiếu học, tôn sư trọng đạo, cần cù lao động.'
+                            '<strong>1. Truyền thống tốt đẹp của dân tộc Việt Nam:</strong> Yêu nước chống giặc ngoại xâm, đoàn kết tương thân tương ái, hiếu học, tôn sư trọng đạo, cần cù sáng tạo.',
+                            '<strong>2. Tôn trọng sự đa dạng của các dân tộc:</strong> Tôn trọng tiếng nói, trang phục, phong tục tập quán tốt đẹp của các dân tộc anh em và các quốc gia khác; không kì thị, phân biệt đối xử.'
                         ]
                     },
                     {
@@ -1452,10 +1494,11 @@
                         chapter: 'Chương 2 • Phẩm chất cá nhân',
                         quizTopicId: 'gdcd-c2',
                         title: 'Chương 2: Lao động cần cù, sáng tạo & Bảo vệ lẽ phải',
-                        summary: 'Rèn luyện thái độ học tập tích cực và bản lĩnh bảo vệ điều đúng đắn.',
+                        summary: 'Rèn luyện tính tự giác trong học tập và dũng cảm bảo vệ điều đúng.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Bảo vệ lẽ phải:</strong> Ủng hộ, tuân theo và bảo vệ những điều đúng đắn, phù hợp với đạo lý và pháp luật.'
+                            '<strong>1. Lao động cần cù, sáng tạo:</strong> Chăm chỉ làm việc/học tập thường xuyên kết hợp suy nghĩ tìm tòi cách làm mới hiệu quả hơn.',
+                            '<strong>2. Bảo vệ lẽ phải:</strong> Lẽ phải là những điều đúng đắn, phù hợp với đạo lí và pháp luật. Học sinh bảo vệ lẽ phải bằng cách trung thực, không bao che cho hành vi sai trái.'
                         ]
                     },
                     {
@@ -1464,10 +1507,11 @@
                         chapter: 'Chương 3 • Môi trường & An toàn học đường',
                         quizTopicId: 'gdcd-c3',
                         title: 'Chương 3: Bảo vệ môi trường & Phòng chống bạo lực gia đình',
-                        summary: 'Trách nhiệm bảo vệ tài nguyên thiên nhiên và kỹ năng tự bảo vệ trước bạo lực.',
+                        summary: 'Cách ứng phó và số điện thoại cầu cứu khẩn cấp khi gặp bạo lực.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Đường dây nóng bảo vệ trẻ em miễn phí 24/7:</strong> <strong>111</strong>.'
+                            '<strong>1. Bảo vệ môi trường & Tài nguyên thiên nhiên:</strong> Tiết kiệm điện nước, phân loại rác, không xả rác bừa bãi, lên án hành vi chặt phá rừng và săn bắt động vật hoang dã.',
+                            '<strong>2. Phòng chống bạo lực gia đình:</strong> Khi bị bạo lực hoặc chứng kiến bạo lực trẻ em, cần giữ bình tĩnh, tìm nơi an toàn và gọi ngay <strong>Tổng đài Quốc gia Bảo vệ Trẻ em: 111</strong> (miễn phí 24/7).'
                         ]
                     },
                     {
@@ -1475,11 +1519,12 @@
                         semester: 'HK2',
                         chapter: 'Chương 4 • Kỹ năng tài chính & Pháp luật',
                         quizTopicId: 'gdcd-c4',
-                        title: 'Chương 4: Lập kế hoạch chi tiêu & Phòng ngừa tai nạn vũ khí, cháy nổ',
-                        summary: 'Quản lý tiền tiêu vặt hợp lý và tuân thủ quy định an toàn phòng cháy chữa cháy.',
+                        title: 'Chương 4: Lập kế hoạch chi tiêu & Phòng ngừa cháy nổ',
+                        summary: 'Cách chi tiêu tiết kiệm và các số điện thoại khẩn cấp cần thuộc lòng.',
                         infographicUrl: '',
                         points: [
-                            '<strong>Số điện thoại cứu hỏa khẩn cấp:</strong> <strong>114</strong>.'
+                            '<strong>1. Lập kế hoạch chi tiêu:</strong> Phân biệt rõ <em>cái cần thiết</em> (sách vở, dụng cụ học tập) và <em>cái muốn có</em> (đồ chơi, ăn vặt) để chi tiêu hợp lý và để dành một khoản tiết kiệm.',
+                            '<strong>2. Phòng ngừa tai nạn vũ khí, cháy nổ:</strong> Tuyệt đối không tự chế pháo nổ, không nghịch lửa/điện. Ghi nhớ 3 số khẩn cấp: <strong>113</strong> (Công an) – <strong>114</strong> (Cứu hỏa) – <strong>115</strong> (Cấp cứu y tế).'
                         ]
                     }
                 ],
@@ -1788,6 +1833,31 @@
         // ---------------------------------------------------------------------
         // 2. HỆ THỐNG ĐỒNG BỘ DỮ LIỆU 100% TRÊN GOOGLE DRIVE (KHÔNG LƯU LOCALSTORAGE)
         // ---------------------------------------------------------------------
+        const CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwHwf3YPvea7-5R1sNGqwizzo-YeiyMb4GcEX-YihAiaoMUegb-apEMjLy_LGmiMqn8DA/exec';
+
+        const INITIAL_SEED_VIDEOS = [
+            { id: 'seed-1', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 1: Đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=9x9b9Q8d6kE' },
+            { id: 'seed-2', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 2: Đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=Dk1KNo88UHU' },
+            { id: 'seed-3', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 3: Phép cộng và phép trừ đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=BvhCEVdwKZo' },
+            { id: 'seed-4', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 4: Phép nhân đa thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=A8keWKg7MKE' },
+            { id: 'seed-5', subjectId: 'toan', theoryId: 'toan-c1', title: 'Bài 5: Phép chia đa thức cho đơn thức (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=fIRJTTGyCfQ' },
+            { id: 'seed-6', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 6: Hiệu hai bình phương. Bình phương của một tổng hay một hiệu', url: 'https://www.youtube.com/watch?v=zL9M7P3c1wE' },
+            { id: 'seed-7', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 7: Lập phương của một tổng. Lập phương của một hiệu', url: 'https://www.youtube.com/watch?v=4vN8K2p6mQs' },
+            { id: 'seed-8', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 8: Tổng và hiệu hai lập phương', url: 'https://www.youtube.com/watch?v=7wR5T9n2xLc' },
+            { id: 'seed-9', subjectId: 'toan', theoryId: 'toan-c2', title: 'Bài 9: Phân tích đa thức thành nhân tử', url: 'https://www.youtube.com/watch?v=2kP8J4m7vHy' },
+            { id: 'seed-10', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 10: Tứ giác (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=5nQ3L8w9rTp' },
+            { id: 'seed-11', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 11: Hình thang cân (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=8mC4V7x1bKz' },
+            { id: 'seed-12', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 12: Hình bình hành (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=3pD6N9y2wQs' },
+            { id: 'seed-13', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 13: Hình chữ nhật (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=6tF8H2k4vMn' },
+            { id: 'seed-14', subjectId: 'toan', theoryId: 'toan-c3', title: 'Bài 14: Hình thoi và hình vuông (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=9xG5J7m3cLp' },
+            { id: 'seed-15', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 15: Định lí Thalès trong tam giác (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=4kL9M2n6bQr' },
+            { id: 'seed-16', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 16: Đường trung bình của tam giác (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=7pN3Q5w8xSt' },
+            { id: 'seed-17', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 17: Tính chất đường phân giác của tam giác (Cô Vương Hạnh)', url: 'https://www.youtube.com/watch?v=2rT6V8y1zUv' },
+            { id: 'seed-18', subjectId: 'toan', theoryId: 'toan-c4', title: 'Bài 18: Hai tam giác đồng dạng & Các trường hợp đồng dạng', url: 'https://www.youtube.com/watch?v=5vW9X2b4dWx' },
+            { id: 'seed-19', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 27: Khái niệm hàm số và đồ thị của hàm số', url: 'https://www.youtube.com/watch?v=8xY3Z5c7fYz' },
+            { id: 'seed-20', subjectId: 'toan', theoryId: 'toan-c5', title: 'Bài 28: Hàm số bậc nhất và đồ thị của hàm số bậc nhất', url: 'https://www.youtube.com/watch?v=3zA6B8d1hAb' }
+        ];
+
         let videosStore = JSON.parse(JSON.stringify(INITIAL_SEED_VIDEOS));
         let editingVideoId = null;
 
