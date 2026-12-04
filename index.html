@@ -417,6 +417,7 @@
                         <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mx-auto mb-2.5 text-xl">📂</div>
                         <p class="text-sm font-extrabold text-slate-800">Kéo thả file <span class="text-teal-600">.csv (Excel)</span> hoặc <span class="text-teal-600">.json</span> vào đây, hoặc bấm để chọn file</p>
                         <p class="text-xs text-slate-500 mt-1">Cấu trúc cột Excel: <code class="bg-white px-1.5 py-0.5 rounded border text-slate-700">MonHoc, ChuyenDe, CauHoi, DapAnA, DapAnB, DapAnC, DapAnD, DapAnDung, GiaiThich</code></p>
+                        <p class="text-[11px] text-teal-700 font-semibold mt-1">Hỗ trợ mã môn: <code>toan</code>, <code>van</code>, <code>anh</code>, <code>khtn</code>, <code>sudi</code>, <code>tinhoc</code>, <code>gdcd</code> và <code>sotay</code> (Sổ tay Công thức)</p>
                     </div>
 
                     <div id="qm-preview-box" class="hidden space-y-3 animate-fade-in">
@@ -1014,16 +1015,320 @@
                     }
                 });
             });
+            const defaultSotaySet = new Set(DEFAULT_SOTAY_QUIZ_SNAPSHOT.map(q => q.q.trim()));
+            SOTAY_QUIZ_BANK.forEach(q => {
+                if (!defaultSotaySet.has(q.q.trim())) {
+                    supplementary.push({ subject: 'sotay', topicId: q.topic || 'hdt', topicName: q.topicName || 'Sổ tay bổ sung', q: q.q, options: q.opts, ans: q.ans, exp: q.exp });
+                }
+            });
             return supplementary;
+        }
+        // 10. QUẢN LÝ NHẬP / XUẤT ĐỀ (HỖ TRỢ CẢ 7 MÔN HỌC & SỔ TAY CÔNG THỨC)
+        const DEFAULT_QUIZ_SNAPSHOT = {};
+        SUBJECTS.forEach(s => { DEFAULT_QUIZ_SNAPSHOT[s.id] = { quizTopics: JSON.parse(JSON.stringify(s.quizTopics || [])), quiz: JSON.parse(JSON.stringify(s.quiz || [])) }; });
+        let DEFAULT_SOTAY_QUIZ_SNAPSHOT = [];
+        let qmPendingQuestions = [], qmPendingMode = 'append', cloudSyncedQuestions = [];
+
+        const SOTAY_TOPIC_LABELS = {
+            hdt: 'Toán - Hằng đẳng thức',
+            hinh: 'Toán - Hình học',
+            ly: 'Vật lý - KLR & Áp suất',
+            hoa: 'Hóa học - Mol & Hiệu suất'
+        };
+
+        function normalizeSubjectCode(rawSub) {
+            const s = removeVietnameseTones(String(rawSub || '').trim());
+            if (!s) return '';
+            if (s === 'sotay' || s.includes('so tay') || s.includes('cong thuc')) return 'sotay';
+            if (s === 'toan' || s.includes('toan')) return 'toan';
+            if (s === 'van' || s.includes('van')) return 'van';
+            if (s === 'anh' || s.includes('anh') || s === 'eng') return 'anh';
+            if (s === 'khtn' || s.includes('khoa hoc') || s === 'ly' || s === 'hoa' || s === 'sinh') return 'khtn';
+            if (s === 'sudi' || s.includes('su') || s.includes('dia')) return 'sudi';
+            if (s === 'tinhoc' || s.includes('tin')) return 'tinhoc';
+            if (s === 'gdcd' || s.includes('cong dan')) return 'gdcd';
+            return '';
+        }
+
+        function normalizeSotayTopic(rawTopic) {
+            const t = removeVietnameseTones(String(rawTopic || '').trim());
+            if (t === 'hdt' || t.includes('hang dang thuc') || t.includes('dai so')) return { id: 'hdt', name: SOTAY_TOPIC_LABELS.hdt };
+            if (t === 'hinh' || t.includes('hinh') || t.includes('tu giac') || t.includes('thales')) return { id: 'hinh', name: SOTAY_TOPIC_LABELS.hinh };
+            if (t === 'ly' || t.includes('vat ly') || t.includes('ap suat') || t.includes('khoi luong rieng')) return { id: 'ly', name: SOTAY_TOPIC_LABELS.ly };
+            if (t === 'hoa' || t.includes('hoa') || t.includes('mol') || t.includes('hieu suat')) return { id: 'hoa', name: SOTAY_TOPIC_LABELS.hoa };
+            return { id: 'hdt', name: rawTopic ? String(rawTopic).trim() : SOTAY_TOPIC_LABELS.hdt };
+        }
+
+        function mergeQuestionsIntoSubjects(normalizedList, mode = 'append') {
+            const groupedBySub = {};
+            normalizedList.forEach(item => { if (!groupedBySub[item.subject]) groupedBySub[item.subject] = []; groupedBySub[item.subject].push(item); });
+
+            if (groupedBySub.sotay) {
+                if (mode === 'replace') SOTAY_QUIZ_BANK.length = 0;
+                const existingSotayTexts = new Set(SOTAY_QUIZ_BANK.map(q => q.q.trim()));
+                groupedBySub.sotay.forEach(item => {
+                    const tp = normalizeSotayTopic(item.topicId || item.topicName);
+                    if (!existingSotayTexts.has(item.q.trim())) {
+                        existingSotayTexts.add(item.q.trim());
+                        SOTAY_QUIZ_BANK.push({
+                            topic: tp.id,
+                            topicName: tp.name,
+                            q: item.q,
+                            opts: item.options,
+                            ans: item.ans,
+                            exp: item.exp || 'Ghi nhớ công thức chuẩn trong Sổ tay Lớp 8.'
+                        });
+                    }
+                });
+                if (appState.currentView === 'sotay' && sotayState.activeTab === 'quiz') {
+                    selectSotayQuizTopic(sotayState.qTopic || 'all');
+                }
+            }
+
+            Object.keys(groupedBySub).forEach(subId => {
+                if (subId === 'sotay') return;
+                const sub = SUBJECTS.find(s => s.id === subId); if (!sub) return;
+                if (mode === 'replace') { sub.quiz = []; sub.quizTopics = []; }
+                const existingQTexts = new Set(sub.quiz.map(q => q.q.trim()));
+                groupedBySub[subId].forEach(item => {
+                    if (!sub.quizTopics.some(t => t.id === item.topicId)) sub.quizTopics.push({ id: item.topicId, name: item.topicName });
+                    if (!existingQTexts.has(item.q.trim())) { existingQTexts.add(item.q.trim()); sub.quiz.push({ topicId: item.topicId, q: item.q, options: item.options, ans: item.ans, exp: item.exp }); }
+                });
+            });
+            updateCustomQuizHeaderBadge();
+            return Object.keys(groupedBySub);
+        }
+
+        function getTotalCurrentQuestionCount() {
+            return SUBJECTS.reduce((sum, sub) => sum + sub.quiz.length, 0) + SOTAY_QUIZ_BANK.length;
+        }
+        function updateCustomQuizHeaderBadge() {
+            const el = document.getElementById('qm-export-total');
+            if (el) el.textContent = getTotalCurrentQuestionCount();
+            const suppCount = buildSupplementaryQuestionsList().length;
+            const badge = document.getElementById('header-custom-quiz-badge');
+            if (badge) {
+                if (suppCount > 0) {
+                    badge.textContent = `+${suppCount}`;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+        function openQuizManagerModal(defaultTab = 'import') {
+            updateCustomQuizHeaderBadge();
+            const m = document.getElementById('quiz-manager-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            switchQmTab(defaultTab);
+        }
+        function closeQuizManagerModal() { const m = document.getElementById('quiz-manager-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function switchQmTab(tab) {
+            ['import', 'template', 'paste'].forEach(t => {
+                const p = document.getElementById(`qm-panel-${t}`);
+                const b = document.getElementById(`qm-tab-${t}`);
+                if (p) p.classList.toggle('hidden', t !== tab);
+                if (b) {
+                    if (t === tab) {
+                        b.className = 'px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-extrabold border-t border-x transition bg-white text-teal-800 border-slate-200';
+                    } else {
+                        b.className = 'px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-t border-x border-transparent text-slate-600 hover:text-slate-900';
+                    }
+                }
+            });
+        }
+        function handleQmDragOver(e) { e.preventDefault(); }
+        function handleQmDragLeave(e) { e.preventDefault(); }
+        function handleQmFileDrop(e) { e.preventDefault(); if (e.dataTransfer?.files?.[0]) processQmFile(e.dataTransfer.files[0]); }
+        function handleQmFileSelect(e) { if (e.target?.files?.[0]) processQmFile(e.target.files[0]); }
+        function processQmFile(file) {
+            const reader = new FileReader();
+            reader.onload = evt => {
+                const res = file.name.toLowerCase().endsWith('.json') ? validateQmJson(evt.target.result || '') : validateQmCsv(evt.target.result || '');
+                qmPendingQuestions = res.valid;
+                const box = document.getElementById('qm-preview-box');
+                const errBox = document.getElementById('qm-preview-errors');
+                const validWrap = document.getElementById('qm-preview-valid-wrap');
+                const validList = document.getElementById('qm-preview-valid-list');
+                const validCount = document.getElementById('qm-preview-valid-count');
+                box.classList.remove('hidden');
+                document.getElementById('qm-preview-summary').innerHTML = `<span>📄 Tệp: <strong>${escapeHtml(file.name)}</strong> • Hợp lệ: <strong class="text-emerald-700">${res.valid.length}</strong> câu • Lỗi: <strong class="text-rose-600">${res.errors.length}</strong></span>`;
+                if (res.errors.length > 0) {
+                    errBox.classList.remove('hidden');
+                    errBox.innerHTML = res.errors.map(er => `<div>⚠️ ${escapeHtml(er)}</div>`).join('');
+                } else {
+                    errBox.classList.add('hidden');
+                }
+                if (res.valid.length > 0) {
+                    validWrap.classList.remove('hidden');
+                    validCount.textContent = `${res.valid.length} câu`;
+                    validList.innerHTML = res.valid.slice(0, 30).map((q, idx) => `<div class="p-2.5 flex items-start justify-between gap-2"><div><span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px] uppercase">${escapeHtml(q.subject)}</span> <span class="font-bold text-slate-800">${idx + 1}. ${escapeHtml(q.q)}</span></div><span class="text-emerald-700 font-extrabold shrink-0">Đáp án ${['A','B','C','D'][q.ans]}</span></div>`).join('');
+                } else {
+                    validWrap.classList.add('hidden');
+                }
+                document.getElementById('qm-btn-apply').disabled = res.valid.length === 0;
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function parseCsvLine(line, delimiter = ',') {
+            const cells = [];
+            let cur = '', inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+                    else inQuotes = !inQuotes;
+                } else if (ch === delimiter && !inQuotes) {
+                    cells.push(cur.trim());
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            cells.push(cur.trim());
+            return cells;
+        }
+
+        function validateQmCsv(raw) {
+            const lines = String(raw || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (lines.length < 2) return { valid: [], errors: ['Tệp CSV trống hoặc chưa có dòng dữ liệu nào.'] };
+            const delimiter = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
+            const valid = [], errors = [];
+            for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i], delimiter);
+                if (cols.length < 8) { errors.push(`Dòng ${i + 1}: Thiếu cột dữ liệu (cần đủ 8–9 cột).`); continue; }
+                const subCode = normalizeSubjectCode(cols[0]);
+                if (!subCode) { errors.push(`Dòng ${i + 1}: Mã môn "${cols[0]}" không hợp lệ (dùng: toan, van, anh, khtn, sudi, tinhoc, gdcd, sotay).`); continue; }
+                const rawCh = cols[1] || '1';
+                const qText = cols[2];
+                const opts = [cols[3], cols[4], cols[5], cols[6]];
+                const ansChar = String(cols[7] || '').trim().toUpperCase();
+                const ansIdx = ['A', 'B', 'C', 'D'].indexOf(ansChar);
+                if (!qText || opts.some(o => !o) || ansIdx === -1) {
+                    errors.push(`Dòng ${i + 1}: Thiếu nội dung câu hỏi, đáp án A/B/C/D hoặc cột DapAnDung không phải A/B/C/D.`);
+                    continue;
+                }
+                let topicId = '', topicName = '';
+                if (subCode === 'sotay') {
+                    const tp = normalizeSotayTopic(rawCh);
+                    topicId = tp.id;
+                    topicName = tp.name;
+                } else {
+                    const numMatch = rawCh.match(/^(\d+)$/);
+                    topicId = numMatch ? `${subCode}-c${numMatch[1]}` : (rawCh.includes('-') ? rawCh : `${subCode}-custom`);
+                    const subObj = SUBJECTS.find(s => s.id === subCode);
+                    const foundTp = subObj?.quizTopics.find(t => t.id === topicId);
+                    topicName = foundTp ? foundTp.name : (numMatch ? `Chương ${numMatch[1]}` : rawCh);
+                }
+                valid.push({ subject: subCode, topicId, topicName, q: qText, options: opts, ans: ansIdx, exp: cols[8] || 'Xem lại lý thuyết trọng tâm để nắm chắc kiến thức.' });
+            }
+            return { valid, errors };
+        }
+
+        function validateQmJson(raw) {
+            try {
+                const arr = JSON.parse(raw);
+                if (!Array.isArray(arr)) return { valid: [], errors: ['Dữ liệu JSON phải là một mảng [...] các câu hỏi.'] };
+                const valid = [], errors = [];
+                arr.forEach((x, idx) => {
+                    const subCode = normalizeSubjectCode(x?.subject || 'toan');
+                    const opts = Array.isArray(x?.options) ? x.options : Array.isArray(x?.opts) ? x.opts : null;
+                    const ansIdx = typeof x?.ans === 'number' ? x.ans : ['A', 'B', 'C', 'D'].indexOf(String(x?.ans || '').toUpperCase());
+                    if (!subCode || !x?.q || !opts || opts.length < 4 || ansIdx < 0 || ansIdx > 3) {
+                        errors.push(`Mục #${idx + 1}: Thiếu trường hợp lệ (subject, q, options, ans).`);
+                        return;
+                    }
+                    const tpId = subCode === 'sotay' ? normalizeSotayTopic(x.topicId || x.topic || 'hdt').id : (x.topicId || `${subCode}-c1`);
+                    const tpName = subCode === 'sotay' ? normalizeSotayTopic(x.topicId || x.topic || 'hdt').name : (x.topicName || tpId);
+                    valid.push({ subject: subCode, topicId: tpId, topicName: tpName, q: String(x.q).trim(), options: opts.slice(0, 4).map(String), ans: ansIdx, exp: String(x.exp || '') });
+                });
+                return { valid, errors };
+            } catch (e) { return { valid: [], errors: [`Lỗi cú pháp JSON: ${e.message}`] }; }
+        }
+        function clearQmPreview() { qmPendingQuestions = []; document.getElementById('qm-preview-box').classList.add('hidden'); }
+        async function applyQmImportedQuestions() {
+            if (!qmPendingQuestions.length) return;
+            const modeRadio = document.querySelector('input[name="qmImportMode"]:checked');
+            const mode = modeRadio ? modeRadio.value : qmPendingMode;
+            const count = qmPendingQuestions.length;
+            mergeQuestionsIntoSubjects(qmPendingQuestions, mode);
+            clearQmPreview(); closeQuizManagerModal(); renderContent();
+            showToast(`✅ Đã nạp ${count} câu hỏi mới và đang lưu lên Google Drive...`);
+            await pushQuestionsToCloud(false);
+        }
+        async function handleQmDirectPaste() {
+            const res = validateQmJson(document.getElementById('qm-paste-textarea').value);
+            if (!res.valid.length) { showToast(res.errors[0] || 'Chưa có câu hỏi JSON hợp lệ!', 'warning'); return; }
+            const modeRadio = document.querySelector('input[name="qmPasteMode"]:checked');
+            const mode = modeRadio ? modeRadio.value : 'append';
+            mergeQuestionsIntoSubjects(res.valid, mode);
+            document.getElementById('qm-paste-textarea').value = '';
+            closeQuizManagerModal(); renderContent();
+            showToast(`⚡ Đã nạp ${res.valid.length} câu hỏi và lưu lên Google Drive!`);
+            await pushQuestionsToCloud(false);
+        }
+        function fillQmSampleJson() {
+            document.getElementById('qm-paste-textarea').value = JSON.stringify([
+                { subject: 'sotay', topicId: 'hdt', q: 'Khai triển (x + 5)² bằng:', options: ['x² + 10x + 25', 'x² + 5x + 25', 'x² + 25', 'x² - 10x + 25'], ans: 0, exp: 'Áp dụng (A + B)² = A² + 2AB + B².' },
+                { subject: 'toan', topicId: 'toan-c2', q: 'Giá trị của biểu thức x² - 4 tại x = 5 là:', options: ['21', '1', '9', '25'], ans: 0, exp: '5² - 4 = 25 - 4 = 21.' }
+            ], null, 2);
+        }
+        async function restoreDefaultQuizzes() { await pullAllFromCloud(true); }
+        function escapeCsvVal(val) { const s = String(val ?? ''); return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+        function triggerFileDownload(content, filename, mimeType) {
+            const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        }
+        function exportSupplementarySyncJson() { triggerFileDownload(JSON.stringify(buildSupplementaryQuestionsList(), null, 2), 'cau_hoi_bo_sung.json', 'application/json'); }
+        function downloadSubjectCsvTemplate() {
+            const rows = [
+                ['MonHoc', 'ChuyenDe', 'CauHoi', 'DapAnA', 'DapAnB', 'DapAnC', 'DapAnD', 'DapAnDung', 'GiaiThich'],
+                ['toan', '2', 'Khai triển (x + 2)² ta được:', 'x² + 4x + 4', 'x² + 4', 'x² + 2x + 4', 'x² - 4', 'A', 'Áp dụng hằng đẳng thức (A + B)² = A² + 2AB + B².'],
+                ['sotay', 'hdt', 'Hằng đẳng thức (A - B)² viết khai triển là:', 'A² - B²', 'A² - 2AB + B²', 'A² + 2AB + B²', 'A² - AB + B²', 'B', 'Bình phương của một hiệu: (A - B)² = A² - 2AB + B².'],
+                ['sotay', 'ly', 'Công thức tính áp suất chất lỏng là:', 'p = F / S', 'p = d . h', 'p = D . V', 'p = m / V', 'B', 'Áp suất chất lỏng phụ thuộc trọng lượng riêng d và độ sâu h: p = d . h.']
+            ];
+            triggerFileDownload('\uFEFF' + rows.map(r => r.map(escapeCsvVal).join(',')).join('\r\n'), 'mau_nhap_trac_nghiem_lop_8.csv', 'text/csv;charset=utf-8;');
+        }
+        function downloadSubjectJsonTemplate() {
+            const sample = [
+                { subject: 'sotay', topicId: 'hdt', q: 'Khai triển (x + 2)² ta được:', options: ['x² + 4x + 4', 'x² + 4', 'x² + 2x + 4', 'x² - 4'], ans: 0, exp: 'Hằng đẳng thức số 1.' }
+            ];
+            triggerFileDownload(JSON.stringify(sample, null, 2), 'mau_nhap_cau_hoi.json', 'application/json');
+        }
+        function exportAllSubjectsToCsv() {
+            const rows = [['MonHoc', 'ChuyenDe', 'CauHoi', 'DapAnA', 'DapAnB', 'DapAnC', 'DapAnD', 'DapAnDung', 'GiaiThich']];
+            const letters = ['A', 'B', 'C', 'D'];
+            SUBJECTS.forEach(sub => {
+                sub.quiz.forEach(q => {
+                    rows.push([sub.id, q.topicId, q.q, q.options[0] || '', q.options[1] || '', q.options[2] || '', q.options[3] || '', letters[q.ans] || 'A', q.exp || '']);
+                });
+            });
+            SOTAY_QUIZ_BANK.forEach(q => {
+                rows.push(['sotay', q.topic || 'hdt', q.q, q.opts[0] || '', q.opts[1] || '', q.opts[2] || '', q.opts[3] || '', letters[q.ans] || 'A', q.exp || '']);
+            });
+            triggerFileDownload('\uFEFF' + rows.map(r => r.map(escapeCsvVal).join(',')).join('\r\n'), 'toan_bo_ngan_hang_cau_hoi_lop_8.csv', 'text/csv;charset=utf-8;');
+        }
+        function exportAllSubjectsToJson() {
+            const all = [];
+            SUBJECTS.forEach(sub => {
+                sub.quiz.forEach(q => all.push({ subject: sub.id, topicId: q.topicId, q: q.q, options: q.options, ans: q.ans, exp: q.exp }));
+            });
+            SOTAY_QUIZ_BANK.forEach(q => {
+                all.push({ subject: 'sotay', topicId: q.topic || 'hdt', topicName: q.topicName, q: q.q, options: q.opts, ans: q.ans, exp: q.exp });
+            });
+            triggerFileDownload(JSON.stringify(all, null, 2), 'toan_bo_ngan_hang_cau_hoi_lop_8.json', 'application/json');
         }
 
         async function pushQuestionsToCloud(manualTrigger = false) {
             if (!CLOUD_WEBAPP_URL) return false;
-            const supplementary = buildSupplementaryQuestionsList();
             try {
-                if (manualTrigger) showToast('⏳ Đang đồng bộ ngân hàng câu hỏi...');
-                await postActionToCloud('save_questions', supplementary);
-                if (manualTrigger) showToast(`☁️ Đã đồng bộ ${supplementary.length} câu hỏi bổ sung lên Google Drive!`);
+                if (manualTrigger) showToast('⏳ Đang đồng bộ ngân hàng câu hỏi bổ sung...');
+                const payload = buildSupplementaryQuestionsList();
+                await postActionToCloud('save_questions', payload);
+                if (manualTrigger) showToast(`☁️ Đã đồng bộ ${payload.length} câu hỏi bổ sung lên Google Drive!`);
                 return true;
             } catch (e) {
                 if (manualTrigger) showToast(`❌ Lỗi đồng bộ câu hỏi: ${e.message}`, 'warning');
@@ -2132,81 +2437,6 @@
         }
         function resetSubjectQuiz(subId) { const sess = getActiveSession(); sess.quizAnswers[subId] = {}; sess.quizWrongFilter[subId] = null; sess.quizSubmitted[subId] = false; renderContent(); }
 
-        // 10. QUẢN LÝ NHẬP / XUẤT ĐỀ
-        const DEFAULT_QUIZ_SNAPSHOT = {};
-        SUBJECTS.forEach(s => { DEFAULT_QUIZ_SNAPSHOT[s.id] = { quizTopics: JSON.parse(JSON.stringify(s.quizTopics || [])), quiz: JSON.parse(JSON.stringify(s.quiz || [])) }; });
-        let qmPendingQuestions = [], qmPendingMode = 'append', cloudSyncedQuestions = [];
-
-        function mergeQuestionsIntoSubjects(normalizedList, mode = 'append') {
-            const groupedBySub = {};
-            normalizedList.forEach(item => { if (!groupedBySub[item.subject]) groupedBySub[item.subject] = []; groupedBySub[item.subject].push(item); });
-            Object.keys(groupedBySub).forEach(subId => {
-                const sub = SUBJECTS.find(s => s.id === subId); if (!sub) return;
-                if (mode === 'replace') { sub.quiz = []; sub.quizTopics = []; }
-                const existingQTexts = new Set(sub.quiz.map(q => q.q.trim()));
-                groupedBySub[subId].forEach(item => {
-                    if (!sub.quizTopics.some(t => t.id === item.topicId)) sub.quizTopics.push({ id: item.topicId, name: item.topicName });
-                    if (!existingQTexts.has(item.q.trim())) { existingQTexts.add(item.q.trim()); sub.quiz.push({ topicId: item.topicId, q: item.q, options: item.options, ans: item.ans, exp: item.exp }); }
-                });
-            });
-            return Object.keys(groupedBySub);
-        }
-
-        function getTotalCurrentQuestionCount() { return SUBJECTS.reduce((sum, sub) => sum + sub.quiz.length, 0); }
-        function updateCustomQuizHeaderBadge() { const el = document.getElementById('qm-export-total'); if (el) el.textContent = getTotalCurrentQuestionCount(); }
-        function openQuizManagerModal(defaultTab = 'import') { const m = document.getElementById('quiz-manager-modal'); m.classList.remove('hidden'); m.classList.add('flex'); switchQmTab(defaultTab); }
-        function closeQuizManagerModal() { const m = document.getElementById('quiz-manager-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-        function switchQmTab(tab) { ['import', 'template', 'paste'].forEach(t => { const p = document.getElementById(`qm-panel-${t}`); if (p) p.classList.toggle('hidden', t !== tab); }); }
-        function handleQmDragOver(e) { e.preventDefault(); }
-        function handleQmDragLeave(e) { e.preventDefault(); }
-        function handleQmFileDrop(e) { e.preventDefault(); if (e.dataTransfer?.files?.[0]) processQmFile(e.dataTransfer.files[0]); }
-        function handleQmFileSelect(e) { if (e.target?.files?.[0]) processQmFile(e.target.files[0]); }
-        function processQmFile(file) {
-            const reader = new FileReader();
-            reader.onload = evt => {
-                const res = file.name.toLowerCase().endsWith('.json') ? validateQmJson(evt.target.result || '') : validateQmCsv(evt.target.result || '');
-                qmPendingQuestions = res.valid;
-                const box = document.getElementById('qm-preview-box');
-                box.classList.remove('hidden');
-                document.getElementById('qm-preview-summary').innerHTML = `<span>Hợp lệ: <strong>${res.valid.length}</strong> câu</span>`;
-                document.getElementById('qm-btn-apply').disabled = res.valid.length === 0;
-            };
-            reader.readAsText(file, 'UTF-8');
-        }
-        function validateQmCsv(raw) { return { valid: [], errors: [] }; }
-        function validateQmJson(raw) {
-            try {
-                const arr = JSON.parse(raw);
-                if (!Array.isArray(arr)) return { valid: [], errors: ['JSON phải là mảng'] };
-                return { valid: arr.filter(x => x && x.q && Array.isArray(x.options)), errors: [] };
-            } catch (e) { return { valid: [], errors: [e.message] }; }
-        }
-        function clearQmPreview() { qmPendingQuestions = []; document.getElementById('qm-preview-box').classList.add('hidden'); }
-        async function applyQmImportedQuestions() {
-            if (!qmPendingQuestions.length) return;
-            mergeQuestionsIntoSubjects(qmPendingQuestions, qmPendingMode);
-            clearQmPreview(); closeQuizManagerModal(); renderContent();
-            await pushQuestionsToCloud(false);
-        }
-        function handleQmDirectPaste() {
-            const res = validateQmJson(document.getElementById('qm-paste-textarea').value);
-            qmPendingQuestions = res.valid;
-            applyQmImportedQuestions();
-        }
-        function fillQmSampleJson() { document.getElementById('qm-paste-textarea').value = '[{"subject":"toan","topicId":"toan-c2","q":"(x + 2)² = ?","options":["x² + 4x + 4","x² + 4","x² + 2x + 4","x² - 4"],"ans":0,"exp":"Hằng đẳng thức số 1."}]'; }
-        async function restoreDefaultQuizzes() { await pullAllFromCloud(true); }
-        function escapeCsvVal(val) { const s = String(val ?? ''); return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
-        function triggerFileDownload(content, filename, mimeType) {
-            const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-        }
-        function exportSupplementarySyncJson() { triggerFileDownload(JSON.stringify(buildSupplementaryQuestionsList(), null, 2), 'cau_hoi_bo_sung.json', 'application/json'); }
-        function downloadSubjectCsvTemplate() { triggerFileDownload('\uFEFFMonHoc,ChuyenDe,CauHoi,DapAnA,DapAnB,DapAnC,DapAnD,DapAnDung,GiaiThich\r\ntoan,2,(x+2)²=?,x²+4x+4,x²+4,x²+2x+4,x²-4,A,HĐT 1', 'mau_nhap_trac_nghiem_lop_8.csv', 'text/csv;charset=utf-8;'); }
-        function downloadSubjectJsonTemplate() { triggerFileDownload('[]', 'mau.json', 'application/json'); }
-        function exportAllSubjectsToCsv() { downloadSubjectCsvTemplate(); }
-        function exportAllSubjectsToJson() { exportSupplementarySyncJson(); }
-
         // 11. PHÂN HỆ SỔ TAY CÔNG THỨC & HÌNH HỌC LỚP 8 – ÔN TẬP HẰNG NGÀY (ĐẦY ĐỦ 4 CHẾ ĐỘ)
         const SOTAY_FLASHCARDS = [
             { id: 1, cat: "hdt", catName: "Toán Đại số", q: "Hằng đẳng thức 1: Bình phương của một tổng (A + B)² = ?", a: "A² + 2AB + B²", tip: "Mẹo: Bình phương số thứ nhất + 2 lần tích + bình phương số thứ hai." },
@@ -2318,7 +2548,7 @@
             { topic: "hoa", topicName: "Hóa học - Mol & Hiệu suất", q: "Công thức tính Hiệu suất phản ứng (H%) theo khối lượng sản phẩm là:", opts: ["H% = (m_lí thuyết / m_thực tế) × 100%", "H% = (m_thực tế / m_lí thuyết) × 100%", "H% = (m_thực tế × m_lí thuyết) / 100%", "H% = m_thực tế + m_lí thuyết"], ans: 1, exp: "H% = (m_thực tế / m_lí thuyết) × 100%." },
             { topic: "hoa", topicName: "Hóa học - Mol & Hiệu suất", q: "Khi biết hiệu suất phản ứng H% và khối lượng sản phẩm lí thuyết, công thức tính khối lượng thực tế là:", opts: ["m_thực tế = (m_lí thuyết × 100%) / H%", "m_thực tế = (m_lí thuyết × H%) / 100%", "m_thực tế = H% / m_lí thuyết", "m_thực tế = m_lí thuyết + H%"], ans: 1, exp: "m_thực tế = (m_lí thuyết × H%) / 100%." }
         ];
-
+        DEFAULT_SOTAY_QUIZ_SNAPSHOT = JSON.parse(JSON.stringify(SOTAY_QUIZ_BANK));
         const SOTAY_REFLEX_BANK = [
             { sub: "toan", cat: "7 Hằng đẳng thức", p: "(A + B)² = A² + ... + B²", opts: ["AB", "2AB", "-2AB", "2A²B"], ans: 1 },
             { sub: "toan", cat: "7 Hằng đẳng thức", p: "(A - B)² = A² ... + B²", opts: ["+ 2AB", "- 2AB", "- AB", "+ AB"], ans: 1 },
@@ -2441,8 +2671,15 @@
 
         function startSotayQuizSession(list, topicLabel = null) {
             if (topicLabel !== null) sotayState.qTopic = topicLabel;
-            sotayState.qList = list; sotayState.qIdx = 0; sotayState.qAnswered = false; sotayState.qChosenIdx = -1;
-            sotayState.qOkCount = 0; sotayState.qBadCount = 0; sotayState.qWrongItems = []; sotayState.qShowSummary = false;
+            sotayState.qList = list;
+            sotayState.qIdx = 0;
+            sotayState.qChoices = new Array(list.length).fill(-1);
+            sotayState.qAnswered = false;
+            sotayState.qChosenIdx = -1;
+            sotayState.qOkCount = 0;
+            sotayState.qBadCount = 0;
+            sotayState.qWrongItems = [];
+            sotayState.qShowSummary = false;
             renderContent();
         }
 
@@ -2455,21 +2692,47 @@
         }
 
         function handleSotayQuizChoice(chosenIdx) {
-            if (sotayState.qAnswered) return;
-            sotayState.qAnswered = true; sotayState.qChosenIdx = chosenIdx;
-            const item = sotayState.qList[sotayState.qIdx];
-            if (chosenIdx === item.ans) { sotayState.qOkCount += 1; recordSotayProgress(1); }
-            else { sotayState.qBadCount += 1; if (!sotayState.qWrongItems.includes(item)) sotayState.qWrongItems.push(item); }
+            if (sotayState.qShowSummary) return;
+            if (!Array.isArray(sotayState.qChoices)) {
+                sotayState.qChoices = new Array(sotayState.qList.length).fill(-1);
+            }
+            sotayState.qChoices[sotayState.qIdx] = chosenIdx;
+            sotayState.qChosenIdx = chosenIdx;
+            sotayState.qAnswered = true;
             renderContent();
         }
 
         async function nextSotayQuizQuestion() {
             if (sotayState.qIdx < sotayState.qList.length - 1) {
-                sotayState.qIdx += 1; sotayState.qAnswered = false; sotayState.qChosenIdx = -1; renderContent();
+                sotayState.qIdx += 1;
+                const prevChoice = Array.isArray(sotayState.qChoices) ? sotayState.qChoices[sotayState.qIdx] : -1;
+                sotayState.qChosenIdx = prevChoice !== undefined ? prevChoice : -1;
+                sotayState.qAnswered = sotayState.qChosenIdx !== -1;
+                renderContent();
             } else {
-                sotayState.qShowSummary = true; renderContent();
+                // Chỉ tính điểm, tổng hợp câu sai và lưu log khi bấm "Xem kết quả & Lưu điểm"
+                let ok = 0;
+                let bad = 0;
+                const wrongItems = [];
+                const choices = Array.isArray(sotayState.qChoices) ? sotayState.qChoices : [];
+                sotayState.qList.forEach((qItem, idx) => {
+                    const userChoice = choices[idx] !== undefined ? choices[idx] : -1;
+                    if (userChoice === qItem.ans) {
+                        ok += 1;
+                    } else {
+                        bad += 1;
+                        wrongItems.push({ ...qItem, userChoice });
+                    }
+                });
+                sotayState.qOkCount = ok;
+                sotayState.qBadCount = bad;
+                sotayState.qWrongItems = wrongItems;
+                sotayState.qShowSummary = true;
+                if (ok > 0) recordSotayProgress(ok);
+                renderContent();
+
                 const total = sotayState.qList.length;
-                const score10 = total > 0 ? ((sotayState.qOkCount / total) * 10).toFixed(1) : '0.0';
+                const score10 = total > 0 ? ((ok / total) * 10).toFixed(1) : '0.0';
                 const topicMap = {
                     all: 'Sổ tay: Tất cả (60 câu)',
                     hdt: 'Sổ tay: Toán - Hằng đẳng thức',
@@ -2479,12 +2742,20 @@
                     random15: 'Sổ tay: Luyện nhanh 15 câu'
                 };
                 const topicLabel = topicMap[sotayState.qTopic] || 'Sổ tay Công thức Lớp 8';
-                await recordScoreLog({ id: 'sotay', shortName: 'Sổ tay Công thức' }, topicLabel, score10, sotayState.qOkCount, total, 0);
+                await recordScoreLog({ id: 'sotay', shortName: 'Sổ tay Công thức' }, topicLabel, score10, ok, total, 0);
                 showToast(`📊 Đã lưu điểm ${topicLabel} (${score10}/10) lên Google Drive!`);
             }
         }
 
-        function prevSotayQuizQuestion() { if (sotayState.qIdx > 0) { sotayState.qIdx -= 1; sotayState.qAnswered = false; sotayState.qChosenIdx = -1; renderContent(); } }
+        function prevSotayQuizQuestion() {
+            if (sotayState.qIdx > 0) {
+                sotayState.qIdx -= 1;
+                const prevChoice = Array.isArray(sotayState.qChoices) ? sotayState.qChoices[sotayState.qIdx] : -1;
+                sotayState.qChosenIdx = prevChoice !== undefined ? prevChoice : -1;
+                sotayState.qAnswered = sotayState.qChosenIdx !== -1;
+                renderContent();
+            }
+        }
         function setSotayReflexSub(sub) { sotayState.rfSubFilter = sub; startSotayReflexGame(); }
 
         function startSotayReflexGame() {
@@ -2909,12 +3180,21 @@
                 const qList = sotayState.qList;
                 const item = qList[sotayState.qIdx];
                 const letters = ['A', 'B', 'C', 'D'];
+                const choices = Array.isArray(sotayState.qChoices) ? sotayState.qChoices : new Array(qList.length).fill(-1);
+                const currentChoice = choices[sotayState.qIdx] !== undefined ? choices[sotayState.qIdx] : -1;
+                const answeredTotal = choices.filter(c => c !== -1 && c !== undefined).length;
 
                 bodyHtml = `
                     <div class="max-w-3xl mx-auto space-y-4">
                         <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap gap-1.5">
-                                ${[['all', 'Tất cả (60)'], ['hdt', 'Hằng đẳng thức (10)'], ['hinh', 'Hình học (15)'], ['ly', 'Vật lý (20)'], ['hoa', 'Hóa học (15)']].map(([t, lb]) =>
+                                ${[
+                                    ['all', `Tất cả (${SOTAY_QUIZ_BANK.length})`],
+                                    ['hdt', `Hằng đẳng thức (${SOTAY_QUIZ_BANK.filter(x => x.topic === 'hdt').length})`],
+                                    ['hinh', `Hình học (${SOTAY_QUIZ_BANK.filter(x => x.topic === 'hinh').length})`],
+                                    ['ly', `Vật lý (${SOTAY_QUIZ_BANK.filter(x => x.topic === 'ly').length})`],
+                                    ['hoa', `Hóa học (${SOTAY_QUIZ_BANK.filter(x => x.topic === 'hoa').length})`]
+                                ].map(([t, lb]) =>
                                     `<button onclick="selectSotayQuizTopic('${t}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border ${sotayState.qTopic === t ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">${lb}</button>`
                                 ).join('')}
                             </div>
@@ -2922,55 +3202,65 @@
                         </div>
 
                         ${sotayState.qShowSummary ? `
-                            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 text-center space-y-4">
-                                <div class="text-4xl">🏆</div>
-                                <h3 class="font-display text-xl font-extrabold text-slate-800">Hoàn thành lượt luyện tập!</h3>
-                                <p class="text-sm text-slate-600">Đúng <strong>${sotayState.qOkCount} / ${qList.length}</strong> câu (Điểm: <strong class="text-indigo-700">${((sotayState.qOkCount / qList.length) * 10).toFixed(1)}/10</strong>).</p>
-                                <div class="flex flex-wrap justify-center gap-2.5">
-                                    ${sotayState.qWrongItems.length > 0 ? `<button onclick="startSotayQuizSession(sotayState.qWrongItems.slice())" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">🔁 Làm lại ${sotayState.qWrongItems.length} câu sai</button>` : ''}
-                                    <button onclick="startSotayQuizSession(qList.slice())" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">▶️ Luyện lại từ đầu</button>
+                            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 space-y-5">
+                                <div class="text-center space-y-3">
+                                    <div class="text-4xl">🏆</div>
+                                    <h3 class="font-display text-xl font-extrabold text-slate-800">Hoàn thành lượt luyện tập!</h3>
+                                    <p class="text-sm text-slate-600">Đúng <strong class="text-emerald-600">${sotayState.qOkCount} / ${qList.length}</strong> câu • Sai <strong class="text-rose-600">${sotayState.qBadCount}</strong> câu • Điểm: <strong class="text-indigo-700">${((sotayState.qOkCount / qList.length) * 10).toFixed(1)}/10</strong></p>
+                                    <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+                                        ${sotayState.qWrongItems.length > 0 ? `<button onclick="startSotayQuizSession(sotayState.qWrongItems.slice())" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">🔁 Làm lại ${sotayState.qWrongItems.length} câu sai</button>` : ''}
+                                        <button onclick="startSotayQuizSession(qList.slice())" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">▶️ Luyện lại từ đầu</button>
+                                    </div>
                                 </div>
+
+                                ${sotayState.qWrongItems.length > 0 ? `
+                                    <div class="border-t border-slate-200 pt-5 space-y-3 text-left">
+                                        <h4 class="font-display font-extrabold text-sm sm:text-base text-rose-700">📌 Danh sách các câu làm sai &amp; Lời giải chi tiết:</h4>
+                                        <div class="space-y-3">
+                                            ${sotayState.qWrongItems.map((wItem, wIdx) => `
+                                                <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-xs sm:text-sm space-y-1.5">
+                                                    <p class="font-extrabold text-slate-900">${wIdx + 1}. ${escapeHtml(wItem.q)}</p>
+                                                    <p class="text-rose-700 font-semibold">✖ Bạn đã chọn: ${wItem.userChoice >= 0 && wItem.opts[wItem.userChoice] ? `${letters[wItem.userChoice]}. ${escapeHtml(wItem.opts[wItem.userChoice])}` : '<em>Chưa chọn đáp án</em>'}</p>
+                                                    <p class="text-emerald-700 font-extrabold">✔ Đáp án đúng: ${letters[wItem.ans]}. ${escapeHtml(wItem.opts[wItem.ans])}</p>
+                                                    <p class="text-slate-600 bg-white/80 p-2.5 rounded-xl border border-rose-100"><strong>💡 Giải thích:</strong> ${escapeHtml(wItem.exp)}</p>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                ` : `
+                                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center text-sm font-bold text-emerald-800">
+                                        🎉 Xuất sắc! Bạn đã trả lời đúng 100% tất cả câu hỏi!
+                                    </div>
+                                `}
                             </div>
                         ` : item ? `
                             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-                                <div class="flex items-center justify-between pb-3 border-b border-slate-100 text-xs font-extrabold">
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 text-xs font-extrabold">
                                     <span>Câu <span class="text-indigo-700">${sotayState.qIdx + 1}</span> / ${qList.length} • <span class="text-slate-500">${escapeHtml(item.topicName)}</span></span>
-                                    <div class="flex gap-3">
-                                        <span class="text-emerald-600">Đúng: ${sotayState.qOkCount}</span>
-                                        <span class="text-rose-600">Sai: ${sotayState.qBadCount}</span>
-                                    </div>
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">Đã chọn: ${answeredTotal} / ${qList.length} câu</span>
                                 </div>
 
                                 <p class="font-bold text-base sm:text-lg text-slate-800">Câu ${sotayState.qIdx + 1}: ${escapeHtml(item.q)}</p>
 
                                 <div class="space-y-2.5">
                                     ${item.opts.map((optText, idx) => {
-                                        let cls = 'bg-white border-slate-200 hover:border-indigo-400 text-slate-800';
-                                        if (sotayState.qAnswered) {
-                                            if (idx === item.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
-                                            else if (idx === sotayState.qChosenIdx) cls = 'bg-rose-50 border-rose-500 text-rose-900';
-                                            else cls = 'bg-slate-50 border-slate-200 opacity-60';
-                                        }
+                                        const isSelected = currentChoice === idx;
+                                        const cls = isSelected
+                                            ? 'bg-indigo-50 border-indigo-600 text-indigo-950 font-bold shadow-xs'
+                                            : 'bg-white border-slate-200 hover:border-indigo-400 text-slate-800';
                                         return `
-                                            <button type="button" ${sotayState.qAnswered ? 'disabled' : ''} onclick="handleSotayQuizChoice(${idx})"
+                                            <button type="button" onclick="handleSotayQuizChoice(${idx})"
                                                 class="w-full text-left p-3.5 rounded-2xl border-2 flex items-center gap-3 text-sm font-semibold transition ${cls}">
-                                                <span class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center font-extrabold text-xs shrink-0">${letters[idx]}</span>
+                                                <span class="w-7 h-7 rounded-lg ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'} flex items-center justify-center font-extrabold text-xs shrink-0">${letters[idx]}</span>
                                                 <span>${escapeHtml(optText)}</span>
                                             </button>
                                         `;
                                     }).join('')}
                                 </div>
 
-                                ${sotayState.qAnswered ? `
-                                    <div class="p-4 rounded-2xl text-xs sm:text-sm ${sotayState.qChosenIdx === item.ans ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}">
-                                        <p class="font-extrabold mb-1">${sotayState.qChosenIdx === item.ans ? '✅ Chính xác!' : '❌ Chưa đúng rồi!'}</p>
-                                        <p>${escapeHtml(item.exp)}</p>
-                                    </div>
-                                ` : ''}
-
                                 <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                                    <button onclick="prevSotayQuizQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-extrabold">⬅️ Câu trước</button>
-                                    <button onclick="nextSotayQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">${sotayState.qIdx === qList.length - 1 ? '🏁 Xem kết quả & Lưu điểm' : 'Câu tiếp theo ➡️'}</button>
+                                    <button onclick="prevSotayQuizQuestion()" ${sotayState.qIdx === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-slate-100 disabled:opacity-40 text-xs font-extrabold">⬅️ Câu trước</button>
+                                    <button onclick="nextSotayQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs">${sotayState.qIdx === qList.length - 1 ? '🏁 Xem kết quả & Lưu điểm' : 'Câu tiếp theo ➡️'}</button>
                                 </div>
                             </div>
                         ` : ''}
@@ -3059,7 +3349,7 @@
                     <div class="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-sm grid grid-cols-2 lg:grid-cols-4 gap-1.5">
                         <button onclick="switchSotayTab('handbook')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${tab === 'handbook' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">📘 1. Sổ Tay Công Thức</button>
                         <button onclick="switchSotayTab('flashcards')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${tab === 'flashcards' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">🗂️ 2. Lật Thẻ 3D (45 thẻ)</button>
-                        <button onclick="switchSotayTab('quiz')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${tab === 'quiz' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">🎯 3. Trắc Nghiệm (60 câu)</button>
+                        <button onclick="switchSotayTab('quiz')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${tab === 'quiz' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">🎯 3. Trắc Nghiệm (${SOTAY_QUIZ_BANK.length} câu)</button>
                         <button onclick="switchSotayTab('reflex')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${tab === 'reflex' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}">⚡ 4. Phản Xạ 60s</button>
                     </div>
 
