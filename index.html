@@ -163,10 +163,10 @@
             <div class="bg-gradient-to-r from-rose-700 via-rose-600 to-pink-600 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div>
                     <h3 class="font-display text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>🎬 Quản Lý Video Bài Giảng YouTube Theo Chương</span>
+                        <span>🎬 Quản Lý Video Bài Giảng (YouTube &amp; TikTok)</span>
                     </h3>
                     <p class="text-xs text-rose-100 mt-0.5">
-                        Thêm mới, chỉnh sửa link/tiêu đề hoặc xóa video — tự động lưu lên Google Drive
+                        Thêm mới, chỉnh sửa link YouTube/TikTok hoặc xóa video — tự động lưu lên Google Drive
                     </p>
                 </div>
                 <button onclick="closeVideoManagerModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
@@ -193,7 +193,7 @@
                 <!-- Form Thêm mới hoặc Sửa (Edit) Video -->
                 <div id="vm-form-box" class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-3 transition-all">
                     <div class="flex items-center justify-between gap-2">
-                        <p id="vm-form-heading" class="text-xs font-extrabold text-rose-900">➕ Thêm Video YouTube mới vào mục đang chọn:</p>
+                        <p id="vm-form-heading" class="text-xs font-extrabold text-rose-900">➕ Thêm Video (YouTube / TikTok) mới vào mục đang chọn:</p>
                         <button type="button" id="vm-cancel-edit-btn" onclick="cancelEditVideo()"
                             class="hidden px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold transition">
                             ✕ Hủy chỉnh sửa
@@ -205,8 +205,8 @@
                             class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-rose-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Đường dẫn Video YouTube (hỗ trợ youtube.com/watch?v=..., youtu.be/..., shorts/...)</label>
-                        <input type="url" id="vm-url-input" placeholder="https://www.youtube.com/watch?v=..."
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Đường dẫn Video (Hỗ trợ YouTube &amp; TikTok: tiktok.com/@.../video/..., vt.tiktok.com/...)</label>
+                        <input type="url" id="vm-url-input" placeholder="https://www.tiktok.com/@... hoặc https://www.youtube.com/watch?v=..."
                             onkeydown="if(event.key==='Enter') handleSaveVideoToChapter()"
                             class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-rose-500 outline-none font-mono">
                     </div>
@@ -2006,7 +2006,7 @@
                         theoryId: item.theoryId || 'toan-c1',
                         title: item.title || `Bài giảng #${idx + 1}`,
                         url: item.url || ''
-                    })).filter(v => extractYouTubeVideoId(v.url));
+                    })).filter(v => parseVideoSource(v.url) !== null);
                 } else {
                     videosStore = JSON.parse(JSON.stringify(INITIAL_SEED_VIDEOS));
                     await pushVideosToCloud(false);
@@ -2136,7 +2136,7 @@
                 box.classList.add('bg-rose-50/60', 'border-rose-200');
                 box.classList.remove('bg-amber-50', 'border-amber-400', 'ring-2', 'ring-amber-300/40');
             }
-            if (heading) heading.textContent = '➕ Thêm Video YouTube mới vào mục đang chọn:';
+            if (heading) heading.textContent = '➕ Thêm Video (YouTube / TikTok) mới vào mục đang chọn:';
             if (saveBtn) {
                 saveBtn.textContent = '✅ Lưu Video vào mục này';
                 saveBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
@@ -2156,28 +2156,33 @@
 
             const allVideos = getTheoryVideoList(th);
             if (allVideos.length === 0) {
-                listEl.innerHTML = `<div class="p-4 text-center text-slate-400">Chưa có video bài giảng nào trong mục này. Hãy dán link YouTube ở khung trên!</div>`;
+                listEl.innerHTML = `<div class="p-4 text-center text-slate-400">Chưa có video bài giảng nào trong mục này. Hãy dán link YouTube hoặc TikTok ở khung trên!</div>`;
                 return;
             }
 
             listEl.innerHTML = allVideos.map((v, idx) => {
                 const isEditingThis = editingVideoId && String(v.id) === String(editingVideoId);
+                const parsed = parseVideoSource(v.url);
+                const platformBadge = parsed?.platform === 'tiktok'
+                    ? '<span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-extrabold shrink-0">TikTok</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">YouTube</span>';
                 return `
                     <div class="p-3 flex items-center justify-between gap-2 transition ${isEditingThis ? 'bg-amber-50/90' : 'hover:bg-slate-50'}">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
+                                ${platformBadge}
                                 <span class="font-bold text-slate-800 truncate">${idx + 1}. ${escapeHtml(v.title)}</span>
                                 ${isEditingThis ? '<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-extrabold shrink-0">Đang sửa</span>' : ''}
                             </div>
                             <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(v.url)}</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="openYouTubePopup('${escapeHtml(v.url)}', '${escapeHtml(v.title)}')"
+                            <button type="button" onclick="openVideoPopup('${escapeHtml(v.url)}', '${escapeHtml(v.title)}')"
                                 class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 font-bold text-[11px] transition" title="Xem thử video">
                                 ▶ Xem
                             </button>
                             <button type="button" onclick="startEditVideo('${escapeHtml(v.id)}')"
-                                class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-800 border border-amber-200 font-bold text-[11px] transition" title="Chỉnh sửa tiêu đề hoặc link YouTube">
+                                class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-800 border border-amber-200 font-bold text-[11px] transition" title="Chỉnh sửa tiêu đề hoặc link">
                                 ✏️ Sửa
                             </button>
                             <button type="button" onclick="deleteStoredVideo('${escapeHtml(v.id)}')"
@@ -2196,15 +2201,15 @@
             const rawTitle = document.getElementById('vm-title-input').value.trim();
             const rawUrl = document.getElementById('vm-url-input').value.trim();
 
-            const vidId = extractYouTubeVideoId(rawUrl);
-            if (!vidId) {
-                showToast('Đường dẫn YouTube chưa hợp lệ! Vui lòng kiểm tra lại link video.', 'warning');
+            const parsed = parseVideoSource(rawUrl);
+            if (!parsed) {
+                showToast('Đường dẫn chưa hợp lệ! Hỗ trợ link YouTube hoặc TikTok (tiktok.com/@.../video/..., vt.tiktok.com/...).', 'warning');
                 return;
             }
 
             const sub = SUBJECTS.find(s => s.id === subId);
             const th = sub?.theory.find(t => t.id === theoryId);
-            const cleanUrl = `https://www.youtube.com/watch?v=${vidId}`;
+            const cleanUrl = parsed.cleanUrl;
 
             if (editingVideoId) {
                 const target = videosStore.find(v => String(v.id) === String(editingVideoId));
@@ -2222,12 +2227,15 @@
             }
 
             const existing = getTheoryVideoList(th || { id: theoryId });
-            if (existing.some(v => extractYouTubeVideoId(v.url) === vidId)) {
+            if (existing.some(v => {
+                const p = parseVideoSource(v.url);
+                return p && p.platform === parsed.platform && p.id === parsed.id;
+            })) {
                 showToast('Video này đã có sẵn trong mục đang chọn rồi!', 'warning');
                 return;
             }
 
-            const finalTitle = rawTitle || `Bài giảng #${existing.length + 1}`;
+            const finalTitle = rawTitle || `Bài giảng ${parsed.platform === 'tiktok' ? 'TikTok' : 'YouTube'} #${existing.length + 1}`;
             const newEntry = {
                 id: 'vid-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                 subjectId: subId,
@@ -2264,26 +2272,113 @@
         }
 
         // ---------------------------------------------------------------------
-        // 3. QUẢN LÝ BẢO AN & PHÚC AN, ĐỒNG HỒ LÀM BÀI & NHẬT KÝ LOG ĐIỂM
+        // 4. HÀM HỖ TRỢ CHUYỂN ĐỔI LINK YOUTUBE & TIKTOK + LIGHTBOX INFOGRAPHIC
+        // ---------------------------------------------------------------------
+        function extractYouTubeVideoId(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return '';
+            const url = rawUrl.trim();
+            if (!url) return '';
+            const regExp = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const match = url.match(regExp);
+            return (match && match[1]) ? match[1] : '';
+        }
+
+        function extractTikTokVideoId(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return '';
+            const url = rawUrl.trim();
+            if (!url) return '';
+            const fullMatch = url.match(/tiktok\.com\/(?:@[^/?#]+\/(?:video|photo)\/|v\/|embed\/v2\/)(\d{8,25})/);
+            if (fullMatch && fullMatch[1]) return fullMatch[1];
+            const queryMatch = url.match(/[?&](?:item_id|video_id)=(\d{8,25})/);
+            if (queryMatch && queryMatch[1]) return queryMatch[1];
+            return '';
+        }
+
+        function parseVideoSource(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return null;
+            const url = rawUrl.trim();
+            if (!url) return null;
+
+            const ytId = extractYouTubeVideoId(url);
+            if (ytId) {
+                return {
+                    platform: 'youtube',
+                    id: ytId,
+                    cleanUrl: `https://www.youtube.com/watch?v=${ytId}`,
+                    embedUrl: `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1`,
+                    thumbUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+                };
+            }
+
+            if (/tiktok\.com/i.test(url)) {
+                const ttId = extractTikTokVideoId(url);
+                const cleanUrl = url.split('?')[0];
+                return {
+                    platform: 'tiktok',
+                    id: ttId || cleanUrl,
+                    cleanUrl: cleanUrl,
+                    embedUrl: ttId ? `https://www.tiktok.com/embed/v2/${ttId}` : '',
+                    thumbUrl: ''
+                };
+            }
+
+            return null;
+        }
+
+        function getYouTubeEmbedUrl(rawUrl) {
+            const parsed = parseVideoSource(rawUrl);
+            return parsed ? (parsed.embedUrl || parsed.cleanUrl) : '';
+        }
+
+        function getYouTubeThumbnailUrl(rawUrl) {
+            const parsed = parseVideoSource(rawUrl);
+            return parsed ? parsed.thumbUrl : '';
+        }
+
+        function openVideoPopup(url, title) {
+            const width = Math.min(960, window.screen.width - 40);
+            const height = Math.min(680, window.screen.height - 80);
+            const left = Math.max(0, (window.screen.width - width) / 2);
+            const top = Math.max(0, (window.screen.height - height) / 2);
+            const popup = window.open(
+                url,
+                'HocTot8VideoPlayer',
+                `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+            );
+            if (!popup) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        function openYouTubePopup(url, title) {
+            openVideoPopup(url, title);
+        }
+
+        function getTheoryVideoList(item) {
+            return videosStore.filter(v => v.theoryId === item.id && parseVideoSource(v.url) !== null);
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. QUẢN LÝ TÀI KHOẢN HỌC SINH (BẢO AN & PHÚC AN) & ĐỒNG HỒ LÀM BÀI
         // ---------------------------------------------------------------------
         let studentState = {
             activeStudentId: 'hs1',
+            logFilterStudent: 'all',
             profiles: [
-                { id: 'hs1', name: 'Bảo An', badgeBg: 'bg-teal-600', lightBg: 'bg-teal-50 border-teal-200 text-teal-900', avatar: '🧑‍🎓' },
-                { id: 'hs2', name: 'Phúc An', badgeBg: 'bg-amber-500', lightBg: 'bg-amber-50 border-amber-200 text-amber-900', avatar: '👩‍🎓' }
+                { id: 'hs1', name: 'Bảo An', avatar: '🧑‍🎓', badgeBg: 'bg-teal-600' },
+                { id: 'hs2', name: 'Phúc An', avatar: '👩‍🎓', badgeBg: 'bg-amber-500' }
             ],
             sessions: {
                 hs1: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, selectedExamIndex: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} },
                 hs2: { quizAnswers: {}, quizSubmitted: {}, selectedQuizTopic: {}, selectedExamIndex: {}, quizQuestionOrders: {}, quizOptionMaps: {}, quizWrongFilter: {}, quizStartTimes: {}, quizDurations: {} }
             },
-            logs: [],
-            logFilterStudent: 'all'
+            logs: []
         };
 
         let quizTimerInterval = null;
 
         function formatElapsedSeconds(totalSec) {
-            const sec = Math.max(0, Math.floor(totalSec || 0));
+            const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
             const mins = Math.floor(sec / 60);
             const remSec = sec % 60;
             return `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
@@ -2585,48 +2680,8 @@
         }
 
         // ---------------------------------------------------------------------
-        // 4. HÀM HỖ TRỢ CHUYỂN ĐỔI LINK YOUTUBE & MỞ LIGHTBOX INFOGRAPHIC
+        // 4B. ĐIỀU KHIỂN TRÌNH PHÁT VIDEO & LIGHTBOX INFOGRAPHIC
         // ---------------------------------------------------------------------
-        function extractYouTubeVideoId(rawUrl) {
-            if (!rawUrl || typeof rawUrl !== 'string') return '';
-            const url = rawUrl.trim();
-            if (!url) return '';
-            const regExp = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-            const match = url.match(regExp);
-            return (match && match[1]) ? match[1] : '';
-        }
-
-        function getYouTubeEmbedUrl(rawUrl) {
-            const vidId = extractYouTubeVideoId(rawUrl);
-            if (!vidId) return '';
-            return `https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1&playsinline=1`;
-        }
-
-        function getYouTubeThumbnailUrl(rawUrl) {
-            const vidId = extractYouTubeVideoId(rawUrl);
-            if (!vidId) return '';
-            return `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
-        }
-
-        function openYouTubePopup(url, title) {
-            const width = Math.min(960, window.screen.width - 40);
-            const height = Math.min(580, window.screen.height - 80);
-            const left = Math.max(0, (window.screen.width - width) / 2);
-            const top = Math.max(0, (window.screen.height - height) / 2);
-            const popup = window.open(
-                url,
-                'HocTot8YouTubePlayer',
-                `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
-            );
-            if (!popup) {
-                window.open(url, '_blank', 'noopener,noreferrer');
-            }
-        }
-
-        function getTheoryVideoList(item) {
-            return videosStore.filter(v => v.theoryId === item.id && getYouTubeEmbedUrl(v.url));
-        }
-
         function selectTheoryVideo(theoryId, vidIdx) {
             appState.selectedTheoryVideo[theoryId] = vidIdx;
             appState.videoPlayerMode[theoryId] = 'embed';
@@ -3403,10 +3458,12 @@
 
             const selectedVidIdx = Math.min(appState.selectedTheoryVideo[item.id] || 0, Math.max(0, videoList.length - 1));
             const currentVid = videoList[selectedVidIdx];
-            const embedVideoUrl = currentVid ? getYouTubeEmbedUrl(currentVid.url) : '';
-            const thumbUrl = currentVid ? getYouTubeThumbnailUrl(currentVid.url) : '';
+            const parsedVid = currentVid ? parseVideoSource(currentVid.url) : null;
+            const isTikTok = parsedVid?.platform === 'tiktok';
+            const embedVideoUrl = parsedVid ? parsedVid.embedUrl : '';
+            const thumbUrl = parsedVid ? parsedVid.thumbUrl : '';
             const isLocalFileProtocol = window.location.protocol === 'file:';
-            const playerMode = appState.videoPlayerMode[item.id] || (isLocalFileProtocol ? 'preview' : 'embed');
+            const playerMode = appState.videoPlayerMode[item.id] || ((isLocalFileProtocol || !embedVideoUrl) ? 'preview' : 'embed');
 
             return `
                 <div class="pt-3 border-t border-slate-200/80 grid grid-cols-1 ${infographics.length > 0 && videoList.length > 0 ? 'lg:grid-cols-2' : ''} gap-4">
@@ -3437,17 +3494,19 @@
                         <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-rose-200/80 shadow-2xs space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs sm:text-sm font-extrabold text-rose-700 flex items-center gap-1.5">
-                                    <span>▶️ Video bài giảng YouTube (${videoList.length} bài)</span>
+                                    <span>▶️ Video bài giảng (${videoList.length} bài)</span>
                                 </span>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <button type="button" onclick="openVideoManagerModal('${subId}', '${item.id}')"
                                         class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow-2xs transition">
                                         ✏️ Thêm / Sửa Video
                                     </button>
-                                    <button type="button" onclick="setTheoryVideoMode('${item.id}', '${playerMode === 'embed' ? 'preview' : 'embed'}')"
-                                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
-                                        ${playerMode === 'embed' ? '🖼️ Chế độ Xem nhanh' : '📺 Nhúng trực tiếp'}
-                                    </button>
+                                    ${embedVideoUrl ? `
+                                        <button type="button" onclick="setTheoryVideoMode('${item.id}', '${playerMode === 'embed' ? 'preview' : 'embed'}')"
+                                            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+                                            ${playerMode === 'embed' ? '🖼️ Chế độ Xem nhanh' : '📺 Nhúng trực tiếp'}
+                                        </button>
+                                    ` : ''}
                                 </div>
                             </div>
 
@@ -3455,10 +3514,11 @@
                                 <div class="flex flex-wrap gap-1.5 bg-rose-50/60 p-2 rounded-xl border border-rose-100">
                                     ${videoList.map((v, vIdx) => {
                                         const activeVid = vIdx === selectedVidIdx;
+                                        const vParsed = parseVideoSource(v.url);
                                         return `
                                             <button type="button" onclick="selectTheoryVideo('${item.id}', ${vIdx})"
                                                 class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-left transition-all ${activeVid ? 'bg-rose-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200 hover:border-rose-300 hover:text-rose-700'}">
-                                                ${activeVid ? '▶ ' : ''}${escapeHtml(v.title)}
+                                                ${activeVid ? '▶ ' : ''}${vParsed?.platform === 'tiktok' ? '[TikTok] ' : ''}${escapeHtml(v.title)}
                                             </button>
                                         `;
                                     }).join('')}
@@ -3467,14 +3527,14 @@
 
                             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
                                 <span class="font-bold truncate">🎬 Đang chọn: ${escapeHtml(currentVid.title)}</span>
-                                <button type="button" onclick="openYouTubePopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
-                                    class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shadow-2xs transition">
-                                    ▶ Mở cửa sổ phát riêng
+                                <button type="button" onclick="openVideoPopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
+                                    class="shrink-0 px-2.5 py-1 rounded-lg ${isTikTok ? 'bg-slate-900 hover:bg-slate-800' : 'bg-rose-600 hover:bg-rose-700'} text-white font-bold text-[11px] shadow-2xs transition">
+                                    ▶ Mở trên ${isTikTok ? 'TikTok' : 'YouTube'}
                                 </button>
                             </div>
 
-                            ${playerMode === 'embed' ? `
-                                <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-inner">
+                            ${playerMode === 'embed' && embedVideoUrl ? `
+                                <div class="relative w-full ${isTikTok ? 'max-w-[340px] mx-auto h-[560px]' : 'aspect-video'} rounded-xl overflow-hidden border border-slate-200 bg-slate-950 shadow-inner">
                                     <iframe class="w-full h-full"
                                         src="${escapeHtml(embedVideoUrl)}"
                                         title="Video bài giảng ${escapeHtml(currentVid.title)}"
@@ -3486,26 +3546,25 @@
                                     </iframe>
                                 </div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 bg-amber-50/80 border border-amber-200/80 px-3 py-2 rounded-xl">
-                                    <span>💡 Nếu khung video không tự phát trên trình duyệt này, bấm nút bên cạnh để xem ngay:</span>
-                                    <button type="button" onclick="openYouTubePopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
+                                    <span>💡 Nếu video không tự phát trong khung nhúng, bấm nút bên cạnh để mở trực tiếp:</span>
+                                    <button type="button" onclick="openVideoPopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
                                         class="font-extrabold text-rose-700 hover:underline shrink-0">
-                                        ▶ Phát trên YouTube
+                                        ▶ Phát trên ${isTikTok ? 'TikTok' : 'YouTube'}
                                     </button>
                                 </div>
                             ` : `
-                                <div onclick="openYouTubePopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
-                                    class="group relative w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-slate-900 cursor-pointer shadow-inner">
-                                    <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(currentVid.title)}"
-                                        class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300">
+                                <div onclick="openVideoPopup('${escapeHtml(currentVid.url)}', '${escapeHtml(currentVid.title)}')"
+                                    class="group relative w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 cursor-pointer shadow-inner">
+                                    ${thumbUrl ? `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(currentVid.title)}" class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300">` : ''}
                                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/30 to-transparent flex flex-col items-center justify-center p-4 text-center">
-                                        <div class="w-16 h-16 rounded-full bg-rose-600 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-2xl ring-4 ring-white/30 group-hover:scale-110 transition-all mb-3">
+                                        <div class="w-16 h-16 rounded-full ${isTikTok ? 'bg-slate-950 border-2 border-cyan-400' : 'bg-rose-600 group-hover:bg-rose-500'} text-white flex items-center justify-center shadow-2xl ring-4 ring-white/30 group-hover:scale-110 transition-all mb-3">
                                             <svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                         </div>
                                         <p class="text-white font-display font-extrabold text-sm sm:text-base max-w-md drop-shadow">
                                             ${escapeHtml(currentVid.title)}
                                         </p>
                                         <span class="mt-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-white text-[11px] font-bold">
-                                            Bấm để mở trình phát YouTube HD
+                                            Bấm để mở video ${isTikTok ? 'TikTok' : 'YouTube'}
                                         </span>
                                     </div>
                                 </div>
